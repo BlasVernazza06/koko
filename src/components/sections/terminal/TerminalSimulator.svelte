@@ -1,19 +1,10 @@
 <script lang="ts">
-  import { 
-    Folder, 
-    FileCode, 
-    ChevronRight, 
-    ChevronDown, 
-    Files, 
-    Search, 
-    GitBranch, 
-    Blocks, 
-    Settings, 
-    File,
-    Play
-  } from '@lucide/svelte';
-  import { initialSidebarFiles, terminalTranslations } from '@/data/terminal-simulator.data';
+  import { initialSidebarFiles, terminalTranslations, manualStepsData } from '@/data/terminal-simulator.data';
   import type { SidebarFileItem } from '@/types/terminal-simulator.types';
+  import TerminalIdeTitlebar from './TerminalIdeTitlebar.svelte';
+  import TerminalIdeActivityBar from './TerminalIdeActivityBar.svelte';
+  import TerminalIdeExplorerSidebar from './TerminalIdeExplorerSidebar.svelte';
+  import TerminalIdeEditorTabs from './TerminalIdeEditorTabs.svelte';
 
   interface Props {
     lang?: string;
@@ -63,115 +54,6 @@
   // Helper delay function
   const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-  // Manual steps definitions matching Koko-cli
-  const manualStepsData = [
-    {
-      title: 'Select Frontend Framework',
-      label: 'Frontend',
-      options: [
-        { label: 'Next.js', hint: 'React framework with SSR & Server Components' },
-        { label: 'React + Vite', hint: 'Ultra-fast Single Page Application' },
-        { label: 'Nuxt', hint: 'Vue full-stack framework with Nitro engine' },
-        { label: 'Svelte', hint: 'Cybernetically enhanced web apps' },
-        { label: 'Astro', hint: 'Content-driven web apps with islands architecture' },
-        { label: 'React Native / Expo', hint: 'Universal cross-platform mobile & web apps' }
-      ],
-      chosenIdx: 0,
-      chosenValue: 'Next.js'
-    },
-    {
-      title: 'Select Backend Framework / Runtime',
-      label: 'Backend',
-      options: [
-        { label: 'Node.js / Express', hint: 'Lightweight REST API with TypeScript' },
-        { label: 'Hono', hint: 'Ultrafast multi-runtime web framework' },
-        { label: 'Python / FastAPI', hint: 'Async framework with Pydantic v2 validation' },
-        { label: 'Go / Chi Router', hint: 'High performance with strict types' },
-        { label: 'Java / Spring Boot', hint: 'Enterprise robust backend with Spring Boot 3' },
-        { label: 'NestJS', hint: 'Enterprise modular architecture with TypeScript' }
-      ],
-      chosenIdx: 5,
-      chosenValue: 'NestJS'
-    },
-    {
-      title: 'Select API Layer',
-      label: 'API',
-      options: [
-        { label: 'tRPC', hint: 'End-to-end typesafe APIs for TypeScript fullstack & monorepos' },
-        { label: 'oRPC', hint: 'OpenAPI + RPC typesafe contract & client generator' },
-        { label: 'None / REST API', hint: 'Standard HTTP endpoints without an RPC abstraction' }
-      ],
-      chosenIdx: 0,
-      chosenValue: 'tRPC'
-    },
-    {
-      title: 'Select Package Manager',
-      label: 'Package Manager',
-      options: [
-        { label: 'PNPM', hint: 'Fast and disk space efficient (Recommended)' },
-        { label: 'NPM', hint: 'Standard Node package manager' },
-        { label: 'Bun', hint: 'All-in-one JavaScript runtime & package manager' }
-      ],
-      chosenIdx: 0,
-      chosenValue: 'pnpm'
-    },
-    {
-      title: 'Select Database',
-      label: 'Database',
-      options: [
-        { label: 'PostgreSQL', hint: 'Standard relational database with Docker' },
-        { label: 'MongoDB', hint: 'NoSQL document database' },
-        { label: 'MySQL / MariaDB', hint: 'Traditional SQL database' },
-        { label: 'SQLite', hint: 'Embedded lightweight database' }
-      ],
-      chosenIdx: 0,
-      chosenValue: 'PostgreSQL'
-    },
-    {
-      title: 'Select ORM / Query Builder',
-      label: 'ORM / Tool',
-      options: [
-        { label: 'Drizzle ORM', hint: 'Lightweight, type-safe with native SQL support' },
-        { label: 'Prisma', hint: 'Next-gen ORM with auto type generation' },
-        { label: 'None / Raw SQL', hint: 'Direct driver connection without ORM' }
-      ],
-      chosenIdx: 0,
-      chosenValue: 'Drizzle ORM'
-    },
-    {
-      title: 'Select Auth Provider',
-      label: 'Auth',
-      options: [
-        { label: 'Better Auth', hint: 'Comprehensive TypeScript auth framework (Recommended)' },
-        { label: 'Clerk', hint: 'Complete user management & authentication platform' },
-        { label: 'NextAuth / Auth.js', hint: 'Authentication solution for Next.js apps' }
-      ],
-      chosenIdx: 0,
-      chosenValue: 'Better Auth'
-    },
-    {
-      title: 'Select Addons / Tooling',
-      label: 'Addons',
-      isAddons: true,
-      options: [
-        { label: 'shadcn/ui', hint: 'Re-usable component library built on Radix UI & Tailwind', checked: true },
-        { label: 'Docker Compose', hint: 'Local containerized services and database', checked: true },
-        { label: 'GitHub Actions CI', hint: 'Automated linting and test workflows', checked: true }
-      ],
-      chosenIdx: 0,
-      chosenValue: 'shadcn/ui, Docker Compose, GitHub Actions CI'
-    },
-    {
-      title: 'Initialize Git Repository?',
-      label: 'Git',
-      options: [
-        { label: 'Yes', hint: 'Initialize a new Git repository (git init)' },
-        { label: 'No', hint: 'Skip Git repository initialization' }
-      ],
-      chosenIdx: 0,
-      chosenValue: 'Yes'
-    }
-  ];
 
   // Auto-scroll terminal container on changes
   $effect(() => {
@@ -479,156 +361,22 @@
       <div class="w-full max-w-full rounded-xl border border-white/[0.08] bg-[#1e1e1e] shadow-[0_0_40px_0px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col h-[580px] sm:h-[640px] pointer-events-none select-none">
         
         <!-- VS Code Window Header / Titlebar -->
-        <div class="h-9 bg-[#1c1c1c] border-b border-white/[0.04] flex items-center justify-between px-3 text-xs text-[#a0a0a0] select-none">
-          <div class="flex items-center gap-2">
-            <!-- Window controls (macOS style) -->
-            <div class="flex items-center gap-1.5 mr-4">
-              <span class="w-3 h-3 rounded-full bg-[#ff5f56] flex items-center justify-center text-[8px] text-black/60 font-bold"></span>
-              <span class="w-3 h-3 rounded-full bg-[#ffbd2e] flex items-center justify-center text-[8px] text-black/60 font-bold"></span>
-              <span class="w-3 h-3 rounded-full bg-[#27c93f] flex items-center justify-center text-[8px] text-black/60 font-bold"></span>
-            </div>
-            <!-- Menu Options -->
-            <div class="hidden md:flex items-center gap-3 text-[11px] font-light">
-              <span class="hover:text-white cursor-pointer">File</span>
-              <span class="hover:text-white cursor-pointer">Edit</span>
-              <span class="hover:text-white cursor-pointer">Selection</span>
-              <span class="hover:text-white cursor-pointer">View</span>
-              <span class="hover:text-white cursor-pointer">Go</span>
-              <span class="hover:text-white cursor-pointer">Run</span>
-              <span class="hover:text-white cursor-pointer">Terminal</span>
-              <span class="hover:text-white cursor-pointer">Help</span>
-            </div>
-          </div>
-
-          <!-- Document / Project Title & Live Phase Status -->
-          <div class="flex items-center gap-2">
-            <span class="text-[11px] font-normal tracking-wide truncate max-w-xs md:max-w-md text-slate-300">
-              koko-project — Visual Studio Code
-            </span>
-            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-brand-primary/15 text-brand-primary border border-brand-primary/30">
-              <span class="w-1.5 h-1.5 rounded-full bg-brand-primary animate-pulse"></span>
-              {phase === 'sidebar-building' ? 'Tree Build' : phase === 'complete' ? 'Completed' : 'Simulating CLI'}
-            </span>
-          </div>
-
-          <!-- Extra control placeholder -->
-          <div class="flex items-center gap-4 text-[#858585] text-[11px]">
-            <span class="hover:text-white cursor-pointer hidden sm:inline">Layout</span>
-            <span class="hover:text-white cursor-pointer">🗖</span>
-          </div>
-        </div>
+        <TerminalIdeTitlebar {phase} />
 
         <!-- Main IDE Layout (Columns: Activity Bar -> Sidebar -> Editor & Terminal) -->
         <div class="flex-1 flex overflow-hidden">
           
           <!-- 1. Activity Bar -->
-          <div class="w-12 bg-[#181818] border-r border-white/[0.04] flex flex-col items-center justify-between py-4 text-[#858585] hidden sm:flex">
-            <div class="flex flex-col gap-5 items-center w-full">
-              <div class="text-white border-l-2 border-brand-primary pl-[10px] pr-[12px] py-1 cursor-pointer">
-                <Files size={20} />
-              </div>
-              <div class="hover:text-white cursor-pointer">
-                <Search size={20} />
-              </div>
-              <div class="hover:text-white cursor-pointer">
-                <GitBranch size={20} />
-              </div>
-              <div class="hover:text-white cursor-pointer">
-                <Play size={20} />
-              </div>
-              <div class="hover:text-white cursor-pointer">
-                <Blocks size={20} />
-              </div>
-            </div>
-            
-            <div class="hover:text-white cursor-pointer">
-              <Settings size={20} />
-            </div>
-          </div>
+          <TerminalIdeActivityBar />
 
           <!-- 2. Sidebar (Explorer File Tree) -->
-          <div class="w-48 sm:w-56 bg-[#252526] border-r border-white/[0.04] flex flex-col text-xs text-[#cccccc] shrink-0 {phase.startsWith('typing') || phase.startsWith('input') || phase.startsWith('mode') || phase === 'manual-step' || phase === 'running' ? 'hidden md:flex' : 'flex'}">
-            <div class="p-2.5 font-bold uppercase tracking-wider text-[10px] text-[#858585] flex items-center justify-between border-b border-white/[0.02]">
-              <span>Explorer</span>
-              <span>···</span>
-            </div>
-            
-            <!-- Folder title -->
-            <div class="px-2.5 py-1.5 flex items-center gap-1 font-bold text-[#e1e1e1] uppercase tracking-wide text-[10px] hover:bg-white/[0.02] cursor-pointer">
-              <ChevronDown size={14} />
-              <span>KOKO-PROJECT</span>
-            </div>
-
-            <!-- File list animation container -->
-            <div class="flex-1 py-1 font-mono text-[11px] overflow-y-auto space-y-[2px] no-scrollbar">
-              {#each sidebarFiles as item}
-                {#if item.visible}
-                  <div class="group px-3 py-0.5 flex items-center gap-1 hover:bg-white/[0.03] cursor-pointer">
-                    <div class="flex shrink-0" style="width: {(item.indent - 1) * 8}px"></div>
-                    {#if item.type === 'dir'}
-                      {#if item.isOpen}
-                        <ChevronDown size={11} class="text-[#a0a0a0] shrink-0" />
-                        <Folder size={12} class="text-indigo-400 shrink-0" />
-                      {:else}
-                        <ChevronRight size={11} class="text-[#a0a0a0] shrink-0" />
-                        <Folder size={12} class="text-indigo-400 shrink-0" />
-                      {/if}
-                      <span class="truncate text-[#e1e1e1]">{item.name}</span>
-                    {:else}
-                      <div class="w-[11px] shrink-0"></div>
-                      <FileCode size={12} class={item.highlight ? 'text-emerald-400 shrink-0' : 'text-slate-400 shrink-0'} />
-                      <span class={item.highlight ? 'text-emerald-400 font-semibold truncate' : 'truncate text-[#cccccc]'}>{item.name}</span>
-                    {/if}
-                  </div>
-                {/if}
-              {/each}
-            </div>
-          </div>
+          <TerminalIdeExplorerSidebar {sidebarFiles} {phase} />
 
           <!-- Right column containing Tabs, Editor Area and Terminal -->
           <div class="flex-1 flex flex-col overflow-hidden bg-[#1e1e1e]">
             
-            <!-- Tabs Bar -->
-            <div class="h-9 bg-[#2d2d2d] flex items-center text-xs text-[#969696] select-none border-b border-white/[0.02]">
-              <div class="h-full px-4 bg-[#1e1e1e] border-t-2 border-brand-primary flex items-center gap-2 text-white font-semibold cursor-pointer">
-                <FileCode size={13} class="text-emerald-500" />
-                <span>koko.config.json</span>
-                <span class="hover:text-red-400 ml-1.5 text-[9px]">✕</span>
-              </div>
-              <div class="h-full px-4 flex items-center gap-2 hover:bg-white/[0.02] cursor-pointer border-r border-white/[0.02]">
-                <File size={13} class="text-slate-400" />
-                <span>README.md</span>
-              </div>
-            </div>
-
-            <!-- Code Editor Workspace (Authentic koko.config.json) -->
-            <div class="flex-1 p-4 font-mono text-xs text-[#abb2bf] overflow-y-auto leading-relaxed select-text no-scrollbar">
-              <div class="text-[#5c6370] italic mb-2">// Generated by Koko CLI v1.0.0</div>
-              <div class="space-y-0.5 text-[11px]">
-                <div><span class="text-[#e06c75]">&#123;</span></div>
-                <div class="pl-4"><span class="text-[#e5c07b]">"$schema"</span>: <span class="text-[#98c379]">"https://koko-cli.dev/schema.json"</span>,</div>
-                <div class="pl-4"><span class="text-[#e5c07b]">"project"</span>: <span class="text-[#e06c75]">&#123;</span></div>
-                <div class="pl-8"><span class="text-[#e5c07b]">"name"</span>: <span class="text-[#98c379]">"koko-project"</span>,</div>
-                <div class="pl-8"><span class="text-[#e5c07b]">"cliVersion"</span>: <span class="text-[#98c379]">"v1.0.0"</span>,</div>
-                <div class="pl-8"><span class="text-[#e5c07b]">"createdAt"</span>: <span class="text-[#98c379]">"2026-09-18T16:45:00Z"</span></div>
-                <div class="pl-4"><span class="text-[#e06c75]">&#125;</span>,</div>
-                <div class="pl-4"><span class="text-[#e5c07b]">"architecture"</span>: <span class="text-[#e06c75]">&#123;</span></div>
-                <div class="pl-8"><span class="text-[#e5c07b]">"layout"</span>: <span class="text-[#98c379]">"monorepo"</span>,</div>
-                <div class="pl-8"><span class="text-[#e5c07b]">"packageManager"</span>: <span class="text-[#98c379]">"pnpm"</span></div>
-                <div class="pl-4"><span class="text-[#e06c75]">&#125;</span>,</div>
-                <div class="pl-4"><span class="text-[#e5c07b]">"stack"</span>: <span class="text-[#e06c75]">&#123;</span></div>
-                <div class="pl-8"><span class="text-[#e5c07b]">"frontend"</span>: <span class="text-[#e06c75]">&#123;</span> <span class="text-[#e5c07b]">"framework"</span>: <span class="text-[#98c379]">"nextjs"</span>, <span class="text-[#e5c07b]">"language"</span>: <span class="text-[#98c379]">"typescript"</span>, <span class="text-[#e5c07b]">"styling"</span>: <span class="text-[#98c379]">"tailwindcss"</span>, <span class="text-[#e5c07b]">"uiLibrary"</span>: <span class="text-[#98c379]">"shadcn"</span> <span class="text-[#e06c75]">&#125;</span>,</div>
-                <div class="pl-8"><span class="text-[#e5c07b]">"backend"</span>: <span class="text-[#e06c75]">&#123;</span> <span class="text-[#e5c07b]">"framework"</span>: <span class="text-[#98c379]">"nestjs"</span>, <span class="text-[#e5c07b]">"language"</span>: <span class="text-[#98c379]">"typescript"</span> <span class="text-[#e06c75]">&#125;</span>,</div>
-                <div class="pl-8"><span class="text-[#e5c07b]">"database"</span>: <span class="text-[#e06c75]">&#123;</span> <span class="text-[#e5c07b]">"provider"</span>: <span class="text-[#98c379]">"postgres"</span>, <span class="text-[#e5c07b]">"orm"</span>: <span class="text-[#98c379]">"drizzle"</span> <span class="text-[#e06c75]">&#125;</span>,</div>
-                <div class="pl-8"><span class="text-[#e5c07b]">"api"</span>: <span class="text-[#e06c75]">&#123;</span> <span class="text-[#e5c07b]">"layer"</span>: <span class="text-[#98c379]">"trpc"</span> <span class="text-[#e06c75]">&#125;</span></div>
-                <div class="pl-4"><span class="text-[#e06c75]">&#125;</span>,</div>
-                <div class="pl-4"><span class="text-[#e5c07b]">"features"</span>: <span class="text-[#e06c75]">&#123;</span></div>
-                <div class="pl-8"><span class="text-[#e5c07b]">"auth"</span>: <span class="text-[#e06c75]">&#123;</span> <span class="text-[#e5c07b]">"provider"</span>: <span class="text-[#98c379]">"better-auth"</span>, <span class="text-[#e5c07b]">"status"</span>: <span class="text-[#98c379]">"installed"</span> <span class="text-[#e06c75]">&#125;</span>,</div>
-                <div class="pl-8"><span class="text-[#e5c07b]">"infrastructure"</span>: <span class="text-[#e06c75]">&#123;</span> <span class="text-[#e5c07b]">"dockerCompose"</span>: <span class="text-[#d19a66]">true</span>, <span class="text-[#e5c07b]">"ciCd"</span>: <span class="text-[#98c379]">"github-actions"</span> <span class="text-[#e06c75]">&#125;</span></div>
-                <div class="pl-4"><span class="text-[#e06c75]">&#125;</span></div>
-                <div><span class="text-[#e06c75]">&#125;</span></div>
-              </div>
-            </div>
+            <!-- Tabs & Editor Workspace -->
+            <TerminalIdeEditorTabs />
 
             <!-- Terminal / Output Console at the Bottom -->
             <div class="h-[280px] sm:h-[300px] bg-[#181818] border-t border-white/[0.06] flex flex-col overflow-hidden">

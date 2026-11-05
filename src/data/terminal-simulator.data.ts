@@ -81,3 +81,127 @@ export const terminalTranslations: Record<'es' | 'en', TerminalTranslation> = {
   }
 };
 
+
+export interface TerminalStepOption {
+  label: string;
+  hint: string;
+  checked?: boolean;
+}
+
+export interface TerminalStepDefinition {
+  title: string;
+  label: string;
+  isAddons?: boolean;
+  options: TerminalStepOption[];
+  chosenIdx: number;
+  chosenValue: string;
+}
+
+export const manualStepsData: TerminalStepDefinition[] = [
+  {
+    title: 'Select Frontend Framework',
+    label: 'Frontend',
+    options: [
+      { label: 'Next.js', hint: 'React framework with SSR & Server Components' },
+      { label: 'React + Vite', hint: 'Ultra-fast Single Page Application' },
+      { label: 'Nuxt', hint: 'Vue full-stack framework with Nitro engine' },
+      { label: 'Svelte', hint: 'Cybernetically enhanced web apps' },
+      { label: 'Astro', hint: 'Content-driven web apps with islands architecture' },
+      { label: 'React Native / Expo', hint: 'Universal cross-platform mobile & web apps' }
+    ],
+    chosenIdx: 0,
+    chosenValue: 'Next.js'
+  },
+  {
+    title: 'Select Backend Framework / Runtime',
+    label: 'Backend',
+    options: [
+      { label: 'Node.js / Express', hint: 'Lightweight REST API with TypeScript' },
+      { label: 'Hono', hint: 'Ultrafast multi-runtime web framework' },
+      { label: 'Python / FastAPI', hint: 'Async framework with Pydantic v2 validation' },
+      { label: 'Go / Chi Router', hint: 'High performance with strict types' },
+      { label: 'Java / Spring Boot', hint: 'Enterprise robust backend with Spring Boot 3' },
+      { label: 'NestJS', hint: 'Enterprise modular architecture with TypeScript' }
+    ],
+    chosenIdx: 5,
+    chosenValue: 'NestJS'
+  },
+  {
+    title: 'Select API Layer',
+    label: 'API',
+    options: [
+      { label: 'tRPC', hint: 'End-to-end typesafe APIs for TypeScript fullstack & monorepos' },
+      { label: 'oRPC', hint: 'OpenAPI + RPC typesafe contract & client generator' },
+      { label: 'None / REST API', hint: 'Standard HTTP endpoints without an RPC abstraction' }
+    ],
+    chosenIdx: 0,
+    chosenValue: 'tRPC'
+  },
+  {
+    title: 'Select Package Manager',
+    label: 'Package Manager',
+    options: [
+      { label: 'PNPM', hint: 'Fast and disk space efficient (Recommended)' },
+      { label: 'NPM', hint: 'Standard Node package manager' },
+      { label: 'Bun', hint: 'All-in-one JavaScript runtime & package manager' }
+    ],
+    chosenIdx: 0,
+    chosenValue: 'pnpm'
+  },
+  {
+    title: 'Select Database',
+    label: 'Database',
+    options: [
+      { label: 'PostgreSQL', hint: 'Standard relational database with Docker' },
+      { label: 'MongoDB', hint: 'NoSQL document database' },
+      { label: 'MySQL / MariaDB', hint: 'Traditional SQL database' },
+      { label: 'SQLite', hint: 'Embedded lightweight database' }
+    ],
+    chosenIdx: 0,
+    chosenValue: 'PostgreSQL'
+  },
+  {
+    title: 'Select ORM / Query Builder',
+    label: 'ORM / Tool',
+    options: [
+      { label: 'Drizzle ORM', hint: 'Lightweight, type-safe with native SQL support' },
+      { label: 'Prisma', hint: 'Next-gen ORM with auto type generation' },
+      { label: 'None / Raw SQL', hint: 'Direct driver connection without ORM' }
+    ],
+    chosenIdx: 0,
+    chosenValue: 'Drizzle ORM'
+  },
+  {
+    title: 'Select Auth Provider',
+    label: 'Auth',
+    options: [
+      { label: 'Better Auth', hint: 'Comprehensive TypeScript auth framework (Recommended)' },
+      { label: 'Clerk', hint: 'Complete user management & authentication platform' },
+      { label: 'NextAuth / Auth.js', hint: 'Authentication solution for Next.js apps' }
+    ],
+    chosenIdx: 0,
+    chosenValue: 'Better Auth'
+  },
+  {
+    title: 'Select Addons / Tooling',
+    label: 'Addons',
+    isAddons: true,
+    options: [
+      { label: 'shadcn/ui', hint: 'Re-usable component library built on Radix UI & Tailwind', checked: true },
+      { label: 'Docker Compose', hint: 'Local containerized services and database', checked: true },
+      { label: 'GitHub Actions CI', hint: 'Automated linting and test workflows', checked: true }
+    ],
+    chosenIdx: 0,
+    chosenValue: 'shadcn/ui, Docker Compose, GitHub Actions CI'
+  },
+  {
+    title: 'Initialize Git Repository?',
+    label: 'Git',
+    options: [
+      { label: 'Yes', hint: 'Initialize a new Git repository (git init)' },
+      { label: 'No', hint: 'Skip Git repository initialization' }
+    ],
+    chosenIdx: 0,
+    chosenValue: 'Yes'
+  }
+];
