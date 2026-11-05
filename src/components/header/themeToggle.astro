@@ -42,6 +42,21 @@
     if (!themeToggle) return;
 
     const toggleTheme = () => {
+      // Temporarily disable all transitions across the entire DOM during theme switch to prevent color/border lag
+      const css = document.createElement('style');
+      css.appendChild(
+        document.createTextNode(
+          `*, *::before, *::after {
+            -webkit-transition: none !important;
+            -moz-transition: none !important;
+            -o-transition: none !important;
+            -ms-transition: none !important;
+            transition: none !important;
+          }`
+        )
+      );
+      document.head.appendChild(css);
+
       const doc = document.documentElement;
       const isDark = doc.classList.toggle('dark');
       doc.setAttribute('data-theme', isDark ? 'dark' : 'light');
@@ -49,6 +64,18 @@
       try {
         localStorage.setItem('theme', isDark ? 'dark' : 'light');
       } catch {}
+
+      // Force synchronous reflow so all elements update immediately in the same paint cycle
+      void window.getComputedStyle(document.body).opacity;
+
+      // Re-enable transitions on next tick for normal hover/active microinteractions
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (css.parentNode) {
+            css.parentNode.removeChild(css);
+          }
+        });
+      });
     };
 
     themeToggle.addEventListener('click', toggleTheme);

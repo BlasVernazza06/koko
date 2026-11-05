@@ -251,7 +251,6 @@ html[data-lang="en"] .lang-es {
 html.js #main-header:not([data-reveal-on-scroll="true"]) {
   opacity: 0;
   transform: translateY(-16px);
-  will-change: opacity, transform;
 }
 
 html:not(.js) #main-header {
@@ -266,7 +265,8 @@ html:not(.js) #main-header {
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+    will-change: auto;
   }
 }
 

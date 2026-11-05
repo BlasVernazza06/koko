@@ -170,7 +170,7 @@
     <div
       role="listbox"
       tabindex="-1"
-      class="dropdown-popover absolute left-0 right-0 top-[calc(100%+6px)] z-50 p-1 rounded-xl border border-border-subtle bg-bg-surface/95 dark:bg-[#14131e]/98 backdrop-blur-xl shadow-xl shadow-black/20 dark:shadow-black/60 max-h-56 overflow-y-auto outline-none"
+      class="dropdown-popover absolute left-0 right-0 top-[calc(100%+6px)] z-50 p-1 rounded-xl border border-border-subtle bg-bg-surface dark:bg-[#14131e] shadow-xl shadow-black/20 dark:shadow-black/60 max-h-56 overflow-y-auto outline-none antialiased"
     >
       {#each normalizedOptions as opt, idx}
         {@const isSelected = opt.value === value}
@@ -208,15 +208,18 @@
   @keyframes dropdownEnter {
     from {
       opacity: 0;
-      transform: translateY(-4px) scale(0.98);
+      transform: translateY(-4px);
     }
     to {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: none;
     }
   }
 
   .dropdown-popover {
     animation: dropdownEnter 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 </style>
