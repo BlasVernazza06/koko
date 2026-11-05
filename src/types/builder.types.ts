@@ -43,6 +43,7 @@ export interface KokoTemplateConfig {
   withTurborepo: boolean;
   selectedOrm?: string;
   selectedApi?: string;
+  selectedTesting?: string;
   withCi?: boolean;
   withLinter?: boolean;
   withTesting?: boolean;

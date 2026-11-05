@@ -1,4 +1,10 @@
-import { Monitor, Smartphone, Server, Database, Network, Package, KeyRound, Wrench, CreditCard, Mail } from '@lucide/svelte';
+import { Monitor, Smartphone, Server, Database, Network, Package, KeyRound, Wrench, CreditCard, Mail, TestTubeDiagonal } from '@lucide/svelte';
+import { 
+  SvglPlaywrightLogo, 
+  SvglJestLogo, 
+  SvglVitestLogo, 
+  SvglCypressLogo 
+} from '@selemondev/svgl-svelte';
 import type { Layer, InfraOption } from '@/types/builder.types';
 
 const SvglNextjsLogo = '/logos/nextjs.svg';
@@ -195,6 +201,21 @@ export const getLayers = (lang: string): Layer[] => {
         { id: 'resend', name: 'Resend', desc: isEs ? 'Plataforma de correo moderna para desarrolladores' : 'Modern email platform for developers', hoverColor: 'group-hover/btn:text-white', activeColor: 'text-white', iconComponent: SvglResendLogo },
         { id: 'brevo', name: 'Brevo', desc: isEs ? 'Plataforma de correo transaccional y automatización' : 'Transactional email and marketing automation platform', hoverColor: 'group-hover/btn:text-[#0B996F]', activeColor: 'text-[#0B996F]', iconComponent: SvglBrevoLogo }
       ]
+    },
+    {
+      key: 'testing',
+      label: isEs ? 'Framework de Testing' : 'Testing Framework',
+      step: isEs ? '12 / FRAMEWORK DE TESTING' : '12 / TESTING FRAMEWORK',
+      icon: TestTubeDiagonal,
+      colorClass: 'text-brand-primary',
+      options: [
+        { id: 'none', name: isEs ? 'Sin Testing' : 'No Testing', desc: isEs ? 'Omitir configuración de pruebas automatizadas' : 'Skip automated testing framework', isNone: true, default: true },
+        { id: 'vitest', name: 'Vitest', desc: isEs ? 'Framework de pruebas unitarias ultrarrápido y nativo de Vite.' : 'Blazing fast Vite-native unit testing framework.', activeColor: 'text-[#fcc72b]', iconComponent: SvglVitestLogo },
+        { id: 'playwright', name: 'Playwright', desc: isEs ? 'Pruebas E2E modernas y confiables multidispositivo.' : 'Modern and reliable end-to-end testing across browsers.', activeColor: 'text-[#2e8555]', iconComponent: SvglPlaywrightLogo },
+        { id: 'jest', name: 'Jest', desc: isEs ? 'Framework de pruebas maduro para JavaScript y TypeScript.' : 'Battle-tested test runner for JavaScript and TypeScript.', activeColor: 'text-[#c21325]', iconComponent: SvglJestLogo },
+        { id: 'cypress', name: 'Cypress', desc: isEs ? 'Testing E2E interactivo centrado en el navegador.' : 'Interactive browser-centric end-to-end testing.', activeColor: 'text-[#69d3a7]', iconComponent: SvglCypressLogo },
+        { id: 'pytest', name: 'Pytest', desc: isEs ? 'Framework de pruebas estándar y escalable para Python (FastAPI).' : 'Scalable and robust testing framework for Python backends.', activeColor: 'text-[#0a9edc]', iconComponent: '/logos/python.svg' }
+      ]
     }
   ];
 };
@@ -216,6 +237,14 @@ export const getInfrastructureOptions = (lang: string): InfraOption[] => {
       description: isEs ? 'Configurar workflows de GitHub Actions para CI/CD continuo' : 'Configure GitHub Actions workflows for continuous CI/CD',
       iconComponent: SvglGithubLogo,
       bindingKey: 'withCi'
+    },
+    {
+      id: 'linter',
+      title: isEs ? 'Linter y Formateador con Biome' : 'Biome Linter & Formatter',
+      description: isEs ? 'Reglas de formateo y linting ultrarrápidas con Biome' : 'Ultra-fast formatting and linting rules with Biome',
+      iconComponent: '/logos/biome.svg',
+      bindingKey: 'withLinter',
+      default: true
     },
     {
       id: 'turborepo',

@@ -3,7 +3,8 @@
   import { templates } from '@/data/templates.data';
   import VisualControls from '@/components/builder/VisualControls.svelte';
   import VisualPreview from '@/components/builder/VisualPreview.svelte';
-  import { Terminal, Folder, FileCode, Check, Copy, Settings, Cpu, Database, Blocks } from '@lucide/svelte';
+  import { generateCliCommand } from '@/lib/builderCommandGenerator';
+  import { generateStructurePreview } from '@/lib/builderStructureGenerator';
 
   let { lang = 'es' } = $props<{ lang?: string }>();
 
@@ -38,9 +39,10 @@
   const hasValidator = $derived(selectedTools.split(',').includes('zod') || selectedTools.split(',').includes('valibot'));
   let selectedPayments = $state(getDefault('payments', 'none'));
   let selectedEmail = $state(getDefault('email', 'none'));
+  let selectedTesting = $state(getDefault('testing', 'none'));
   let withDocker = $state(isInfraDefault('docker', true));
   let withCi = $state(isInfraDefault('ci', false));
-  let withLinter = $state(isInfraDefault('linter', false));
+  let withLinter = $state(isInfraDefault('linter', true));
   let withTesting = $state(isInfraDefault('testing', false));
   let withTurborepo = $state(true);
   let activeTab = $state<'manual' | 'presets'>('manual');
@@ -68,6 +70,7 @@
         selectedTools = template.config.selectedTools;
         selectedPayments = template.config.selectedPayments;
         selectedEmail = template.config.selectedEmail || 'none';
+        selectedTesting = template.config.selectedTesting || (template.config.withTesting ? 'vitest' : 'none');
         withDocker = template.config.withDocker;
         withTurborepo = true;
         if (template.config.selectedOrm !== undefined) selectedOrm = template.config.selectedOrm;
@@ -115,6 +118,8 @@
       else if (params.has('tools')) selectedTools = params.get('tools')!;
       if (params.has('payments')) selectedPayments = params.get('payments')!;
       if (params.has('email')) selectedEmail = params.get('email')!;
+      if (params.has('testing')) selectedTesting = params.get('testing')!;
+      else if (params.has('test')) selectedTesting = params.get('test')!;
       if (params.has('docker')) withDocker = params.get('docker') === 'true';
       if (params.has('ci')) withCi = params.get('ci') === 'true';
       if (params.has('linter')) withLinter = params.get('linter') === 'true';
@@ -192,6 +197,18 @@
       const remaining = selectedTools.split(',').filter(t => t !== 'shadcn');
       selectedTools = remaining.length > 0 ? remaining.join(',') : 'none';
     }
+
+    // 9. Testing constraints cascading resolution
+    if (selectedTesting === 'pytest' && selectedBack !== 'fastapi') {
+      selectedTesting = 'none';
+    }
+    if (['playwright', 'jest', 'vitest', 'cypress'].includes(selectedTesting)) {
+      const hasJsFrontend = selectedFront !== 'none' || (Boolean(selectedNativeFront) && selectedNativeFront !== 'none');
+      const hasJsBackend = !['go', 'fastapi', 'spring', 'none'].includes(selectedBack);
+      if (!hasJsFrontend && !hasJsBackend) {
+        selectedTesting = 'none';
+      }
+    }
   });
 
   const selectedTechOptions = $derived.by(() => {
@@ -209,7 +226,8 @@
       { key: 'db', id: selectedDb },
       { key: 'package_manager', id: selectedPackageManager },
       { key: 'payments', id: selectedPayments },
-      { key: 'email', id: selectedEmail }
+      { key: 'email', id: selectedEmail },
+      { key: 'testing', id: selectedTesting }
     ];
 
     for (const item of singleLayers) {
@@ -247,7 +265,6 @@
       { id: 'docker', active: withDocker },
       { id: 'ci', active: withCi },
       { id: 'linter', active: withLinter },
-      { id: 'testing', active: withTesting },
       { id: 'turborepo', active: withTurborepo }
     ];
 
@@ -287,11 +304,14 @@
     }
     else if (layerKey === 'payments') selectedPayments = 'none';
     else if (layerKey === 'email') selectedEmail = 'none';
+    else if (layerKey === 'testing') {
+      selectedTesting = 'none';
+      withTesting = false;
+    }
     // Infrastructure options
     else if (layerKey === 'docker') withDocker = false;
     else if (layerKey === 'ci') withCi = false;
     else if (layerKey === 'linter') withLinter = false;
-    else if (layerKey === 'testing') withTesting = false;
     // Turborepo is always true
   }
 
@@ -344,454 +364,49 @@
   const t = $derived(lang === 'en' ? translations.en : translations.es);
 
   // Computes the dynamic command based on state (Strictly aligned with Koko-CLI flags)
-  const generatedCommand = $derived.by(() => {
-    let cmd = '';
-    const name = projectName || 'my-koko-app';
-    
-    if (selectedCommandType === 'wrapper') {
-      if (selectedPackageManager === 'npm') {
-        cmd = `npx koko-app init ${name}`;
-      } else if (selectedPackageManager === 'bun') {
-        cmd = `bunx koko-app init ${name}`;
-      } else if (selectedPackageManager === 'yarn') {
-        cmd = `yarn dlx koko-app init ${name}`;
-      } else { // pnpm or default
-        cmd = `pnpm dlx koko-app init ${name}`;
-      }
-    } else if (selectedCommandType === 'binary') {
-      cmd = `koko init ${name}`;
-    } else { // 'go'
-      cmd = `go run github.com/BlasVernazza06/koko-cli@latest init ${name}`;
-    }
-
-    // Resolve frontend flag value (koko-cli: nextjs, react, nuxt, svelte, astro, native, none)
-    let frontVal = selectedFront;
-    if (frontVal === 'next') frontVal = 'nextjs';
-    else if (frontVal === 'tanstack-router' || frontVal === 'tanstack-start' || frontVal === 'react-router') frontVal = 'react';
-    if (selectedFront === 'none' && selectedNativeFront !== 'none') {
-      frontVal = 'native';
-    }
-
-    if (frontVal !== 'none' && frontVal !== '') {
-      cmd += ` --frontend ${frontVal}`;
-    }
-
-    // Resolve backend flag value (koko-cli: express, hono, fastapi, go_chi, spring_boot, nestjs, self, none)
-    if (selectedBack !== 'none' && selectedBack !== '') {
-      let backVal = selectedBack;
-      if (backVal === 'spring') backVal = 'spring_boot';
-      else if (backVal === 'go') backVal = 'go_chi';
-      cmd += ` --backend ${backVal}`;
-    }
-
-    if (selectedApi !== 'none' && selectedApi !== '') {
-      cmd += ` --api ${selectedApi}`;
-    }
-
-    if (selectedPackageManager !== 'none' && selectedPackageManager !== '') {
-      cmd += ` --package-manager ${selectedPackageManager}`;
-    }
-
-    if (selectedDb !== 'none' && selectedDb !== '') {
-      cmd += ` --database ${selectedDb}`;
-    }
-
-    if (selectedOrm !== 'none' && selectedOrm !== '') {
-      cmd += ` --orm ${selectedOrm}`;
-    }
-
-    if (selectedAuth !== 'none' && selectedAuth !== '') {
-      let authVal = selectedAuth;
-      if (authVal === 'authjs') authVal = 'next-auth';
-      cmd += ` --auth ${authVal}`;
-    }
-
-    // Collect all addons into single --addons flag supported by koko-cli
-    const addonsList: string[] = [];
-    if (selectedTools && selectedTools !== 'none') {
-      const toolIds = selectedTools.split(',').map(s => s.trim()).filter(Boolean);
-      for (const t of toolIds) {
-        if (['shadcn', 'lucide', 'svgl', 'motion', 'zod'].includes(t) && !addonsList.includes(t)) {
-          addonsList.push(t);
-        }
-      }
-    }
-    if (selectedPayments !== 'none' && ['stripe', 'polar'].includes(selectedPayments) && !addonsList.includes(selectedPayments)) {
-      addonsList.push(selectedPayments);
-    }
-    if (selectedEmail !== 'none' && ['resend', 'brevo'].includes(selectedEmail) && !addonsList.includes(selectedEmail)) {
-      addonsList.push(selectedEmail);
-    }
-    if (withDocker && !addonsList.includes('docker')) {
-      addonsList.push('docker');
-    }
-    if (withCi && !addonsList.includes('github_actions')) {
-      addonsList.push('github_actions');
-    }
-
-    if (addonsList.length > 0) {
-      cmd += ` --addons ${addonsList.join(',')}`;
-    }
-
-    return cmd;
-  });
+  const generatedCommand = $derived(
+    generateCliCommand({
+      projectName,
+      selectedCommandType,
+      selectedPackageManager,
+      selectedFront,
+      selectedNativeFront,
+      selectedBack,
+      selectedApi,
+      selectedDb,
+      selectedOrm,
+      selectedAuth,
+      selectedTools,
+      selectedPayments,
+      selectedEmail,
+      selectedTesting,
+      withDocker,
+      withCi
+    })
+  );
 
   // Computes directory structure preview dynamically
-  const structurePreview = $derived.by(() => {
-    let tree: Array<{ type: string; name: string; depth?: number; highlight?: string }> = [
-      { type: 'dir', depth: 0, name: `${projectName || 'my-koko-app'}/` }
-    ];
-
-    if (withTurborepo) {
-      tree.push({ type: 'file', depth: 1, name: 'turbo.json', highlight: 'text-brand-primary font-bold' });
-      tree.push({ type: 'file', depth: 1, name: 'package.json' });
-      tree.push({ type: 'file', depth: 1, name: selectedPackageManager === 'pnpm' ? 'pnpm-workspace.yaml' : 'package-lock.json' });
-      tree.push({ type: 'file', depth: 1, name: 'koko.config.json', highlight: 'text-brand-primary font-bold' });
-
-      if (withDocker) {
-        tree.push({ type: 'file', depth: 1, name: 'docker-compose.yml', highlight: 'text-brand-primary' });
-      }
-      if (withCi) {
-        tree.push({ type: 'dir', depth: 1, name: '.github/' });
-        tree.push({ type: 'dir', depth: 2, name: 'workflows/' });
-        tree.push({ type: 'file', depth: 3, name: 'ci.yml' });
-      }
-      if (withLinter) {
-        tree.push({ type: 'file', depth: 1, name: 'biome.json', highlight: 'text-brand-secondary' });
-      }
-      if (withTesting) {
-        tree.push({ type: 'file', depth: 1, name: 'vitest.config.ts' });
-      }
-
-      // ================= apps/ =================
-      tree.push({ type: 'dir', depth: 1, name: 'apps/' });
-
-      // Web Frontend
-      if (selectedFront !== 'none') {
-        tree.push({ type: 'dir', depth: 2, name: `web/ [${selectedFront}]` });
-        tree.push({ type: 'file', depth: 3, name: 'package.json' });
-        tree.push({ type: 'file', depth: 3, name: 'tsconfig.json' });
-
-        if (selectedFront === 'next') {
-          tree.push({ type: 'file', depth: 3, name: 'next.config.ts' });
-          tree.push({ type: 'dir', depth: 3, name: 'src/' });
-          tree.push({ type: 'dir', depth: 4, name: 'app/' });
-          tree.push({ type: 'file', depth: 5, name: 'layout.tsx', highlight: 'text-brand-secondary' });
-          tree.push({ type: 'file', depth: 5, name: 'page.tsx', highlight: 'text-brand-primary' });
-          tree.push({ type: 'file', depth: 5, name: 'globals.css' });
-          if (selectedBack === 'self') {
-            tree.push({ type: 'dir', depth: 5, name: 'api/health/' });
-            tree.push({ type: 'file', depth: 6, name: 'route.ts' });
-          }
-          tree.push({ type: 'dir', depth: 4, name: 'components/' });
-          if (selectedTools.includes('shadcn')) {
-            tree.push({ type: 'file', depth: 5, name: 'ui/button.tsx' });
-          }
-          tree.push({ type: 'file', depth: 5, name: 'Navbar.tsx' });
-        } else if (selectedFront === 'tanstack-start') {
-          tree.push({ type: 'file', depth: 3, name: 'app.config.ts' });
-          tree.push({ type: 'dir', depth: 3, name: 'src/' });
-          tree.push({ type: 'dir', depth: 4, name: 'routes/' });
-          tree.push({ type: 'file', depth: 5, name: '__root.tsx', highlight: 'text-brand-secondary' });
-          tree.push({ type: 'file', depth: 5, name: 'index.tsx', highlight: 'text-brand-primary' });
-          if (selectedBack === 'self') {
-            tree.push({ type: 'file', depth: 5, name: 'api.health.ts' });
-          }
-          tree.push({ type: 'dir', depth: 4, name: 'components/' });
-        } else if (selectedFront === 'tanstack-router' || selectedFront === 'react-router') {
-          tree.push({ type: 'file', depth: 3, name: 'vite.config.ts' });
-          tree.push({ type: 'file', depth: 3, name: 'index.html' });
-          tree.push({ type: 'dir', depth: 3, name: 'src/' });
-          tree.push({ type: 'file', depth: 4, name: 'main.tsx' });
-          tree.push({ type: 'file', depth: 4, name: 'App.tsx', highlight: 'text-brand-primary' });
-          tree.push({ type: 'file', depth: 4, name: 'App.css' });
-          tree.push({ type: 'dir', depth: 4, name: 'components/' });
-          tree.push({ type: 'file', depth: 5, name: 'Header.tsx' });
-        } else if (selectedFront === 'svelte') {
-          if (selectedBack === 'self') {
-            tree.push({ type: 'file', depth: 3, name: 'svelte.config.js' });
-            tree.push({ type: 'dir', depth: 3, name: 'src/' });
-            tree.push({ type: 'dir', depth: 4, name: 'routes/' });
-            tree.push({ type: 'file', depth: 5, name: '+layout.svelte' });
-            tree.push({ type: 'file', depth: 5, name: '+page.svelte', highlight: 'text-brand-primary' });
-            tree.push({ type: 'dir', depth: 5, name: 'api/health/' });
-            tree.push({ type: 'file', depth: 6, name: '+server.ts' });
-            tree.push({ type: 'file', depth: 4, name: 'app.html' });
-          } else {
-            tree.push({ type: 'file', depth: 3, name: 'vite.config.ts' });
-            tree.push({ type: 'dir', depth: 3, name: 'src/' });
-            tree.push({ type: 'file', depth: 4, name: 'main.ts' });
-            tree.push({ type: 'file', depth: 4, name: 'App.svelte', highlight: 'text-brand-primary' });
-          }
-        } else if (selectedFront === 'nuxt') {
-          tree.push({ type: 'file', depth: 3, name: 'nuxt.config.ts' });
-          tree.push({ type: 'file', depth: 3, name: 'app.vue', highlight: 'text-brand-primary' });
-          tree.push({ type: 'dir', depth: 3, name: 'pages/' });
-          tree.push({ type: 'file', depth: 4, name: 'index.vue' });
-          if (selectedBack === 'self') {
-            tree.push({ type: 'dir', depth: 3, name: 'server/api/' });
-            tree.push({ type: 'file', depth: 4, name: 'health.ts' });
-          }
-        } else if (selectedFront === 'astro') {
-          tree.push({ type: 'file', depth: 3, name: 'astro.config.mjs' });
-          tree.push({ type: 'dir', depth: 3, name: 'src/pages/' });
-          tree.push({ type: 'file', depth: 4, name: 'index.astro', highlight: 'text-brand-primary' });
-          if (selectedBack === 'self') {
-            tree.push({ type: 'file', depth: 4, name: 'api/health.ts' });
-          }
-        } else if (selectedFront === 'angular') {
-          tree.push({ type: 'file', depth: 3, name: 'angular.json' });
-          tree.push({ type: 'dir', depth: 3, name: 'src/app/' });
-          tree.push({ type: 'file', depth: 4, name: 'app.component.ts', highlight: 'text-brand-primary' });
-        }
-      }
-
-      // Native Mobile Client
-      if (selectedNativeFront && selectedNativeFront !== 'none') {
-        tree.push({ type: 'dir', depth: 2, name: `mobile/ [${selectedNativeFront}]` });
-        tree.push({ type: 'file', depth: 3, name: 'package.json' });
-        tree.push({ type: 'file', depth: 3, name: 'app.json' });
-        tree.push({ type: 'file', depth: 3, name: 'tsconfig.json' });
-        tree.push({ type: 'dir', depth: 3, name: 'app/' });
-        tree.push({ type: 'file', depth: 4, name: '_layout.tsx', highlight: 'text-brand-secondary' });
-        tree.push({ type: 'file', depth: 4, name: 'index.tsx', highlight: 'text-brand-primary' });
-        tree.push({ type: 'dir', depth: 3, name: 'components/' });
-        tree.push({ type: 'file', depth: 4, name: 'ScreenView.tsx' });
-      }
-
-      // Backend API Service (dedicated servers only)
-      if (selectedBack !== 'none' && selectedBack !== 'self') {
-        let bname = selectedBack;
-        if (selectedBack === 'go') bname = 'go-fiber';
-        if (selectedBack === 'spring') bname = 'spring-boot';
-        if (selectedBack === 'fastapi') bname = 'fastapi';
-        if (selectedBack === 'nestjs') bname = 'nestjs';
-
-        tree.push({ type: 'dir', depth: 2, name: `api/ [${bname}]` });
-
-        if (selectedBack === 'spring') {
-          tree.push({ type: 'file', depth: 3, name: 'pom.xml', highlight: 'text-brand-secondary font-bold' });
-          tree.push({ type: 'dir', depth: 3, name: 'src/main/java/com/koko/api/' });
-          tree.push({ type: 'file', depth: 4, name: 'Application.java', highlight: 'text-brand-primary font-bold' });
-          tree.push({ type: 'file', depth: 4, name: 'controller/ApiController.java' });
-          tree.push({ type: 'file', depth: 4, name: 'service/UserService.java' });
-          tree.push({ type: 'file', depth: 4, name: 'model/User.java' });
-          tree.push({ type: 'dir', depth: 3, name: 'src/main/resources/' });
-          tree.push({ type: 'file', depth: 4, name: 'application.yml' });
-        } else if (selectedBack === 'go') {
-          tree.push({ type: 'file', depth: 3, name: 'go.mod', highlight: 'text-brand-secondary font-bold' });
-          tree.push({ type: 'file', depth: 3, name: 'go.sum' });
-          tree.push({ type: 'dir', depth: 3, name: 'cmd/api/' });
-          tree.push({ type: 'file', depth: 4, name: 'main.go', highlight: 'text-brand-primary font-bold' });
-          tree.push({ type: 'dir', depth: 3, name: 'pkg/handlers/' });
-          tree.push({ type: 'file', depth: 4, name: 'routes.go' });
-          tree.push({ type: 'file', depth: 4, name: 'middleware.go' });
-        } else if (selectedBack === 'fastapi') {
-          tree.push({ type: 'file', depth: 3, name: 'requirements.txt', highlight: 'text-brand-secondary' });
-          tree.push({ type: 'file', depth: 3, name: 'main.py', highlight: 'text-brand-primary font-bold' });
-          tree.push({ type: 'dir', depth: 3, name: 'routers/' });
-          tree.push({ type: 'file', depth: 4, name: 'users.py' });
-          tree.push({ type: 'file', depth: 4, name: 'health.py' });
-          tree.push({ type: 'dir', depth: 3, name: 'core/' });
-          tree.push({ type: 'file', depth: 4, name: 'config.py' });
-        } else if (selectedBack === 'nestjs') {
-          tree.push({ type: 'file', depth: 3, name: 'package.json' });
-          tree.push({ type: 'file', depth: 3, name: 'tsconfig.json' });
-          tree.push({ type: 'file', depth: 3, name: 'nest-cli.json' });
-          tree.push({ type: 'dir', depth: 3, name: 'src/' });
-          tree.push({ type: 'file', depth: 4, name: 'main.ts', highlight: 'text-brand-primary font-bold' });
-          tree.push({ type: 'file', depth: 4, name: 'app.module.ts' });
-          tree.push({ type: 'file', depth: 4, name: 'app.controller.ts' });
-          tree.push({ type: 'file', depth: 4, name: 'app.service.ts' });
-        } else if (selectedBack === 'express' || selectedBack === 'node') {
-          tree.push({ type: 'file', depth: 3, name: 'package.json' });
-          tree.push({ type: 'file', depth: 3, name: 'tsconfig.json' });
-          tree.push({ type: 'dir', depth: 3, name: 'src/' });
-          tree.push({ type: 'file', depth: 4, name: 'index.ts', highlight: 'text-brand-primary font-bold' });
-          tree.push({ type: 'dir', depth: 4, name: 'routes/' });
-          tree.push({ type: 'file', depth: 5, name: 'api.ts' });
-          tree.push({ type: 'dir', depth: 4, name: 'middleware/' });
-          tree.push({ type: 'file', depth: 5, name: 'auth.ts' });
-        } else if (selectedBack === 'hono') {
-          tree.push({ type: 'file', depth: 3, name: 'package.json' });
-          tree.push({ type: 'file', depth: 3, name: 'tsconfig.json' });
-          tree.push({ type: 'dir', depth: 3, name: 'src/' });
-          tree.push({ type: 'file', depth: 4, name: 'index.ts', highlight: 'text-brand-primary font-bold' });
-          tree.push({ type: 'file', depth: 4, name: 'routes.ts' });
-        } else if (selectedBack === 'fastify') {
-          tree.push({ type: 'file', depth: 3, name: 'package.json' });
-          tree.push({ type: 'file', depth: 3, name: 'tsconfig.json' });
-          tree.push({ type: 'dir', depth: 3, name: 'src/' });
-          tree.push({ type: 'file', depth: 4, name: 'server.ts', highlight: 'text-brand-primary font-bold' });
-        } else if (selectedBack === 'elysia') {
-          tree.push({ type: 'file', depth: 3, name: 'package.json' });
-          tree.push({ type: 'dir', depth: 3, name: 'src/' });
-          tree.push({ type: 'file', depth: 4, name: 'index.ts', highlight: 'text-brand-primary font-bold' });
-        } else if (selectedBack === 'convex') {
-          tree.push({ type: 'dir', depth: 3, name: 'convex/' });
-          tree.push({ type: 'file', depth: 4, name: 'schema.ts', highlight: 'text-brand-primary font-bold' });
-          tree.push({ type: 'file', depth: 4, name: 'users.ts' });
-        }
-      }
-
-      // ================= packages/ =================
-      tree.push({ type: 'dir', depth: 1, name: 'packages/' });
-
-      // Database Package
-      if (selectedDb !== 'none' || selectedOrm !== 'none') {
-        tree.push({ type: 'dir', depth: 2, name: 'db/' });
-        tree.push({ type: 'file', depth: 3, name: 'package.json' });
-        tree.push({ type: 'file', depth: 3, name: 'tsconfig.json' });
-
-        if (selectedOrm === 'drizzle') {
-          tree.push({ type: 'file', depth: 3, name: 'drizzle.config.ts', highlight: 'text-brand-primary font-bold' });
-          tree.push({ type: 'dir', depth: 3, name: 'src/' });
-          tree.push({ type: 'file', depth: 4, name: 'schema.ts', highlight: 'text-brand-secondary font-bold' });
-          tree.push({ type: 'file', depth: 4, name: 'client.ts' });
-          tree.push({ type: 'dir', depth: 4, name: 'migrations/' });
-          tree.push({ type: 'file', depth: 5, name: '0001_initial.sql' });
-        } else if (selectedOrm === 'prisma') {
-          tree.push({ type: 'dir', depth: 3, name: 'prisma/' });
-          tree.push({ type: 'file', depth: 4, name: 'schema.prisma', highlight: 'text-brand-secondary font-bold' });
-          tree.push({ type: 'dir', depth: 3, name: 'src/' });
-          tree.push({ type: 'file', depth: 4, name: 'client.ts' });
-          tree.push({ type: 'file', depth: 4, name: 'index.ts' });
-        } else if (selectedOrm === 'mongoose' || selectedDb === 'mongodb') {
-          tree.push({ type: 'dir', depth: 3, name: 'src/' });
-          tree.push({ type: 'file', depth: 4, name: 'models/user.model.ts', highlight: 'text-brand-secondary font-bold' });
-          tree.push({ type: 'file', depth: 4, name: 'connection.ts' });
-        } else {
-          tree.push({ type: 'dir', depth: 3, name: 'src/' });
-          tree.push({ type: 'file', depth: 4, name: 'schema.sql', highlight: 'text-brand-secondary' });
-          tree.push({ type: 'file', depth: 4, name: 'pool.ts' });
-        }
-      }
-
-      // Auth Package
-      if (selectedAuth !== 'none') {
-        tree.push({ type: 'dir', depth: 2, name: 'auth/' });
-        tree.push({ type: 'file', depth: 3, name: 'package.json' });
-        tree.push({ type: 'file', depth: 3, name: 'tsconfig.json' });
-        tree.push({ type: 'dir', depth: 3, name: 'src/' });
-
-        if (selectedAuth === 'better-auth') {
-          tree.push({ type: 'file', depth: 4, name: 'auth.ts', highlight: 'text-emerald-500 font-bold' });
-          tree.push({ type: 'file', depth: 4, name: 'client.ts' });
-        } else if (selectedAuth === 'clerk') {
-          tree.push({ type: 'file', depth: 4, name: 'clerk.config.ts', highlight: 'text-emerald-500 font-bold' });
-        } else if (selectedAuth === 'authjs') {
-          tree.push({ type: 'file', depth: 4, name: 'auth.config.ts', highlight: 'text-emerald-500 font-bold' });
-        } else if (selectedAuth === 'supabase') {
-          tree.push({ type: 'file', depth: 4, name: 'supabase.client.ts', highlight: 'text-emerald-500 font-bold' });
-        }
-      }
-
-      // Validator Package
-      if (hasValidator) {
-        tree.push({ type: 'dir', depth: 2, name: 'validator/' });
-        tree.push({ type: 'file', depth: 3, name: 'package.json' });
-        tree.push({ type: 'file', depth: 3, name: 'tsconfig.json' });
-        tree.push({ type: 'dir', depth: 3, name: 'src/' });
-
-        if (selectedTools.includes('zod')) {
-          tree.push({ type: 'file', depth: 4, name: 'schemas/user.schema.ts', highlight: 'text-brand-secondary font-bold' });
-        }
-        if (selectedTools.includes('valibot')) {
-          tree.push({ type: 'file', depth: 4, name: 'schemas/user.valibot.ts', highlight: 'text-brand-secondary font-bold' });
-        }
-        tree.push({ type: 'file', depth: 4, name: 'index.ts' });
-      }
-
-      // Payments Package
-      if (selectedPayments !== 'none') {
-        tree.push({ type: 'dir', depth: 2, name: 'payments/' });
-        tree.push({ type: 'file', depth: 3, name: 'package.json' });
-        tree.push({ type: 'dir', depth: 3, name: 'src/' });
-        if (selectedPayments === 'stripe') {
-          tree.push({ type: 'file', depth: 4, name: 'stripe.ts', highlight: 'text-brand-primary font-bold' });
-          tree.push({ type: 'file', depth: 4, name: 'webhooks.ts' });
-        } else if (selectedPayments === 'polar') {
-          tree.push({ type: 'file', depth: 4, name: 'polar.ts', highlight: 'text-brand-primary font-bold' });
-        }
-      }
-
-      // Email Package
-      if (selectedEmail !== 'none') {
-        tree.push({ type: 'dir', depth: 2, name: 'email/' });
-        tree.push({ type: 'file', depth: 3, name: 'package.json' });
-        tree.push({ type: 'dir', depth: 3, name: 'src/' });
-        if (selectedEmail === 'brevo') {
-          tree.push({ type: 'file', depth: 4, name: 'brevo.ts', highlight: 'text-brand-primary font-bold' });
-        } else {
-          tree.push({ type: 'file', depth: 4, name: 'resend.ts', highlight: 'text-brand-primary font-bold' });
-        }
-        tree.push({ type: 'file', depth: 4, name: 'templates/welcome.tsx' });
-      }
-
-      // Shared Config Package
-      tree.push({ type: 'dir', depth: 2, name: 'config/' });
-      tree.push({ type: 'file', depth: 3, name: 'tsconfig.base.json' });
-      tree.push({ type: 'file', depth: 3, name: 'biome.json', highlight: 'text-brand-secondary' });
-
-    } else {
-      // Standalone Structure (Single package repo)
-      tree.push({ type: 'file', depth: 1, name: 'package.json' });
-      tree.push({ type: 'file', depth: 1, name: 'tsconfig.json' });
-      tree.push({ type: 'file', depth: 1, name: 'koko.config.json', highlight: 'text-brand-primary font-bold' });
-
-      if (withDocker) {
-        tree.push({ type: 'file', depth: 1, name: 'docker-compose.yml', highlight: 'text-brand-primary' });
-      }
-      if (withLinter) {
-        tree.push({ type: 'file', depth: 1, name: 'biome.json', highlight: 'text-brand-secondary' });
-      }
-      if (withTesting) {
-        tree.push({ type: 'file', depth: 1, name: 'vitest.config.ts' });
-      }
-
-      tree.push({ type: 'dir', depth: 1, name: 'src/' });
-
-      if (selectedFront !== 'none') {
-        tree.push({ type: 'dir', depth: 2, name: 'components/' });
-        tree.push({ type: 'file', depth: 3, name: 'Navbar.tsx' });
-        tree.push({ type: 'file', depth: 3, name: 'Hero.tsx' });
-      }
-
-      if (selectedBack !== 'none') {
-        tree.push({ type: 'dir', depth: 2, name: 'routes/' });
-        tree.push({ type: 'file', depth: 3, name: 'api.ts' });
-      }
-
-      if (selectedDb !== 'none') {
-        if (selectedOrm === 'drizzle') {
-          tree.push({ type: 'file', depth: 1, name: 'drizzle.config.ts', highlight: 'text-brand-primary font-bold' });
-          tree.push({ type: 'dir', depth: 2, name: 'db/' });
-          tree.push({ type: 'file', depth: 3, name: 'schema.ts', highlight: 'text-brand-secondary font-bold' });
-          tree.push({ type: 'file', depth: 3, name: 'client.ts' });
-        } else if (selectedOrm === 'prisma') {
-          tree.push({ type: 'dir', depth: 1, name: 'prisma/' });
-          tree.push({ type: 'file', depth: 2, name: 'schema.prisma', highlight: 'text-brand-secondary font-bold' });
-        } else if (selectedOrm === 'mongoose' || selectedDb === 'mongodb') {
-          tree.push({ type: 'dir', depth: 2, name: 'models/' });
-          tree.push({ type: 'file', depth: 3, name: 'user.model.ts', highlight: 'text-brand-secondary' });
-        }
-      }
-
-      if (selectedAuth !== 'none') {
-        tree.push({ type: 'file', depth: 2, name: `lib/auth.${selectedAuth === 'supabase' ? 'js' : 'ts'}`, highlight: 'text-emerald-500 font-bold' });
-      }
-
-      if (selectedEmail !== 'none') {
-        tree.push({ type: 'file', depth: 2, name: `lib/${selectedEmail}.ts`, highlight: 'text-brand-primary font-bold' });
-      }
-
-      if (hasValidator) {
-        tree.push({ type: 'file', depth: 2, name: 'schemas/user.schema.ts', highlight: 'text-brand-secondary' });
-      }
-    }
-
-    return tree;
-  });
+  const structurePreview = $derived(
+    generateStructurePreview({
+      projectName,
+      withTurborepo,
+      selectedPackageManager,
+      withDocker,
+      withCi,
+      withLinter,
+      withTesting,
+      selectedTesting,
+      selectedFront,
+      selectedNativeFront,
+      selectedBack,
+      selectedDb,
+      selectedOrm,
+      selectedAuth,
+      selectedTools,
+      selectedPayments,
+      selectedEmail
+    })
+  );
 
   function copyCommand() {
     navigator.clipboard.writeText(generatedCommand);
@@ -828,6 +443,7 @@
         bind:selectedDb
         bind:selectedAuth
         bind:selectedEmail
+        bind:selectedTesting
         bind:withDocker
         bind:withCi
         bind:withLinter

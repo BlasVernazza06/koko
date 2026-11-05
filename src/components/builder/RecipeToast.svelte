@@ -35,11 +35,11 @@
   @keyframes slideUp {
     0% {
       opacity: 0;
-      transform: translateY(20px) scale(0.96);
+      transform: translateY(20px);
     }
     100% {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: none;
     }
   }
 
@@ -54,6 +54,9 @@
 
   .toast-card {
     animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   .progress-line {
@@ -64,7 +67,7 @@
 {#if visible}
   <div class="fixed bottom-6 right-6 z-50 pointer-events-auto max-w-[90vw] sm:max-w-[420px] font-sans">
     <div
-      class="toast-card relative overflow-hidden flex items-start gap-3.5 p-4 sm:p-5 rounded-2xl border border-brand-primary/30 bg-bg-surface/95 dark:bg-[#0d1017]/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.4)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.8)] border-l-4 border-l-brand-primary"
+      class="toast-card relative overflow-hidden flex items-start gap-3.5 p-4 sm:p-5 rounded-2xl border border-brand-primary/30 bg-bg-surface dark:bg-[#0d1017] shadow-[0_20px_50px_rgba(0,0,0,0.4)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.8)] border-l-4 border-l-brand-primary antialiased"
       role="alert"
     >
       <!-- Icon Container -->

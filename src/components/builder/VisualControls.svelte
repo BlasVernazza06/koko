@@ -40,9 +40,10 @@
     selectedDb = getDefault('db', 'postgres');
     selectedAuth = getDefault('auth', 'better-auth');
     selectedEmail = getDefault('email', 'none');
+    selectedTesting = getDefault('testing', 'none');
     withDocker = isInfraDefault('docker', true);
     withCi = isInfraDefault('ci', false);
-    withLinter = isInfraDefault('linter', false);
+    withLinter = isInfraDefault('linter', true);
     withTesting = isInfraDefault('testing', false);
     withTurborepo = true;
 
@@ -66,6 +67,7 @@
     selectedDb = $bindable('postgres'),
     selectedAuth = $bindable('better-auth'),
     selectedEmail = $bindable('none'),
+    selectedTesting = $bindable('none'),
     withDocker = $bindable(true),
     withCi = $bindable(false),
     withLinter = $bindable(true),
@@ -86,6 +88,7 @@
     selectedDb: string;
     selectedAuth: string;
     selectedEmail: string;
+    selectedTesting?: string;
     withDocker: boolean;
     withCi: boolean;
     withLinter: boolean;
@@ -105,6 +108,11 @@
     selectedTools = config.selectedTools;
     selectedPayments = config.selectedPayments;
     selectedEmail = config.selectedEmail || 'none';
+    if (config.selectedTesting !== undefined) {
+      selectedTesting = config.selectedTesting;
+    } else {
+      selectedTesting = config.withTesting ? 'vitest' : 'none';
+    }
     withDocker = config.withDocker;
     withCi = config.withCi ?? false;
     withLinter = config.withLinter ?? false;
@@ -193,6 +201,7 @@
         bind:selectedDb
         bind:selectedAuth
         bind:selectedEmail
+        bind:selectedTesting
         bind:withDocker
         bind:withCi
         bind:withLinter

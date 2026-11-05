@@ -7,16 +7,20 @@
     Server, 
     Database, 
     Fingerprint, 
-    Rocket, 
-    ArrowLeft, 
-    ArrowRight, 
-    Mail,
-    ListOrdered,
-    LayoutGrid
+    Rocket
   } from '@lucide/svelte';
   import { getLayers, getInfrastructureOptions } from '@/data/builder.data';
   import TechCard from '@/components/builder/TechCard.svelte';
   import ExtraCard from '@/components/builder/ExtraCard.svelte';
+  import { 
+    isOptionDisabled as checkOptionDisabled, 
+    getDisabledReason as checkDisabledReason, 
+    FULLSTACK_FRONTENDS,
+    type BuilderStackState 
+  } from '@/lib/builderConstraints';
+  import ManualConfigViewModeSwitcher from '@/components/builder/manual/ManualConfigViewModeSwitcher.svelte';
+  import ManualConfigStepNav from '@/components/builder/manual/ManualConfigStepNav.svelte';
+  import ManualConfigStepControls from '@/components/builder/manual/ManualConfigStepControls.svelte';
 
   let {
     projectName = $bindable('my-koko-app'),
@@ -31,6 +35,7 @@
     selectedDb = $bindable('postgres'),
     selectedAuth = $bindable('better-auth'),
     selectedEmail = $bindable('none'),
+    selectedTesting = $bindable('none'),
     withDocker = $bindable(true),
     withCi = $bindable(false),
     withLinter = $bindable(true),
@@ -50,6 +55,7 @@
     selectedDb: string;
     selectedAuth: string;
     selectedEmail: string;
+    selectedTesting?: string;
     withDocker: boolean;
     withCi: boolean;
     withLinter: boolean;
@@ -81,178 +87,28 @@
     }
   }
 
-  // Constraints helper
+  const stackState: BuilderStackState = $derived({
+    selectedFront,
+    selectedNativeFront,
+    selectedBack,
+    selectedOrm,
+    selectedApi,
+    selectedPackageManager,
+    selectedTools,
+    selectedPayments,
+    selectedDb,
+    selectedAuth,
+    selectedEmail,
+    selectedTesting
+  });
+
+  // Constraints helper delegates to modular domain engine
   function isOptionDisabled(layerKey: string, optionId: string): boolean {
-    const FULLSTACK_FRONTENDS = ['next', 'tanstack-start', 'nuxt', 'svelte', 'astro'];
-    const isNonJs = ['go', 'fastapi', 'spring'].includes(selectedBack);
-
-    if (layerKey === 'frontend') {
-      if (selectedBack === 'self' && !FULLSTACK_FRONTENDS.includes(optionId)) return true;
-      if (selectedBack === 'self' && selectedAuth === 'clerk' && !['next', 'tanstack-start'].includes(optionId)) return true;
-      if (selectedApi === 'trpc' && ['nuxt', 'svelte', 'astro', 'angular'].includes(optionId)) return true;
-      if (selectedAuth === 'clerk' && ['nuxt', 'svelte', 'astro', 'angular'].includes(optionId)) return true;
-    }
-
-    if (layerKey === 'backend') {
-      if (optionId === 'self') {
-        if (!FULLSTACK_FRONTENDS.includes(selectedFront)) return true;
-        if (selectedAuth === 'clerk' && !['next', 'tanstack-start'].includes(selectedFront)) return true;
-      }
-    }
-
-    if (layerKey === 'orm') {
-      if (selectedBack === 'none' && optionId !== 'none') return true;
-      if (selectedDb === 'none' && optionId !== 'none') return true;
-      if (optionId === 'mongoose' && selectedDb !== 'mongodb') return true;
-      if (optionId === 'drizzle' && selectedDb === 'mongodb') return true;
-    }
-
-    if (layerKey === 'db') {
-      if (selectedBack === 'none' && optionId !== 'none') return true;
-      if (selectedOrm === 'mongoose' && optionId !== 'mongodb') return true;
-      if (selectedOrm === 'drizzle' && optionId === 'mongodb') return true;
-    }
-
-    if (layerKey === 'api') {
-      if (selectedBack === 'none' && optionId !== 'none') return true;
-      if (isNonJs && optionId !== 'none') return true;
-      if (optionId === 'trpc' && ['nuxt', 'svelte', 'astro', 'angular'].includes(selectedFront)) return true;
-    }
-
-    if (layerKey === 'auth') {
-      if (selectedBack === 'none' && optionId !== 'none') return true;
-      if (optionId === 'clerk') {
-        if (['nuxt', 'svelte', 'astro', 'angular'].includes(selectedFront)) return true;
-        if (selectedBack === 'self' && !['next', 'tanstack-start'].includes(selectedFront)) return true;
-      }
-    }
-
-    if (layerKey === 'payments') {
-      if (selectedBack === 'none' && optionId !== 'none') return true;
-      if (selectedAuth === 'none' && optionId !== 'none') return true;
-      if (optionId === 'polar' && selectedAuth !== 'better-auth') return true;
-    }
-
-    if (layerKey === 'email') {
-      if (selectedBack === 'none' && optionId !== 'none') return true;
-    }
-
-    if (layerKey === 'tools') {
-      if (optionId === 'shadcn' && selectedFront === 'none') return true;
-    }
-
-    return false;
+    return checkOptionDisabled(layerKey, optionId, stackState);
   }
 
   function getDisabledReason(layerKey: string, optionId: string): string {
-    const isEs = lang === 'es';
-    const FULLSTACK_FRONTENDS = ['next', 'tanstack-start', 'nuxt', 'svelte', 'astro'];
-    const isNonJs = ['go', 'fastapi', 'spring'].includes(selectedBack);
-
-    if (layerKey === 'frontend') {
-      if (selectedBack === 'self' && !FULLSTACK_FRONTENDS.includes(optionId)) {
-        return isEs ? 'El backend Monolítico (Self) requiere un framework fullstack' : 'Monolithic (Self) backend requires a fullstack framework';
-      }
-      if (selectedBack === 'self' && selectedAuth === 'clerk' && !['next', 'tanstack-start'].includes(optionId)) {
-        return isEs ? 'Clerk en modo Self solo está soportado en Next.js y TanStack Start' : 'Clerk in Self mode is only supported in Next.js and TanStack Start';
-      }
-      if (selectedApi === 'trpc' && ['nuxt', 'svelte', 'astro', 'angular'].includes(optionId)) {
-        return isEs ? 'tRPC requiere un frontend en el ecosistema React' : 'tRPC requires a React ecosystem frontend';
-      }
-      if (selectedAuth === 'clerk' && ['nuxt', 'svelte', 'astro', 'angular'].includes(optionId)) {
-        return isEs ? 'Clerk requiere un frontend en el ecosistema React' : 'Clerk requires a React ecosystem frontend';
-      }
-    }
-
-    if (layerKey === 'backend') {
-      if (optionId === 'self') {
-        if (!FULLSTACK_FRONTENDS.includes(selectedFront)) {
-          return isEs ? 'El modo Self requiere un frontend fullstack (Next.js, TanStack Start, Nuxt, Svelte o Astro)' : 'Self mode requires a fullstack frontend (Next.js, TanStack Start, Nuxt, Svelte or Astro)';
-        }
-        if (selectedAuth === 'clerk' && !['next', 'tanstack-start'].includes(selectedFront)) {
-          return isEs ? 'Clerk en modo Self requiere Next.js o TanStack Start' : 'Clerk in Self mode requires Next.js or TanStack Start';
-        }
-      }
-    }
-
-    if (layerKey === 'orm') {
-      if (selectedBack === 'none' && optionId !== 'none') {
-        return isEs ? 'Sin backend configurado' : 'No backend configured';
-      }
-      if (selectedDb === 'none' && optionId !== 'none') {
-        return isEs ? 'Requiere una base de datos activa' : 'Requires an active database';
-      }
-      if (optionId === 'mongoose' && selectedDb !== 'mongodb') {
-        return isEs ? 'Mongoose requiere base de datos MongoDB' : 'Mongoose requires MongoDB database';
-      }
-      if (optionId === 'drizzle' && selectedDb === 'mongodb') {
-        return isEs ? 'Drizzle no soporta MongoDB (usa Postgres, MySQL o SQLite)' : 'Drizzle does not support MongoDB (use Postgres, MySQL or SQLite)';
-      }
-    }
-
-    if (layerKey === 'db') {
-      if (selectedBack === 'none' && optionId !== 'none') {
-        return isEs ? 'Sin backend configurado' : 'No backend configured';
-      }
-      if (selectedOrm === 'mongoose' && optionId !== 'mongodb') {
-        return isEs ? 'Mongoose solo es compatible con MongoDB' : 'Mongoose only works with MongoDB';
-      }
-      if (selectedOrm === 'drizzle' && optionId === 'mongodb') {
-        return isEs ? 'Drizzle requiere una base de datos relacional SQL' : 'Drizzle requires a relational SQL database';
-      }
-    }
-
-    if (layerKey === 'api') {
-      if (selectedBack === 'none' && optionId !== 'none') {
-        return isEs ? 'Sin backend configurado' : 'No backend configured';
-      }
-      if (isNonJs && optionId !== 'none') {
-        return isEs ? 'Requiere un backend en TypeScript' : 'Requires a TypeScript backend';
-      }
-      if (optionId === 'trpc' && ['nuxt', 'svelte', 'astro', 'angular'].includes(selectedFront)) {
-        return isEs ? 'tRPC requiere un frontend en el ecosistema React' : 'tRPC requires a React ecosystem frontend';
-      }
-    }
-
-    if (layerKey === 'auth') {
-      if (selectedBack === 'none' && optionId !== 'none') {
-        return isEs ? 'Sin backend configurado' : 'No backend configured';
-      }
-      if (optionId === 'clerk') {
-        if (['nuxt', 'svelte', 'astro', 'angular'].includes(selectedFront)) {
-          return isEs ? 'Clerk requiere un frontend en el ecosistema React' : 'Clerk requires a React ecosystem frontend';
-        }
-        if (selectedBack === 'self' && !['next', 'tanstack-start'].includes(selectedFront)) {
-          return isEs ? 'Clerk en modo Self requiere Next.js o TanStack Start' : 'Clerk in Self mode requires Next.js or TanStack Start';
-        }
-      }
-    }
-
-    if (layerKey === 'payments') {
-      if (selectedBack === 'none' && optionId !== 'none') {
-        return isEs ? 'Sin backend configurado' : 'No backend configured';
-      }
-      if (selectedAuth === 'none' && optionId !== 'none') {
-        return isEs ? 'Requiere configurar autenticación' : 'Requires authentication configured';
-      }
-      if (optionId === 'polar' && selectedAuth !== 'better-auth') {
-        return isEs ? 'Polar requiere autenticación con Better-Auth' : 'Polar requires Better-Auth authentication';
-      }
-    }
-
-    if (layerKey === 'email') {
-      if (selectedBack === 'none' && optionId !== 'none') {
-        return isEs ? 'Sin backend configurado' : 'No backend configured';
-      }
-    }
-
-    if (layerKey === 'tools') {
-      if (optionId === 'shadcn' && selectedFront === 'none') {
-        return isEs ? 'shadcn requiere un framework frontend' : 'shadcn requires a frontend framework';
-      }
-    }
-
-    return '';
+    return checkDisabledReason(layerKey, optionId, stackState, lang);
   }
 
   function getSelectedId(layerKey: string): string {
@@ -267,6 +123,7 @@
     if (layerKey === 'db') return selectedDb;
     if (layerKey === 'auth') return selectedAuth;
     if (layerKey === 'email') return selectedEmail;
+    if (layerKey === 'testing') return selectedTesting;
     return '';
   }
 
@@ -297,6 +154,8 @@
       selectedAuth = selectedAuth === optionId ? 'none' : optionId;
     } else if (layerKey === 'email') {
       selectedEmail = selectedEmail === optionId ? 'none' : optionId;
+    } else if (layerKey === 'testing') {
+      selectedTesting = selectedTesting === optionId ? 'none' : optionId;
     }
   }
 
@@ -389,6 +248,7 @@
   const authLayer = $derived(layersMap.get('auth'));
   const payLayer = $derived(layersMap.get('payments'));
   const emailLayer = $derived(layersMap.get('email'));
+  const testingLayer = $derived(layersMap.get('testing'));
   const turboOpt = $derived(currentInfraOptions.find(o => o.id === 'turborepo'));
 
   const translations = {
@@ -409,75 +269,13 @@
 
 <div class="space-y-6">
   <!-- View Mode Switcher -->
-  <div class="flex items-center justify-between pb-3 border-b border-border-subtle/50 select-none">
-    <span class="text-xs font-bold uppercase tracking-widest text-text-muted">
-      {lang === 'es' ? 'Modo de Configuración' : 'Configuration Mode'}
-    </span>
-    <div class="inline-flex items-center gap-1.5 bg-bg-base border border-border-subtle p-1 rounded-xl text-xs shadow-2xs">
-      <button
-        type="button"
-        onclick={() => viewMode = 'stepper'}
-        class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-bold uppercase tracking-wider cursor-pointer active:scale-95
-          {viewMode === 'stepper' 
-            ? 'bg-brand-primary text-white shadow-sm' 
-            : 'text-text-muted hover:text-text-main hover:bg-bg-surface/50'}"
-      >
-        <ListOrdered size={14} class={viewMode === 'stepper' ? 'opacity-100' : 'opacity-70'} />
-        <span>{lang === 'es' ? 'Paso a Paso' : 'Step by Step'}</span>
-      </button>
-      <button
-        type="button"
-        onclick={() => viewMode = 'expanded'}
-        class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-bold uppercase tracking-wider cursor-pointer active:scale-95
-          {viewMode === 'expanded' 
-            ? 'bg-brand-primary text-white shadow-sm' 
-            : 'text-text-muted hover:text-text-main hover:bg-bg-surface/50'}"
-      >
-        <LayoutGrid size={14} class={viewMode === 'expanded' ? 'opacity-100' : 'opacity-70'} />
-        <span>{lang === 'es' ? 'Ver Todo' : 'Show All'}</span>
-      </button>
-    </div>
-  </div>
+  <ManualConfigViewModeSwitcher {viewMode} {lang} onModeChange={(mode) => viewMode = mode} />
 
   {#if viewMode === 'stepper'}
     <!-- STEPPER LAYOUT -->
     <div bind:this={stepperRoot} in:fade={{ duration: 120 }} class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start scroll-mt-24">
       <!-- Steps Navigation Sidebar (Sticky to accompany scroll) -->
-      <div class="md:col-span-4 flex flex-row md:flex-col gap-3 overflow-x-auto pb-4 md:pb-0 md:pr-4 md:border-r border-border-subtle/30 select-none custom-scrollbar relative md:sticky md:top-24 md:self-start">
-        {#each steps as step, idx}
-          {@const StepIcon = step.icon}
-          {@const isActive = activeStep === idx}
-          {@const isCompleted = idx < activeStep}
-          <button
-            type="button"
-            onclick={() => changeStep(idx)}
-            class="flex items-center gap-3.5 p-3 rounded-2xl text-left hover:bg-bg-base/80 cursor-pointer shrink-0 group w-auto md:w-full relative select-none border transition-all duration-200
-              {isActive 
-                ? 'bg-gradient-to-r from-brand-primary/[0.12] to-brand-primary/[0.03] border-brand-primary/40 text-brand-primary font-bold shadow-xs' 
-                : isCompleted
-                  ? 'border-transparent text-text-main/80 hover:border-border-subtle/50'
-                  : 'border-transparent text-text-muted hover:text-text-main hover:border-border-subtle/40'}"
-          >
-            <div class="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 shrink-0 relative
-              {isActive 
-                ? 'bg-brand-primary text-white shadow-sm shadow-brand-primary/30 scale-105' 
-                : isCompleted
-                  ? 'bg-brand-primary/10 text-brand-primary'
-                  : 'bg-bg-surface/60 text-text-muted group-hover:text-text-main group-hover:bg-bg-surface'}"
-            >
-              <StepIcon size={16} />
-            </div>
-            
-            <div class="hidden sm:flex flex-col gap-0.5 min-w-0">
-              <span class="text-[11px] md:text-xs uppercase tracking-wider font-extrabold leading-none truncate
-                {isActive ? 'text-brand-primary' : 'text-text-main'}">
-                {step.title}
-              </span>
-              <span class="text-[10px] opacity-75 font-medium leading-none mt-1 truncate">{step.desc}</span>
-            </div>
-          </button>
-        {/each}
-      </div>
+      <ManualConfigStepNav {steps} {activeStep} {lang} onSelectStep={changeStep} />
 
       <!-- Current Step Panel -->
       <div class="md:col-span-8 flex flex-col justify-between min-h-[460px]">
@@ -503,7 +301,7 @@
                   {#if pmLayer}
                     <div class="space-y-3">
                       <span class="block text-xs font-bold uppercase tracking-widest text-text-muted border-l-2 border-brand-secondary pl-2.5">{pmLayer.label}</span>
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {#each pmLayer.options as opt}
                           {@const isActive = selectedPackageManager === opt.id}
                           <TechCard
@@ -543,7 +341,7 @@
                   {#if feLayer}
                     <div class="space-y-3">
                       <span class="block text-xs font-bold uppercase tracking-widest text-text-muted border-l-2 border-brand-secondary pl-2.5">{feLayer.label}</span>
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {#each feLayer.options as opt}
                           {@const isActive = selectedFront === opt.id}
                           {@const isDisabled = isOptionDisabled('frontend', opt.id)}
@@ -567,7 +365,7 @@
                   {#if mobLayer}
                     <div class="space-y-3">
                       <span class="block text-xs font-bold uppercase tracking-widest text-text-muted border-l-2 border-brand-primary pl-2.5">{mobLayer.label}</span>
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {#each mobLayer.options as opt}
                           {@const isActive = selectedNativeFront === opt.id}
                           {@const isDisabled = isOptionDisabled('native_frontend', opt.id)}
@@ -591,7 +389,7 @@
                   {#if toolsLayer}
                     <div class="space-y-3">
                       <span class="block text-xs font-bold uppercase tracking-widest text-text-muted border-l-2 border-brand-secondary pl-2.5">{toolsLayer.label}</span>
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {#each toolsLayer.options as opt}
                           {@const isActive = isToolActive(opt.id)}
                           {@const isDisabled = isOptionDisabled('tools', opt.id)}
@@ -619,7 +417,7 @@
                   {#if beLayer}
                     <div class="space-y-3">
                       <span class="block text-xs font-bold uppercase tracking-widest text-text-muted border-l-2 border-brand-primary pl-2.5">{beLayer.label}</span>
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {#each beLayer.options as opt}
                           {@const isActive = selectedBack === opt.id}
                           {@const isDisabled = isOptionDisabled('backend', opt.id)}
@@ -643,7 +441,7 @@
                   {#if apiLayer}
                     <div class="space-y-3">
                       <span class="block text-xs font-bold uppercase tracking-widest text-text-muted border-l-2 border-brand-primary pl-2.5">{apiLayer.label}</span>
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {#each apiLayer.options as opt}
                           {@const isActive = selectedApi === opt.id}
                           {@const isDisabled = isOptionDisabled('api', opt.id)}
@@ -671,7 +469,7 @@
                   {#if dbLayer}
                     <div class="space-y-3">
                       <span class="block text-xs font-bold uppercase tracking-widest text-text-muted border-l-2 border-brand-primary pl-2.5">{dbLayer.label}</span>
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {#each dbLayer.options as opt}
                           {@const isActive = selectedDb === opt.id}
                           {@const isDisabled = isOptionDisabled('db', opt.id)}
@@ -695,7 +493,7 @@
                   {#if ormLayer}
                     <div class="space-y-3">
                       <span class="block text-xs font-bold uppercase tracking-widest text-text-muted border-l-2 border-brand-secondary pl-2.5">{ormLayer.label}</span>
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {#each ormLayer.options as opt}
                           {@const isActive = selectedOrm === opt.id}
                           {@const isDisabled = isOptionDisabled('orm', opt.id)}
@@ -723,7 +521,7 @@
                   {#if authLayer}
                     <div class="space-y-3">
                       <span class="block text-xs font-bold uppercase tracking-widest text-text-muted border-l-2 border-brand-primary pl-2.5">{authLayer.label}</span>
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {#each authLayer.options as opt}
                           {@const isActive = selectedAuth === opt.id}
                           <TechCard
@@ -744,7 +542,7 @@
                   {#if payLayer}
                     <div class="space-y-3">
                       <span class="block text-xs font-bold uppercase tracking-widest text-text-muted border-l-2 border-brand-secondary pl-2.5">{payLayer.label}</span>
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {#each payLayer.options as opt}
                           {@const isActive = selectedPayments === opt.id}
                           <TechCard
@@ -765,7 +563,7 @@
                   {#if emailLayer}
                     <div class="space-y-3">
                       <span class="block text-xs font-bold uppercase tracking-widest text-text-muted border-l-2 border-brand-primary pl-2.5">{emailLayer.label}</span>
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {#each emailLayer.options as opt}
                           {@const isActive = selectedEmail === opt.id}
                           <TechCard
@@ -802,44 +600,45 @@
                       />
                     {/if}
                   {/each}
+
+                  {#if testingLayer}
+                    <div class="space-y-3">
+                      <span class="block text-xs font-bold uppercase tracking-widest text-text-muted border-l-2 border-brand-primary pl-2.5">{testingLayer.label}</span>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {#each testingLayer.options as opt}
+                          {@const isActive = selectedTesting === opt.id}
+                          {@const isDisabled = isOptionDisabled('testing', opt.id)}
+                          <TechCard
+                            name={opt.name}
+                            desc={opt.desc}
+                            iconComponent={opt.iconComponent}
+                            default={opt.default}
+                            {isActive}
+                            {isDisabled}
+                            disabledReason={getDisabledReason('testing', opt.id)}
+                            hoverColor={opt.hoverColor}
+                            activeColor={opt.activeColor}
+                            layerKey="testing"
+                            onclick={() => !isDisabled && setSelectedId('testing', opt.id)}
+                          />
+                        {/each}
+                      </div>
+                    </div>
+                  {/if}
                 </div>
               {/if}
             </div>
         </div>
 
         <!-- Stepper Navigation Controls -->
-        <div class="flex items-center justify-between pt-5 border-t border-border-subtle/30 mt-6 select-none">
-          <button
-            type="button"
-            onclick={() => changeStep(Math.max(0, activeStep - 1))}
-            disabled={activeStep === 0}
-            class="px-4 py-2 border border-border-subtle rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-bg-surface hover:text-text-main text-text-muted flex items-center gap-1.5"
-          >
-            <ArrowLeft size={12} />
-            <span>{lang === 'es' ? 'Atrás' : 'Back'}</span>
-          </button>
-          
-          <div class="hidden sm:flex gap-1.5">
-            {#each steps as _, idx}
-              <button
-                type="button"
-                onclick={() => changeStep(idx)}
-                class="h-1.5 rounded-full transition-[width] duration-200 {activeStep === idx ? 'bg-brand-primary w-5' : 'bg-border-subtle hover:bg-text-muted/40 w-1.5'}" 
-                aria-label="Ir al paso {idx + 1}"
-              ></button>
-            {/each}
-          </div>
-
-          <button
-            type="button"
-            onclick={() => changeStep(Math.min(steps.length - 1, activeStep + 1))}
-            disabled={activeStep === steps.length - 1}
-            class="px-4 py-2 bg-brand-primary text-white border border-transparent rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-brand-primary/95 flex items-center gap-1.5"
-          >
-            <span>{lang === 'es' ? 'Siguiente' : 'Next'}</span>
-            <ArrowRight size={12} />
-          </button>
-        </div>
+        <ManualConfigStepControls 
+          {activeStep} 
+          totalSteps={steps.length} 
+          {lang} 
+          onPrevious={() => changeStep(Math.max(0, activeStep - 1))} 
+          onNext={() => changeStep(Math.min(steps.length - 1, activeStep + 1))} 
+          onStepSelect={changeStep} 
+        />
       </div>
     </div>
   {:else}
@@ -857,7 +656,7 @@
             <span class="text-xs {layer.colorClass} font-bold font-mono">{layer.step}</span>
           </div>
           
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {#each layer.options as opt (opt.id)}
               {@const isActive = layer.key === 'tools' ? isToolActive(opt.id) : getSelectedId(layer.key) === opt.id}
               {@const isDisabled = isOptionDisabled(layer.key, opt.id)}
