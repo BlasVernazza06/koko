@@ -27,9 +27,15 @@ Thumbs.db
 
 # AI Agents & Local Prompt Artifacts (kept locally, excluded from GitHub)
 .agents/
-.cursor/
+.cursor/*
+!.cursor/rules/
 *.prompt.md
 master_context_prompt.md
 skills-lock.json
 AGENTS.md
 walkthrough.md
+
+spacefs_specs.md
+
+# PM Memory & Self-Improvement Ledger (ReAct Continuous Learning)
+.pm-memory.md
