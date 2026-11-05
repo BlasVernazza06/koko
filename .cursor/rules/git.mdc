@@ -1,0 +1,87 @@
+---
+description: Reglas y protocolo Git para Koko (Web Suite). Cubre atomización estricta de commits, flujo de ramas (main/next/features), gates de validación pre-merge y releases.
+globs: [".git/**/*", ".github/**/*"]
+alwaysApply: true
+---
+
+# 🐙 PROTOCOLO GIT & RELEASE MANAGEMENT (KOKO WEB)
+
+Este protocolo rige de forma estricta la gestión de control de versiones, ramas y lanzamientos en el repositorio de **Koko Web** (`koko-web`).
+
+---
+
+## 🌿 1. Flujo de Ramas & Metodología de Trabajo
+
+Seguimos una variante estructurada de *GitFlow / Trunk-Based con Staging Activo*:
+
+```mermaid
+flowchart LR
+    subgraph Development [Ciclo de Desarrollo]
+        Next["next (Rama Base de Integración)"]
+        F1["feat/interactive-builder"]
+        F2["fix/terminal-cursor"]
+        F1 -->|"Merge tras validación"| Next
+        F2 -->|"Merge tras validación"| Next
+    end
+    subgraph Production [Ciclo de Release]
+        Next -->|"Merge final de sprint/versión"| Main["main (Producción & Despliegue en Vivo)"]
+        Main -->|"Despliegue Continuo"| Release["Cloudflare Pages (koko-cli.pages.dev)"]
+    end
+```
+
+### Reglas de Ramas:
+1. **`main` (Producción & Estabilidad Absoluta)**:
+   - Representa el código en vivo desplegado en producción ([koko-cli.pages.dev](https://koko-cli.pages.dev)).
+   - **Solo recibe merges desde `next`** (o hotfixes críticos documentados).
+   - Todo commit en `main` debe tener la suite de tests, typecheck y build 100% verde.
+2. **`next` (Integración Continua / Staging)**:
+   - Rama base donde convergen todas las características activas del sprint.
+   - Es el punto de partida (`git checkout -b <branch> next`) para toda subrama de desarrollo.
+3. **Subramas de Feature / Fix / Refactor (`feat/*`, `fix/*`, `refactor/*`)**:
+   - Se crean **siempre a partir de `next`**.
+   - Convención de nombres:
+     - `feat/<nombre-kebab-case>` (ej: `feat/builder-v2`, `feat/recipe-preview`).
+     - `fix/<problema>` (ej: `fix/terminal-scrollbar`, `fix/docs-links`).
+     - `refactor/<alcance>` (ej: `refactor/svelte5-runes-migration`).
+   - Al finalizar y validar los tests, se mergean a `next`.
+
+---
+
+## 📦 2. Atomización Estricta de Commits
+
+> [!IMPORTANT]
+> **Prohibido el commit monolítico.** Salvo situaciones expresas de inicialización masiva previamente aprobadas, los commits deben ser **atómicos, funcionales y con responsabilidades únicas**.
+
+### Convención de Mensajes (Conventional Commits):
+Formato: `<tipo>(<alcance>): <descripción imperativa en minúsculas>`
+
+### Tipos y Alcances Permitidos:
+- **`chore(config)`**: `package.json`, `astro.config.mjs`, `tsconfig.json`, `.gitignore`, tooling.
+- **`docs(rules)` / `docs(architecture)`**: Creación o actualización de reglas (`.cursor/rules/`), bitácoras (`.pm-memory.md`), `README.md` o documentación general.
+- **`feat(builder)`**: Componentes y lógica del generador visual interactivo (`src/components/builder/`, `src/pages/builder.astro`).
+- **`feat(terminal)`**: Simulador interactivo de línea de comandos (`src/components/terminal/`).
+- **`feat(ui)`**: Componentes visuales base, design system, layout, navegación (`src/components/ui/`, `src/layouts/`, `src/styles/`).
+- **`feat(docs)`**: Vistas y contenido interactivo de documentación (`src/components/docs/`, `src/pages/docs/`).
+- **`refactor(web)`**: Reestructuración de componentes, hooks y utilidades (`src/lib/`, `src/data/`).
+- **`test(<scope>)`**: Suites de Vitest, tests de integridad y fixtures (`tests/unit/`).
+
+---
+
+## 🛡️ 3. Gates de Validación Pre-Merge & Pre-Commit
+
+Antes de mergear cualquier subrama a `next`, o `next` a `main`, es mandatorio ejecutar y aprobar:
+
+1. **Gate de Diagnóstico de Tipos**:
+   ```bash
+   npm run typecheck
+   ```
+2. **Gate de Tests Unitarios**:
+   ```bash
+   npm run test
+   ```
+3. **Gate de Compilación de Producción**:
+   ```bash
+   npm run build
+   ```
+4. **Gate de Limpieza de Archivos**:
+   - Verificar `git status` para evitar commitear archivos efímeros o secretos.
