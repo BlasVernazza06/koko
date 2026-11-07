@@ -75,10 +75,10 @@ export const getLayers = (lang: string): Layer[] => {
       icon: Smartphone,
       colorClass: 'text-brand-secondary',
       options: [
+        { id: 'none', name: isEs ? 'Sin Frontend Nativo' : 'No Native Frontend', desc: isEs ? 'Sin frontend nativo para móvil' : 'No native mobile frontend', isNone: true, default: true },
         { id: 'native-bare', name: 'Expo + Bare', desc: isEs ? 'Expo con StyleSheet (sin librería de estilos)' : 'Expo with StyleSheet (no styling library)', hoverColor: 'group-hover/btn:text-brand-secondary', activeColor: 'text-brand-secondary', iconComponent: ExpoIcon },
         { id: 'native-uniwind', name: 'Expo + Uniwind', desc: isEs ? 'Bindings rápidos de Tailwind para React Native con HeroUI Native' : 'Fastest Tailwind bindings for React Native with HeroUI Native', hoverColor: 'group-hover/btn:text-[#38bdf8]', activeColor: 'text-[#38bdf8]', iconComponent: ExpoIcon },
         { id: 'native-unistyles', name: 'Expo + Unistyles', desc: isEs ? 'Expo con Unistyles (estilos con tipado seguro)' : 'Expo with Unistyles (type-safe styling)', hoverColor: 'group-hover/btn:text-[#ff3e00]', activeColor: 'text-[#ff3e00]', iconComponent: ExpoIcon },
-        { id: 'none', name: isEs ? 'Sin Frontend Nativo' : 'No Native Frontend', desc: isEs ? 'Sin frontend nativo para móvil' : 'No native mobile frontend', isNone: true, default: true }
       ]
     },
     {
@@ -143,10 +143,10 @@ export const getLayers = (lang: string): Layer[] => {
       icon: KeyRound,
       colorClass: 'text-brand-primary',
       options: [
+        { id: 'none', name: isEs ? 'Sin Autenticación' : 'No Authentication', desc: isEs ? 'Sin sistema de autenticación configurado' : 'No authentication system configured', isNone: true, default: true },
         { id: 'better-auth', name: 'Better Auth', desc: isEs ? 'Framework de autenticación moderno y flexible' : 'Modern and flexible authentication framework', hoverColor: 'group-hover/btn:text-brand-primary', activeColor: 'text-brand-primary', iconComponent: SvglBetterAuthLogo },
         { id: 'clerk', name: 'Clerk', desc: isEs ? 'Autenticación completa como servicio y componentes UI' : 'Complete authentication-as-a-service with UI components', hoverColor: 'group-hover/btn:text-[#6C47FF]', activeColor: 'text-[#6C47FF]', iconComponent: SvglClerkLogo },
         { id: 'authjs', name: 'Auth.js', desc: isEs ? 'Autenticación robusta y de código abierto para Next.js/SvelteKit' : 'Robust open-source authentication for Next.js/SvelteKit', hoverColor: 'group-hover/btn:text-[#a11ec6]', activeColor: 'text-[#a11ec6]', iconComponent: SvglAuthjsLogo },
-        { id: 'none', name: isEs ? 'Sin Autenticación' : 'No Authentication', desc: isEs ? 'Sin sistema de autenticación configurado' : 'No authentication system configured', isNone: true, default: true }
       ]
     },
     {
@@ -156,12 +156,12 @@ export const getLayers = (lang: string): Layer[] => {
       icon: Wrench,
       colorClass: 'text-brand-primary',
       options: [
+        { id: 'none', name: isEs ? 'Sin Herramientas' : 'No Tool', desc: isEs ? 'Sin herramientas de utilidad seleccionadas.' : 'No utility tools selected.', isNone: true },
         { id: 'zod', name: 'Zod', desc: isEs ? 'Validación de esquemas enfocada en TypeScript.' : 'TypeScript-first schema validation library.', hoverColor: 'group-hover/btn:text-[#3e67ad]', activeColor: 'text-[#3e67ad]', iconComponent: ZodIcon, default: true },
         { id: 'shadcn', name: 'shadcn/ui', desc: isEs ? 'Componentes accesibles y personalizables con Radix y Tailwind.' : 'Accessible, customizable UI components built with Radix & Tailwind.', hoverColor: 'group-hover/btn:text-white', activeColor: 'text-white', iconComponent: SvglShadcnLogo },
         { id: 'motion', name: 'Motion', desc: isEs ? 'Librería de animaciones fluida y declarativa.' : 'Fluid and declarative animation library.', hoverColor: 'group-hover/btn:text-[#ff0055]', activeColor: 'text-[#ff0055]', iconComponent: MotionIcon },
         { id: 'lucide', name: 'Lucide', desc: isEs ? 'Set de iconos vectoriales consistentes y hermosos.' : 'Consistent and beautiful vector icon set.', hoverColor: 'group-hover/btn:text-[#f43f5e]', activeColor: 'text-[#f43f5e]', iconComponent: LucideIcon },
         { id: 'svgl', name: 'SVGL', desc: isEs ? 'Biblioteca de logotipos SVG para tecnología moderna.' : 'SVG logo library for modern tech stack.', hoverColor: 'group-hover/btn:text-[#38bdf8]', activeColor: 'text-[#38bdf8]', iconComponent: SvglIcon },
-        { id: 'none', name: isEs ? 'Sin Herramientas' : 'No Tool', desc: isEs ? 'Sin herramientas de utilidad seleccionadas.' : 'No utility tools selected.', isNone: true }
       ]
     },
     {
@@ -171,9 +171,9 @@ export const getLayers = (lang: string): Layer[] => {
       icon: CreditCard,
       colorClass: 'text-brand-secondary',
       options: [
+        { id: 'none', name: isEs ? 'Sin Pagos' : 'No Payments', desc: isEs ? 'Sin pasarela de pagos configurada.' : 'No monetization system configured.', isNone: true, default: true },
         { id: 'stripe', name: 'Stripe', desc: isEs ? 'Infraestructura global de pagos y SDK.' : 'Global payment infrastructure SDK.', hoverColor: 'group-hover/btn:text-brand-secondary', activeColor: 'text-brand-secondary', iconComponent: SvglStripeLogo },
         { id: 'polar', name: 'Polar.sh', desc: isEs ? 'Monetización para desarrolladores y pagos SaaS.' : 'Developer monetization & SaaS payments.', hoverColor: 'group-hover/btn:text-[#1d9bf0]', activeColor: 'text-[#1d9bf0]', iconComponent: SvglPolarLogo },
-        { id: 'none', name: isEs ? 'Sin Pagos' : 'No Payments', desc: isEs ? 'Sin pasarela de pagos configurada.' : 'No monetization system configured.', isNone: true, default: true }
       ]
     },
     {
@@ -183,11 +183,11 @@ export const getLayers = (lang: string): Layer[] => {
       icon: Database,
       colorClass: 'text-brand-primary',
       options: [
+        { id: 'none', name: isEs ? 'Sin Base de Datos' : 'No Database', desc: isEs ? 'Omitir integración de base de datos' : 'Skip database integration', isNone: true },
         { id: 'sqlite', name: 'SQLite', desc: isEs ? 'Base de datos SQL basada en archivos' : 'File-based SQL database', hoverColor: 'group-hover/btn:text-brand-primary', activeColor: 'text-brand-primary', iconComponent: DrizzleIcon },
         { id: 'postgres', name: 'PostgreSQL', desc: isEs ? 'Base de datos SQL robusta y avanzada' : 'Advanced SQL database', hoverColor: 'group-hover/btn:text-brand-primary', activeColor: 'text-brand-primary', iconComponent: SvglPostgreSQLLogo, default: true },
         { id: 'mysql', name: 'MySQL', desc: isEs ? 'Base de datos relacional muy popular' : 'Popular relational database', hoverColor: 'group-hover/btn:text-brand-primary', activeColor: 'text-brand-primary', iconComponent: SvglPostgreSQLLogo },
         { id: 'mongodb', name: 'MongoDB', desc: isEs ? 'Base de datos NoSQL orientada a documentos' : 'NoSQL document database', hoverColor: 'group-hover/btn:text-[#47a248]', activeColor: 'text-[#47a248]', iconComponent: SvglMongoDBLogo },
-        { id: 'none', name: isEs ? 'Sin Base de Datos' : 'No Database', desc: isEs ? 'Omitir integración de base de datos' : 'Skip database integration', isNone: true }
       ]
     },
     {
