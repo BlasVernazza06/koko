@@ -16,6 +16,13 @@ export const searchContent: Record<'es' | 'en', SearchItem[]> = {
       keywords: ['inicio', 'rapido', 'instalacion', 'prerrequisitos', 'binarios', 'npx', 'npm', 'quickstart']
     },
     {
+      title: 'Novedades v2.1 (Release Notes)',
+      section: 'Introducción',
+      desc: 'Servidor MCP nativo, plugin oficial de agentes, gestor koko db, motor doctor de 5 módulos y testing.',
+      url: '/docs/whats-new-v21',
+      keywords: ['v2.1', 'novedades', 'release', 'mcp', 'agent', 'koko db', 'skills', 'testing', 'doctor', 'upgrade']
+    },
+    {
       title: 'Stack y Tecnologías Soportadas',
       section: 'Introducción',
       desc: 'Frameworks de cliente, servidores backend, motores de bases de datos y ORMs compatibles.',
@@ -24,63 +31,98 @@ export const searchContent: Record<'es' | 'en', SearchItem[]> = {
     },
     {
       title: 'Asistente TUI Interactivo',
-      section: 'CLI',
+      section: 'CLI & Flujos',
       desc: 'Interfaz de terminal interactiva construida en Go con Bubble Tea, Lipgloss y animaciones.',
       url: '/docs/tui-wizard',
       keywords: ['tui', 'terminal', 'bubble tea', 'lipgloss', 'interactivo', 'wizard', 'asistente', 'spinners']
     },
     {
       title: 'Comandos y Flags del CLI',
-      section: 'CLI',
+      section: 'CLI & Flujos',
       desc: 'Referencia exhaustiva de comandos (koko init, koko version) y flags para automatización y CI/CD.',
       url: '/docs/cli-commands',
       keywords: ['comandos', 'flags', 'init', 'version', 'default', 'recipie', 'automatizacion', 'ci/cd']
     },
     {
+      title: 'Gestor de Base de Datos (koko db)',
+      section: 'CLI & Flujos',
+      desc: 'Wrapper universal multi-ORM para migrate, push, studio, generate y seed en Drizzle, Prisma y Alembic.',
+      url: '/docs/database-cli',
+      keywords: ['koko db', 'db', 'database', 'drizzle', 'prisma', 'migrate', 'push', 'studio', 'seed', 'orm', 'alembic']
+    },
+    {
       title: 'Diagnóstico e Integridad (koko doctor)',
-      section: 'CLI',
-      desc: 'Diagnostica la arquitectura del proyecto, detecta drift contra koko.config.json y auto-repara inconsistencias con --fix.',
+      section: 'CLI & Flujos',
+      desc: 'Auditoría en 5 módulos (drift, dependencias, Docker, variables de entorno y BD) con auto-fix.',
       url: '/docs/doctor',
-      keywords: ['doctor', 'diagnostico', 'drift', 'fix', 'reparar', 'salud', 'consistencia', 'puertos', 'docker', 'catalogo', 'koko doctor']
+      keywords: ['doctor', 'diagnostico', 'drift', 'fix', 'reparar', 'salud', 'consistencia', 'puertos', 'docker', 'catalogo', 'koko doctor', 'secrets']
+    },
+    {
+      title: 'Frameworks de Testing & Calidad',
+      section: 'CLI & Flujos',
+      desc: 'Scaffolding automatizado de suites para Vitest, Jest, Playwright, Cypress y Pytest.',
+      url: '/docs/testing',
+      keywords: ['testing', 'vitest', 'jest', 'playwright', 'cypress', 'pytest', 'e2e', 'unit', 'pruebas']
+    },
+    {
+      title: 'Servidor MCP Nativo (koko mcp)',
+      section: 'Ecosistema IA & Agentes',
+      desc: 'Servidor Model Context Protocol nativo sobre stdio en Go para Claude Desktop, Cursor y Antigravity.',
+      url: '/docs/mcp-server',
+      keywords: ['mcp', 'server', 'model context protocol', 'stdio', 'claude', 'cursor', 'antigravity', 'json-rpc', 'tools']
+    },
+    {
+      title: 'Plugin Oficial de Agentes',
+      section: 'Ecosistema IA & Agentes',
+      desc: 'Bundle de plugin para Claude Code y asistentes con comandos slash (/koko:new) y agente Stack Architect.',
+      url: '/docs/agent-plugins',
+      keywords: ['plugin', 'agents', 'claude code', 'slash commands', 'koko:new', 'koko:add', 'stack architect']
+    },
+    {
+      title: 'Motor de AI Skills (koko skills)',
+      section: 'Ecosistema IA & Agentes',
+      desc: 'Inyección de directivas de ingeniería y reglas de arquitectura (.agents/skills) en tu repositorio.',
+      url: '/docs/ai-skills',
+      keywords: ['skills', 'koko skills', 'reglas', 'directivas', 'arquitectura', 'clean architecture', 'security', 'owasp']
     },
     {
       title: 'Reglas de Validación y Seguridad',
-      section: 'CLI',
+      section: 'Arquitectura & Config',
       desc: 'Motor de validación cruzada en tiempo real para evitar combinaciones técnicas incompatibles.',
       url: '/docs/validation-rules',
       keywords: ['validacion', 'compatibilidad', 'seguridad', 'reglas', 'errores', 'incompatible', 'orm']
     },
     {
       title: 'Estructuras Generadas (Monorepo y Standalone)',
-      section: 'Estructura de Proyecto',
+      section: 'Arquitectura & Config',
       desc: 'Diseño de carpetas para monorrepos con Turborepo y pnpm workspaces, o layouts standalone.',
       url: '/docs/project-structure',
       keywords: ['estructura', 'monorepo', 'turborepo', 'workspaces', 'pnpm', 'apps', 'packages', 'layout']
     },
     {
-      title: 'Manifiesto koko.config.json',
-      section: 'Estructura de Proyecto',
-      desc: 'Especificación estándar de JSON Schema para describir el stack y habilitar extensiones futuras.',
+      title: 'Manifiesto y Config Global (~/.koko/settings.json)',
+      section: 'Arquitectura & Config',
+      desc: 'Especificación de koko.config.json y preferencias de usuario globales con resolución a ~/Desktop.',
       url: '/docs/koko-config',
-      keywords: ['koko.config.json', 'manifiesto', 'schema', 'configuracion', 'json', 'especificacion']
+      keywords: ['koko.config.json', 'settings', 'manifiesto', 'schema', 'configuracion', 'json', 'desktop', 'preferences']
     },
     {
       title: 'Recetas de Producción (SaaS, Java Spring, NestJS, MERN, PERN, FastAPI, Expo)',
-      section: 'Avanzado',
+      section: 'Arquitectura & Config',
       desc: 'Análisis detallado de las recetas oficiales probadas en producción listas para codificar.',
       url: '/docs/recipes-deep-dive',
       keywords: ['recetas', 'recipes', 'saas', 'java', 'spring', 'nestjs', 'pern', 'mern', 'fastapi', 'expo', 'starter', 'production']
     },
     {
       title: 'Solución de Problemas (Troubleshooting)',
-      section: 'Avanzado',
+      section: 'Preguntas Frecuentes',
       desc: 'Resolución de conflictos de puertos en Docker, permisos en Unix y resolución de workspaces.',
       url: '/docs/troubleshooting',
       keywords: ['troubleshooting', 'errores', 'problemas', 'docker', 'puertos', 'permisos', 'pnpm']
     },
     {
       title: 'Guía de Contribución',
-      section: 'Avanzado',
+      section: 'Preguntas Frecuentes',
       desc: 'Cómo compilar Koko en Go localmente, ejecutar pruebas unitarias y colaborar en código abierto.',
       url: '/docs/contributing',
       keywords: ['contribuir', 'open source', 'go', 'testing', 'colaborar', 'pull request', 'github']
@@ -102,6 +144,13 @@ export const searchContent: Record<'es' | 'en', SearchItem[]> = {
       keywords: ['quickstart', 'start', 'install', 'prerequisites', 'binaries', 'npx', 'npm', 'philosophy']
     },
     {
+      title: "What's New in v2.1 (Release Notes)",
+      section: 'Introduction',
+      desc: 'Native MCP server, official agent plugin, koko db manager, 5-module health doctor, and testing.',
+      url: '/en/docs/whats-new-v21',
+      keywords: ['v2.1', 'whats new', 'release', 'mcp', 'agent', 'koko db', 'skills', 'testing', 'doctor', 'upgrade']
+    },
+    {
       title: 'Supported Tech Stack',
       section: 'Introduction',
       desc: 'Frontend frameworks, backend runtimes, database engines, and compatible ORMs.',
@@ -110,63 +159,98 @@ export const searchContent: Record<'es' | 'en', SearchItem[]> = {
     },
     {
       title: 'Interactive TUI Wizard',
-      section: 'CLI',
+      section: 'CLI & Workflows',
       desc: 'Interactive terminal UI built in Go with Bubble Tea, Lipgloss styling, and real-time animations.',
       url: '/en/docs/tui-wizard',
       keywords: ['tui', 'terminal', 'bubble tea', 'lipgloss', 'interactive', 'wizard', 'spinners']
     },
     {
       title: 'CLI Commands & Flags Reference',
-      section: 'CLI',
+      section: 'CLI & Workflows',
       desc: 'Comprehensive reference of CLI commands (koko init, koko version) and flags for CI/CD scripting.',
       url: '/en/docs/cli-commands',
       keywords: ['commands', 'flags', 'init', 'version', 'default', 'recipie', 'automation', 'scripting']
     },
     {
-      title: 'Diagnostics & Drift Control (koko doctor)',
-      section: 'CLI',
-      desc: 'Diagnose workspace architecture, detect drift against koko.config.json, and auto-repair inconsistencies with --fix.',
+      title: 'Universal Database CLI (koko db)',
+      section: 'CLI & Workflows',
+      desc: 'Multi-ORM CLI wrapper for migrate, push, studio, generate, and seed across Drizzle, Prisma, and Alembic.',
+      url: '/en/docs/database-cli',
+      keywords: ['koko db', 'db', 'database', 'drizzle', 'prisma', 'migrate', 'push', 'studio', 'seed', 'orm', 'alembic']
+    },
+    {
+      title: 'Diagnostics & Auto-Fix (koko doctor)',
+      section: 'CLI & Workflows',
+      desc: 'Deep 5-module audit (drift, dependencies, Docker telemetry, environment parity, and DB) with auto-fix.',
       url: '/en/docs/doctor',
-      keywords: ['doctor', 'diagnostics', 'drift', 'fix', 'repair', 'health', 'consistency', 'ports', 'docker', 'catalog', 'koko doctor']
+      keywords: ['doctor', 'diagnostics', 'drift', 'fix', 'repair', 'health', 'consistency', 'ports', 'docker', 'catalog', 'koko doctor', 'secrets']
+    },
+    {
+      title: 'Testing Frameworks & Quality',
+      section: 'CLI & Workflows',
+      desc: 'Automated test suite scaffolding for Vitest, Jest, Playwright, Cypress, and Pytest.',
+      url: '/en/docs/testing',
+      keywords: ['testing', 'vitest', 'jest', 'playwright', 'cypress', 'pytest', 'e2e', 'unit', 'qa']
+    },
+    {
+      title: 'Native MCP Server (koko mcp)',
+      section: 'AI & Agent Ecosystem',
+      desc: 'Pure Go Model Context Protocol server over stdio for Claude Desktop, Cursor, and Antigravity.',
+      url: '/en/docs/mcp-server',
+      keywords: ['mcp', 'server', 'model context protocol', 'stdio', 'claude', 'cursor', 'antigravity', 'json-rpc', 'tools']
+    },
+    {
+      title: 'Official Agent Plugin',
+      section: 'AI & Agent Ecosystem',
+      desc: 'Plugin bundle for Claude Code and AI assistants with slash commands (/koko:new) and Stack Architect agent.',
+      url: '/en/docs/agent-plugins',
+      keywords: ['plugin', 'agents', 'claude code', 'slash commands', 'koko:new', 'koko:add', 'stack architect']
+    },
+    {
+      title: 'Modular AI Skills Engine (koko skills)',
+      section: 'AI & Agent Ecosystem',
+      desc: 'Inject domain engineering rules and architectural standards (.agents/skills) into your workspace.',
+      url: '/en/docs/ai-skills',
+      keywords: ['skills', 'koko skills', 'rules', 'directives', 'architecture', 'clean architecture', 'security', 'owasp']
     },
     {
       title: 'Cross-Validation Safety Rules',
-      section: 'CLI',
+      section: 'Architecture & Config',
       desc: 'Real-time compatibility engine preventing conflicting stack choices before file creation.',
       url: '/en/docs/validation-rules',
       keywords: ['validation', 'compatibility', 'safety', 'rules', 'errors', 'incompatible', 'orm']
     },
     {
       title: 'Generated Project Structure',
-      section: 'Project Structure',
+      section: 'Architecture & Config',
       desc: 'Folder layout design for Turborepo + pnpm monorepos or standalone application architectures.',
       url: '/en/docs/project-structure',
       keywords: ['structure', 'monorepo', 'turborepo', 'workspaces', 'pnpm', 'apps', 'packages', 'layout']
     },
     {
-      title: 'The koko.config.json Manifest',
-      section: 'Project Structure',
-      desc: 'Standardized JSON Schema specification for workspace recording and future expansion.',
+      title: 'Manifest & Global Settings (~/.koko/settings.json)',
+      section: 'Architecture & Config',
+      desc: 'Standardized koko.config.json schema and persistent user preferences with ~/Desktop resolution.',
       url: '/en/docs/koko-config',
-      keywords: ['koko.config.json', 'manifest', 'schema', 'configuration', 'json', 'spec']
+      keywords: ['koko.config.json', 'settings', 'manifest', 'schema', 'configuration', 'json', 'desktop', 'preferences']
     },
     {
       title: 'Production Recipes Deep-Dive',
-      section: 'Advanced',
+      section: 'Architecture & Config',
       desc: 'In-depth breakdown of official production recipes: SaaS Starter, Java Spring, NestJS, PERN, MERN, FastAPI, and Expo.',
       url: '/en/docs/recipes-deep-dive',
       keywords: ['recipes', 'saas', 'java', 'spring', 'nestjs', 'pern', 'mern', 'fastapi', 'expo', 'blueprints', 'starter', 'production']
     },
     {
       title: 'Troubleshooting Guide',
-      section: 'Advanced',
+      section: 'FAQ',
       desc: 'Fixing Docker port allocation conflicts, Unix binary permissions, and workspace resolution.',
       url: '/en/docs/troubleshooting',
       keywords: ['troubleshooting', 'errors', 'issues', 'docker', 'ports', 'permissions', 'pnpm']
     },
     {
       title: 'Contributing Guide',
-      section: 'Advanced',
+      section: 'FAQ',
       desc: 'How to build Koko in Go locally, execute unit test suites, and contribute to open source.',
       url: '/en/docs/contributing',
       keywords: ['contribute', 'open source', 'go', 'testing', 'pull request', 'github', 'development']

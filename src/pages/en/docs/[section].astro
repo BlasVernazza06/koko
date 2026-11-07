@@ -4,8 +4,6 @@ import FooterSection from '@/components/sections/footer/FooterSection.astro';
 import LeftSidebar from '@/components/docs/LeftSidebar.astro';
 import DocContent from '@/components/docs/DocContent.astro';
 import RightSidebar from '@/components/docs/RightSidebar.astro';
-import AmbientGlow from '@/components/ui/AmbientGlow.astro';
-import DustDriftCanvas from '@/components/ui/DustDriftCanvas.astro';
 import { docsData } from '@/lib/docsData';
 
 export function getStaticPaths() {
@@ -22,10 +20,6 @@ const activeSection = docsData.en.find(s => s.id === activeSectionId) || docsDat
 <Layout lang="en" title={`Koko Docs — ${activeSection.title}`} description={`Learn how to scaffold, customize, and optimize your workspaces using Koko. Section: ${activeSection.title}.`}>
   <div class="min-h-[calc(100vh-3.5rem)] bg-bg-base text-text-main flex flex-col relative font-sans">
     
-    <!-- Ambient brand background glow & particle drift -->
-    <AmbientGlow />
-    <DustDriftCanvas />
-
     <!-- Docs Layout Container (Amplitud optimizada en eje X estilo DevTools) -->
     <div class="max-w-[90rem] xl:max-w-[92rem] mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex-1 flex gap-8 xl:gap-12 relative z-10">
       

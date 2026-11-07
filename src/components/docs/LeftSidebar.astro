@@ -17,29 +17,47 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
 // Find the category of the active section to keep it expanded by default
 const activeSection = sections.find(s => s.id === activeSectionId);
 const activeCategory = activeSection ? activeSection.category : categories[0];
+
+// Category Icons for instant visual anchoring
+const categoryIcons: Record<string, string> = {
+  'Introducción': '🚀',
+  'Introduction': '🚀',
+  'CLI & Flujos': '💻',
+  'CLI & Workflows': '💻',
+  'Ecosistema IA & Agentes': '🤖',
+  'AI & Agent Ecosystem': '🤖',
+  'Arquitectura & Config': '🏗️',
+  'Architecture & Config': '🏗️',
+  'Preguntas Frecuentes': '💬',
+  'FAQ': '💬',
+};
 ---
 
-<aside class="w-60 shrink-0 hidden lg:flex flex-col sticky top-24 self-start h-[calc(100vh-8rem)] select-none pr-3 text-sm">
+<aside class="w-64 shrink-0 hidden lg:flex flex-col sticky top-24 self-start h-[calc(100vh-8rem)] select-none pr-3 text-sm">
   
   <!-- Scrollable Categories Area (No Scrollbar visible) -->
-  <div class="flex-1 overflow-y-auto overflow-x-hidden pr-1 space-y-1 scrollable-sections">
+  <div class="flex-1 overflow-y-auto overflow-x-hidden pr-1 space-y-1.5 scrollable-sections">
     {categories.map((category) => {
       const categorySections = sections.filter(s => s.category === category);
       const isExpanded = category === activeCategory;
       const categorySlug = category.toLowerCase().replace(/[^a-z0-9]/g, '-');
+      const icon = categoryIcons[category] || '📁';
       
       return (
         <div class="space-y-1 category-group" data-category={categorySlug}>
           <!-- Accordion Header -->
           <button 
             type="button"
-            class="w-full flex items-center justify-between text-xs font-bold text-text-muted hover:bg-bg-surface hover:text-text-main rounded-xl px-2 py-1.5 select-none text-left cursor-pointer category-toggle"
+            class="w-full flex items-center justify-between text-xs font-bold text-text-muted hover:bg-bg-surface hover:text-text-main rounded-xl px-2.5 py-1.5 select-none text-left cursor-pointer category-toggle transition-colors"
             aria-expanded={isExpanded ? "true" : "false"}
           >
-            <span class="text-sm">{category}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs opacity-85 select-none">{icon}</span>
+              <span class="text-[13px] uppercase font-semibold tracking-tight">{category}</span>
+            </div>
             <ChevronDown 
-              size={12} 
-              class={`transform transition-transform duration-200 opacity-70 chevron-icon ${isExpanded ? 'rotate-180' : ''}`} 
+              size={13} 
+              class={`transform transition-transform duration-200 opacity-60 chevron-icon ${isExpanded ? 'rotate-180' : ''}`} 
             />
           </button>
 
@@ -57,15 +75,24 @@ const activeCategory = activeSection ? activeSection.category : categories[0];
                     <li>
                       <a 
                         href={`${basePath}/${item.id}`}
-                        class={`block text-sm py-1.5 px-3 rounded-lg hover:bg-border-subtle/50 hover:text-text-main group/nav-link
+                        class={`flex items-center justify-between text-sm py-1.5 px-2.5 rounded-lg hover:bg-border-subtle/50 hover:text-text-main group/nav-link transition-colors
                           ${isActive 
                             ? 'bg-brand-primary/10 !text-brand-primary !font-bold border border-brand-primary/20 shadow-xs border-l-2 border-l-brand-primary' 
-                            : 'text-text-muted'}`}
+                            : 'text-text-muted font-normal'}`}
                       >
-                        {item.title}
+                        <span class="truncate">{item.title}</span>
+                        {item.badge && (
+                          <span class={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ml-1.5 transition-colors ${
+                            isActive 
+                              ? 'bg-brand-primary text-white shadow-2xs' 
+                              : 'bg-brand-primary/15 text-brand-primary border border-brand-primary/25'
+                          }`}>
+                            {item.badge}
+                          </span>
+                        )}
                       </a>
                       {isActive && item.subItems && (
-                        <ul class="mt-1 pl-3 space-y-1 border-l border-border-subtle/40 text-sm text-text-muted">
+                        <ul class="mt-1 pl-3 space-y-1 border-l border-border-subtle/40 text-xs text-text-muted">
                           {item.subItems.map((sub) => (
                             <li>
                               <a href={`${basePath}/${item.id}#${sub.id}`} class="hover:text-brand-primary block py-1 hover:pl-1 transition-transform duration-150">
@@ -199,4 +226,3 @@ const activeCategory = activeSection ? activeSection.category : categories[0];
     document.addEventListener('astro:after-swap', setupAccordions);
   });
 </script>
-

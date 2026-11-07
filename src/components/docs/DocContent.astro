@@ -23,21 +23,24 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
 ---
 
 <main class="flex-1 min-w-0 max-w-4xl xl:max-w-none pb-20">
-  
-  <!-- Breadcrumbs -->
-  <nav class="flex items-center gap-2 text-xs text-text-muted mb-4 font-mono select-none">
-    <span>Docs</span>
-    <span>/</span>
-    <span>{activeSection.category}</span>
-    <span>/</span>
-    <span class="text-brand-primary">{activeSection.title}</span>
-  </nav>
-
   <!-- Title block -->
   <div class="flex items-start justify-between gap-4 mb-10 pb-6 border-b border-border-subtle/50">
     <div class="space-y-3">
-      <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">{activeSection.category}</span>
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-brand-primary shadow-[0_0_8px_var(--brand-primary)] shrink-0 inline-block"></span>
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">{activeSection.category}</span>
+        {activeSection.badge && (
+          <span class="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-brand-primary/15 text-brand-primary border border-brand-primary/30 shadow-2xs">
+            {activeSection.badge}
+          </span>
+        )}
+      </div>
       <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-text-main font-sans">{activeSection.title}</h1>
+      {activeSection.subtitle && (
+        <p class="text-sm sm:text-base text-text-muted leading-relaxed font-normal max-w-3xl">
+          {activeSection.subtitle}
+        </p>
+      )}
     </div>
   </div>
 
@@ -54,6 +57,26 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
               <Link size={16} />
             </a>
           </h2>
+
+          {block.callout && (
+            <div class={`p-4 rounded-xl border my-4 flex items-start gap-3.5 text-xs sm:text-sm ${
+              block.callout.type === 'tip' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' :
+              block.callout.type === 'warning' ? 'bg-amber-500/10 border-amber-500/30 text-amber-200' :
+              block.callout.type === 'new' ? 'bg-brand-primary/10 border-brand-primary/30 text-text-main' :
+              'bg-sky-500/10 border-sky-500/30 text-sky-200'
+            }`}>
+              <div class="shrink-0 mt-0.5 text-base select-none">
+                {block.callout.type === 'tip' && '💡'}
+                {block.callout.type === 'warning' && '⚠️'}
+                {block.callout.type === 'new' && '🚀'}
+                {block.callout.type === 'info' && 'ℹ️'}
+              </div>
+              <div class="space-y-1">
+                {block.callout.title && <div class="font-bold text-text-main">{block.callout.title}</div>}
+                <div class="leading-relaxed opacity-95">{block.callout.text}</div>
+              </div>
+            </div>
+          )}
           
           <div class="space-y-3">
             {block.body.map((p) => {
@@ -80,6 +103,31 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
               return <p class="text-sm text-text-muted leading-relaxed">{p}</p>;
             })}
           </div>
+
+          {block.table && (
+            <div class="my-6 overflow-x-auto rounded-xl border border-border-subtle/80 bg-bg-surface/30 shadow-2xs">
+              <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr class="border-b border-border-subtle bg-bg-surface/70">
+                    {block.table.headers.map((h) => (
+                      <th class="py-3 px-4 font-bold text-text-main tracking-wider">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle/40 font-sans">
+                  {block.table.rows.map((row) => (
+                    <tr class="hover:bg-brand-primary/5 transition-colors">
+                      {row.map((cell) => (
+                        <td class="py-3 px-4 text-text-muted leading-relaxed font-sans">
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           {block.bullets && (
             <div class="space-y-2 my-3">
@@ -117,6 +165,11 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
                 <div id={nested.anchorId} class="scroll-mt-28 space-y-3">
                   <h3 class="group flex items-center gap-2 text-lg font-bold text-text-main">
                     <span>{nested.title}</span>
+                    {nested.badge && (
+                      <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md bg-brand-primary/10 text-brand-primary border border-brand-primary/25 ml-1">
+                        {nested.badge}
+                      </span>
+                    )}
                     <a href={`#${nested.anchorId}`} class="opacity-0 group-hover:opacity-100 transition-opacity duration-150 text-brand-primary/55 hover:text-brand-primary" aria-label="Link to this subsection">
                       <Link size={14} />
                     </a>
@@ -126,6 +179,40 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
                       <p class="text-xs sm:text-sm text-text-muted leading-relaxed">{np}</p>
                     ))}
                   </div>
+
+                  {nested.table && (
+                    <div class="my-4 overflow-x-auto rounded-xl border border-border-subtle/80 bg-bg-surface/30 shadow-2xs">
+                      <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                        <thead>
+                          <tr class="border-b border-border-subtle bg-bg-surface/70">
+                            {nested.table.headers.map((h) => (
+                              <th class="py-2.5 px-3.5 font-bold text-text-main tracking-wider">{h}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border-subtle/40 font-sans">
+                          {nested.table.rows.map((row) => (
+                            <tr class="hover:bg-brand-primary/5 transition-colors">
+                              {row.map((cell) => (
+                                <td class="py-2.5 px-3.5 text-text-muted leading-relaxed font-sans">
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  {nested.bullets && (
+                    <ul class="list-disc pl-5 text-sm text-text-muted space-y-2 leading-relaxed">
+                      {nested.bullets.map((bullet) => (
+                        <li>{bullet}</li>
+                      ))}
+                    </ul>
+                  )}
+
                   {nested.pre && (
                     <DocCodeBlock code={nested.pre} lang={lang} />
                   )}
@@ -174,4 +261,3 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
     document.addEventListener('astro:after-swap', initCopyButtons);
   });
 </script>
-
