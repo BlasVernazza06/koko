@@ -24,8 +24,11 @@ const docOffline = docs.find(d => d.id === 'offline') || docs[3];
   <!-- Section Header -->
   <SectionHeader align="center">
     <Fragment slot="badge">
-      <span class="lang-es">Documentación del Proyecto</span>
-      <span class="lang-en">Project Documentation</span>
+      <span class="inline-flex items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-brand-primary animate-pulse"></span>
+        <span class="lang-es">Documentación del Proyecto</span>
+        <span class="lang-en">Project Documentation</span>
+      </span>
     </Fragment>
 
     <Fragment slot="title">

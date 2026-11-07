@@ -6,69 +6,77 @@ interface Props {
 const { class: className = '' } = Astro.props;
 ---
 
-<div class={`hero-bg-glow ${className}`}>
-  <div class="glow-primary"></div>
-  <div class="glow-secondary-left"></div>
-  <div class="glow-secondary-right"></div>
-  <div class="glow-wash"></div>
+<div class={`hero-bg-atmosphere ${className}`} aria-hidden="true">
+  <!-- 1. Technical Precision Architectural Grid (Linear/Raycast engineering feel) -->
+  <div class="technical-grid"></div>
+
+  <!-- 2. Dark Mode Ambient Violet Aurora (Hidden in light mode to keep crisp 100% clean white) -->
+  <div class="glow-aura"></div>
 </div>
 
 <style>
-  .hero-bg-glow {
-    position: absolute;
-    top: 100px;
-    left: 0;
-    right: 0;
-    height: 900px;
-    pointer-events: none;
-    overflow: hidden;
-    user-select: none;
-    z-index: 1;
-    contain: layout paint;
-    transform: translateZ(0);
-    mask-image: linear-gradient(to bottom, transparent, black 15%, black 40%, transparent 95%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, black 15%, black 40%, transparent 95%);
-  }
-  .glow-primary {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 50% 0%, var(--brand-primary) 0%, transparent 50%);
-    opacity: 0.28;
-    transition: opacity 0.3s ease;
-  }
-  .glow-secondary-left {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 5% 0%, var(--brand-secondary) 0%, transparent 40%);
-    opacity: 0.18;
-    transition: opacity 0.3s ease;
-  }
-  .glow-secondary-right {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 95% 0%, var(--brand-secondary) 0%, transparent 40%);
-    opacity: 0.18;
-    transition: opacity 0.3s ease;
-  }
-  .glow-wash {
+  .hero-bg-atmosphere {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    height: 400px;
-    background: linear-gradient(to bottom, var(--brand-primary), transparent);
-    opacity: 0.04;
+    height: 820px;
+    pointer-events: none;
+    overflow: hidden;
+    user-select: none;
+    z-index: 0;
+    contain: layout paint;
+    transform: translateZ(0);
   }
 
-  :global(.dark) .glow-primary,
-  :global([data-theme="dark"]) .glow-primary { opacity: 0.12; }
-  
-  :global(.dark) .glow-secondary-left,
-  :global([data-theme="dark"]) .glow-secondary-left { opacity: 0.08; }
-  
-  :global(.dark) .glow-secondary-right,
-  :global([data-theme="dark"]) .glow-secondary-right { opacity: 0.08; }
-  
-  :global(.dark) .glow-wash,
-  :global([data-theme="dark"]) .glow-wash { opacity: 0.02; }
+  /* -------------------------------------------------------------
+     TECHNICAL BLUEPRINT GRID (Subtle Engineering Graph Lines)
+     ------------------------------------------------------------- */
+  .technical-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    --grid-line: rgba(90, 79, 196, 0.035);
+    background-image: 
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: center top;
+    mask-image: radial-gradient(ellipse 75% 60% at 50% 0%, black 10%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 0%, black 10%, transparent 75%);
+    opacity: 0.8;
+  }
+
+  :global(.dark) .technical-grid,
+  :global([data-theme="dark"]) .technical-grid {
+    --grid-line: rgba(155, 141, 247, 0.045);
+    opacity: 0.9;
+  }
+
+  /* -------------------------------------------------------------
+     DARK MODE LUSCIOUS AURA (Warm Wisteria & Periwinkle)
+     Completely hidden in Light Mode to guarantee zero smudges
+     ------------------------------------------------------------- */
+  .glow-aura {
+    position: absolute;
+    top: -140px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1200px;
+    max-width: 140vw;
+    height: 540px;
+    background: radial-gradient(
+      ellipse 65% 55% at 50% 30%,
+      rgba(155, 141, 247, 0.14) 0%,
+      rgba(128, 149, 248, 0.06) 45%,
+      transparent 75%
+    );
+    pointer-events: none;
+    display: none;
+  }
+
+  :global(.dark) .glow-aura,
+  :global([data-theme="dark"]) .glow-aura {
+    display: block;
+  }
 </style>

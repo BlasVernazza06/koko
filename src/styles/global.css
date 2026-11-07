@@ -131,8 +131,8 @@
 :root.dark,
 html.dark,
 html[data-theme="dark"] {
-  /* DARK MODE (Lavender Obsidian / Blackberry Slate) */
-  --brand-primary: #9b8df7;    /* Luminous Warm Wisteria */
+  /* DARK MODE (Lavender Obsidian / Warm Wisteria Purple) */
+  --brand-primary: #9b8df7;    /* Luminous Warm Wisteria (matches Koko Koala) */
   --brand-secondary: #8095f8;  /* Luminous Periwinkle Blue */
   --bg-base: #0a0911;          /* Deep Obsidian Purple-Black */
   --bg-surface: #14131e;       /* Blackberry Charcoal Slate */

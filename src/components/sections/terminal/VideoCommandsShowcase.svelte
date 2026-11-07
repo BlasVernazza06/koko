@@ -183,7 +183,7 @@
     
     <!-- LEFT: Prominent Video Player (All 4 pre-rendered in DOM, stacked with opacity - Zero reload bug) -->
     <div class="lg:col-span-8 flex flex-col justify-center">
-      <div class="relative group/player rounded-2xl sm:rounded-3xl overflow-hidden bg-[#181825] border border-white/10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.6)] aspect-[1120/680] max-h-[580px]">
+      <div class="relative group/player rounded-2xl sm:rounded-3xl overflow-hidden bg-[#0c0d12] border border-white/10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.6)] aspect-[1120/680] max-h-[580px]">
         
         <!-- Preloaded Stacked Videos (Zero Flash / Instant Switch) -->
         {#each commands as cmd, i}
@@ -195,7 +195,7 @@
             loop
             playsinline
             preload="auto"
-            class="absolute inset-0 w-full h-full object-cover cursor-pointer transition-opacity duration-300 pointer-events-auto bg-[#181825]
+            class="absolute inset-0 w-full h-full object-cover cursor-pointer transition-opacity duration-300 pointer-events-auto bg-[#0c0d12]
               {selectedIndex === i ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'}"
             onclick={togglePlay}
           ></video>
@@ -259,10 +259,10 @@
         <h3 class="text-2xl sm:text-3xl lg:text-[32px] leading-[1.12] tracking-[-0.03em] font-medium text-balance">
           {#if lang === 'es'}
             <span class="block text-text-main font-bold">Ejecuta lo que necesitas...</span>
-            <span class="block text-primary font-medium mt-1">Directo en tu terminal</span>
+            <span class="block bg-gradient-to-r from-brand-primary to-brand-secondary bg-clip-text text-transparent font-medium mt-1">Directo en tu terminal</span>
           {:else}
             <span class="block text-text-main font-semibold">Run what you need...</span>
-            <span class="block text-primary font-medium mt-1">Straight into your terminal</span>
+            <span class="block bg-gradient-to-r from-brand-primary to-brand-secondary bg-clip-text text-transparent font-medium mt-1">Straight into your terminal</span>
           {/if}
         </h3>
         <p class="text-xs text-text-muted mt-2 leading-relaxed font-normal">
@@ -331,7 +331,7 @@
             <!-- Tooltip Popover Card (Shown strictly on hover, positioned to the right of the chip) -->
             {#if activeTooltipId === item.id}
               <div 
-                class="absolute left-0 right-0 sm:left-auto sm:left-full sm:ml-4 top-full sm:top-1/2 sm:-translate-y-1/2 mt-2 sm:mt-0 z-50 w-full sm:w-72 p-3.5 rounded-2xl bg-bg-surface/98 dark:bg-[#16161a]/98 border border-border-subtle dark:border-white/15 shadow-2xl backdrop-blur-xl transition-all duration-150 pointer-events-none"
+                class="absolute left-0 right-0 sm:left-auto sm:left-full sm:ml-4 top-full sm:top-1/2 sm:-translate-y-1/2 mt-2 sm:mt-0 z-50 w-full sm:w-72 p-3.5 rounded-2xl bg-bg-surface/98 dark:bg-[#111216]/98 border border-border-subtle dark:border-white/15 shadow-2xl backdrop-blur-xl transition-all duration-150 pointer-events-none"
               >
                 <!-- Tooltip Header -->
                 <div class="flex items-center justify-between gap-1.5 mb-1.5">
