@@ -67,6 +67,7 @@ Todo cambio arquitectónico o de código generado en el pipeline debe aprobar do
 - **🛡️ Quality, Accessibility & Typographic Gate**:
   - Tipado TypeScript estricto sin errores en `astro check` (cero `any`).
   - **RULE-001 (Cero Blur en Textos)**: Prohibición absoluta de `filter: blur(...)` o transiciones difusas que degraden la legibilidad tipográfica.
+  - **RULE-002 (Cero Desfazaje Visual en Theme Toggle)**: Prohibición de retrasos o arrastre visual en bordes y colores de fondo durante el cambio de tema; transiciones cinéticas restringidas a `transform` y `box-shadow` con repintado síncrono en 0ms.
   - Accesibilidad WCAG AA/AAA en contraste de colores de modo oscuro (`neutral-950`, `zinc-900`) y navegación por teclado.
   - Paridad funcional y conceptual con las recetas y comandos de `koko-cli`.
 
