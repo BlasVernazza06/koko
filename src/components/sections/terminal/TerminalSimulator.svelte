@@ -347,7 +347,7 @@
   <div class="absolute bottom-12 left-0 right-0 h-px bg-slate-300/40 dark:bg-white/[0.08] pointer-events-none hidden md:block"></div>
 
   <!-- Liquid Glass Outer Panel with HUD Brackets -->
-  <div class="relative w-full rounded-3xl border border-border-subtle bg-bg-surface/50 dark:border-white/10 dark:bg-[#141417]/70 backdrop-blur-md shadow-xl p-2 sm:p-3 md:p-5 overflow-hidden">
+  <div class="relative w-full rounded-3xl border border-border-subtle bg-bg-surface/50 dark:border-white/10 dark:bg-bg-surface/70 backdrop-blur-md shadow-xl p-2 sm:p-3 md:p-5 overflow-hidden">
     <!-- Corner HUD crosshairs -->
     <div class="absolute top-2.5 left-2.5 w-2 h-2 border-t-2 border-l-2 border-brand-primary/40 pointer-events-none rounded-tl-sm"></div>
     <div class="absolute top-2.5 right-2.5 w-2 h-2 border-t-2 border-r-2 border-brand-primary/40 pointer-events-none rounded-tr-sm"></div>

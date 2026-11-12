@@ -30,13 +30,13 @@ const { class: className = '' } = Astro.props;
   }
 
   /* -------------------------------------------------------------
-     TECHNICAL BLUEPRINT GRID (Subtle Engineering Graph Lines)
+     TECHNICAL BLUEPRINT GRID (Pure Neutral Engineering Graph Lines)
      ------------------------------------------------------------- */
   .technical-grid {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    --grid-line: rgba(90, 79, 196, 0.035);
+    --grid-line: rgba(0, 0, 0, 0.035);
     background-image: 
       linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
       linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
@@ -49,12 +49,12 @@ const { class: className = '' } = Astro.props;
 
   :global(.dark) .technical-grid,
   :global([data-theme="dark"]) .technical-grid {
-    --grid-line: rgba(155, 141, 247, 0.045);
+    --grid-line: rgba(255, 255, 255, 0.035);
     opacity: 0.9;
   }
 
   /* -------------------------------------------------------------
-     DARK MODE LUSCIOUS AURA (Warm Wisteria & Periwinkle)
+     DARK MODE LUSCIOUS AURA (Minimalist Wisteria Accent)
      Completely hidden in Light Mode to guarantee zero smudges
      ------------------------------------------------------------- */
   .glow-aura {
@@ -67,8 +67,8 @@ const { class: className = '' } = Astro.props;
     height: 540px;
     background: radial-gradient(
       ellipse 65% 55% at 50% 30%,
-      rgba(155, 141, 247, 0.14) 0%,
-      rgba(128, 149, 248, 0.06) 45%,
+      rgba(155, 141, 247, 0.12) 0%,
+      rgba(180, 167, 252, 0.04) 45%,
       transparent 75%
     );
     pointer-events: none;

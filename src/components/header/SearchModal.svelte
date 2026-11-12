@@ -190,7 +190,7 @@
     tabindex="-1"
   >
     <!-- Modal Window -->
-    <div class="search-modal-card w-full max-w-[580px] rounded-[28px] border border-border-subtle bg-bg-surface dark:bg-[#12111b] shadow-[0_24px_70px_-15px_rgba(0,0,0,0.3)] dark:shadow-[0_24px_70px_-15px_rgba(0,0,0,0.8)] overflow-hidden flex flex-col max-h-[85vh] animate-modal-enter antialiased">
+    <div class="search-modal-card w-full max-w-[580px] rounded-[28px] border border-border-elevated bg-bg-elevated shadow-[0_24px_70px_-15px_rgba(0,0,0,0.3)] dark:shadow-[0_24px_70px_-15px_rgba(0,0,0,0.8)] overflow-hidden flex flex-col max-h-[85vh] animate-modal-enter antialiased">
       
       <!-- Search Input Area -->
       <div class="p-4 sm:p-5 pb-3">

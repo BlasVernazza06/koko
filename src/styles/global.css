@@ -62,12 +62,21 @@
   --color-brand-secondary: var(--brand-secondary);
   --color-bg-base: var(--bg-base);
   --color-bg-surface: var(--bg-surface);
+  --color-bg-surface-muted: var(--bg-surface-muted);
+  --color-bg-elevated: var(--bg-elevated);
   --color-text-main: var(--text-main);
   --color-text-muted: var(--text-muted);
   --color-border-subtle: var(--border-subtle);
+  --color-border-elevated: var(--border-elevated);
   --color-badge-border: var(--badge-border);
   --color-badge-border-hover: var(--badge-border-hover);
   --color-badge-bg: var(--badge-bg);
+  --color-button-bg: var(--button-bg);
+  --color-button-border: var(--button-border);
+  --color-button-hover: var(--button-hover);
+  --color-btn-bg: var(--button-bg);
+  --color-btn-border: var(--button-border);
+  --color-btn-hover: var(--button-hover);
 
   /* Standard shadcn semantic tokens */
   --color-border: var(--border);
@@ -83,6 +92,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   
   --font-sans: "Google Sans", "Plus Jakarta Sans", "Plus Jakarta Sans Variable", system-ui, -apple-system, sans-serif;
   --font-display: "Google Sans", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -91,38 +102,59 @@
 }
 
 /* -------------------------------------------------------------
-   COLOR SYSTEM
-   Semantic tokens calibrated in OKLCH for WCAG AA compliance & crisp contrast
+   COLOR SYSTEM (3-Level Elevation & Pure Achromatic Neutrals)
+   Minimalist Linear-grade architecture · 60-30-10 discipline
    ------------------------------------------------------------- */
 
 :root,
 [data-theme="light"] {
-  /* LIGHT MODE (Clean Crisp Studio / Pure White Theme) */
-  --brand-primary: #5a4fc4;      /* Deep Amethyst Purple */
-  --brand-secondary: #8095f8;    /* Luminous Periwinkle Blue */
-  --bg-base: #ffffff;            /* Pure clean white background */
-  --bg-surface: #f9fafb;         /* Very clean soft white surface */
-  --text-main: #110f1d;          /* Deep crisp text */
-  --text-muted: #605c75;         /* Muted slate-purple gray */
-  --border-subtle: #e2e4e9;      /* Crisp neutral gray border matching the reference pills */
-  --badge-border: #e2e4e9;       /* Modifiable gray border for badges in light mode */
-  --badge-border-hover: #d1d5db; /* Hover state for badge border */
-  --badge-bg: #ffffff;           /* Clean solid light badge background */
+  /* BRAND COLORS (10% strategic focus: CTAs, active items, rings) */
+  --brand-primary: #5a4fc4;          /* Pure Amethyst Violet */
+  --brand-secondary: #7164eb;        /* Tonal harmonic violet accent (minimalist path) */
+
+  /* LEVEL 0: Base Canvas */
+  --bg-base: #ffffff;                /* Pure clean white */
+
+  /* LEVEL 1: Surfaces, Cards, Sections & Tables */
+  --bg-surface: #ffffff;             /* Clean surface */
+  --bg-surface-muted: #f8f9fa;       /* Secondary neutral surface */
+
+  /* LEVEL 2: Floating Popovers, Menus & Dropdowns */
+  --bg-elevated: #ffffff;            /* Elevated surface with deep elevation shadow */
+
+  /* PURE ACHROMATIC NEUTRALS (Zinc Scale - No dirty purple undertones) */
+  --text-main: #09090b;              /* Pure Zinc-950 text */
+  --text-muted: #71717a;             /* Pure Zinc-500 neutral text */
+  --border-subtle: #e4e4e7;          /* Pure Zinc-200 border */
+  --border-elevated: #d4d4d8;        /* Zinc-300 elevated border */
+  --badge-border: #e4e4e7;
+  --badge-border-hover: #d4d4d8;
+  --badge-bg: #ffffff;
+
+  /* BUTTON & PILL CONTROLS (SpaceFS Standard - Clean Light Pill) */
+  --button-bg: #ffffff;
+  --button-border: #e2e4e9;
+  --button-hover: #f4f4f5;
+  --btn-bg: #ffffff;
+  --btn-border: #e2e4e9;
+  --btn-hover: #f4f4f5;
 
   /* Shadcn aliases */
-  --border: #e2e4e9;
-  --input: #e2e4e9;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
   --ring: #5a4fc4;
   --background: #ffffff;
-  --foreground: #110f1d;
+  --foreground: #09090b;
   --primary: #5a4fc4;
   --primary-foreground: #ffffff;
-  --secondary: #8095f8;
+  --secondary: #7164eb;
   --secondary-foreground: #ffffff;
-  --muted: #f3f4f6;
-  --muted-foreground: #605c75;
-  --card: #f9fafb;
-  --card-foreground: #110f1d;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
   color-scheme: light;
 }
 
@@ -131,32 +163,53 @@
 :root.dark,
 html.dark,
 html[data-theme="dark"] {
-  /* DARK MODE (Lavender Obsidian / Warm Wisteria Purple) */
-  --brand-primary: #9b8df7;    /* Luminous Warm Wisteria (matches Koko Koala) */
-  --brand-secondary: #8095f8;  /* Luminous Periwinkle Blue */
-  --bg-base: #0a0911;          /* Deep Obsidian Purple-Black */
-  --bg-surface: #14131e;       /* Blackberry Charcoal Slate */
-  --text-main: #f1edf8;        /* Soft ash wisteria-white */
-  --text-muted: #88839d;       /* Muted slate-purple gray (WCAG AA compliant) */
-  --border-subtle: rgba(255, 255, 255, 0.12); /* Clean, visible dark mode border */
-  --badge-border: rgba(255, 255, 255, 0.12); /* Configurable dark mode badge border */
-  --badge-border-hover: rgba(255, 255, 255, 0.22); /* Hover state in dark mode */
-  --badge-bg: rgba(20, 19, 30, 0.7); /* Dark translucent badge background */
+  /* BRAND COLORS (10% strategic focus: CTAs, active items, rings) */
+  --brand-primary: #9b8df7;          /* Luminous Warm Wisteria (Koala brand) */
+  --brand-secondary: #b4a7fc;        /* Tonal lighter wisteria accent (minimalist path) */
+
+  /* LEVEL 0: Base Canvas (Soft matte charcoal - SpaceFS standard, zero eye strain) */
+  --bg-base: #0c0d10;                /* Pure comfortable dark canvas */
+
+  /* LEVEL 1: Surfaces, Cards, Sections & Tables */
+  --bg-surface: #121418;             /* Level 1 architectural surface */
+  --bg-surface-muted: #16181d;       /* Secondary deep surface */
+
+  /* LEVEL 2: Floating Popovers, Menus & Dropdowns */
+  --bg-elevated: #1a1b1e;            /* Level 2 elevated popovers & active pills */
+
+  /* PURE ACHROMATIC NEUTRALS (SpaceFS / Zinc Scale - Soft high-contrast text) */
+  --text-main: #f6f7f9;              /* Clean off-white crisp text */
+  --text-muted: #94969c;             /* Neutral comfortable text */
+  --border-subtle: rgba(255, 255, 255, 0.08); /* Level 1 hairline border */
+  --border-elevated: rgba(255, 255, 255, 0.12); /* Level 2 elevated border */
+  --badge-border: rgba(255, 255, 255, 0.08);
+  --badge-border-hover: rgba(255, 255, 255, 0.16);
+  --badge-bg: #1a1b1f;
+
+  /* BUTTON & PILL CONTROLS (SpaceFS Standard - Deep Matte Charcoal Pill) */
+  --button-bg: #1a1b1f;
+  --button-border: #28292d;
+  --button-hover: #222327;
+  --btn-bg: #1a1b1f;
+  --btn-border: #28292d;
+  --btn-hover: #222327;
 
   /* Shadcn aliases */
-  --border: rgba(255, 255, 255, 0.12);
-  --input: rgba(255, 255, 255, 0.12);
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.08);
   --ring: #9b8df7;
-  --background: #0a0911;
-  --foreground: #f1edf8;
+  --background: #0c0d10;
+  --foreground: #f6f7f9;
   --primary: #9b8df7;
-  --primary-foreground: #0a0911;
-  --secondary: #8095f8;
-  --secondary-foreground: #0a0911;
-  --muted: #14131e;
-  --muted-foreground: #88839d;
-  --card: #14131e;
-  --card-foreground: #f1edf8;
+  --primary-foreground: #0c0d10;
+  --secondary: #b4a7fc;
+  --secondary-foreground: #0c0d10;
+  --muted: #121418;
+  --muted-foreground: #94969c;
+  --card: #121418;
+  --card-foreground: #f6f7f9;
+  --popover: #1a1b1e;
+  --popover-foreground: #f6f7f9;
   color-scheme: dark;
 }
 
@@ -385,5 +438,30 @@ html:not(.js) .scroll-reveal-child {
     transform: none !important;
     filter: none !important;
   }
+}
+
+/* -------------------------------------------------------------
+   SYSTEMS-GRADE TABLE DESIGN (Adopted from specifications)
+   ------------------------------------------------------------- */
+table:not([class*="custom-"]) {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+
+table code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 0.15rem 0.375rem;
+  border-radius: 0.375rem;
+  background-color: rgba(90, 79, 196, 0.08);
+  color: var(--brand-primary);
+  border: 1px solid rgba(90, 79, 196, 0.15);
+}
+
+:where(.dark, [data-theme="dark"]) table code {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #f1edf8;
+  border-color: rgba(255, 255, 255, 0.09);
 }
 

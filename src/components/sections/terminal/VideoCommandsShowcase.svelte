@@ -331,7 +331,7 @@
             <!-- Tooltip Popover Card (Shown strictly on hover, positioned to the right of the chip) -->
             {#if activeTooltipId === item.id}
               <div 
-                class="absolute left-0 right-0 sm:left-auto sm:left-full sm:ml-4 top-full sm:top-1/2 sm:-translate-y-1/2 mt-2 sm:mt-0 z-50 w-full sm:w-72 p-3.5 rounded-2xl bg-bg-surface/98 dark:bg-[#111216]/98 border border-border-subtle dark:border-white/15 shadow-2xl backdrop-blur-xl transition-all duration-150 pointer-events-none"
+                class="absolute left-0 right-0 sm:left-auto sm:left-full sm:ml-4 top-full sm:top-1/2 sm:-translate-y-1/2 mt-2 sm:mt-0 z-50 w-full sm:w-72 p-3.5 rounded-2xl bg-bg-elevated/98 border border-border-elevated shadow-2xl backdrop-blur-xl transition-all duration-150 pointer-events-none"
               >
                 <!-- Tooltip Header -->
                 <div class="flex items-center justify-between gap-1.5 mb-1.5">

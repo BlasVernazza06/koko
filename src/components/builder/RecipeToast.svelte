@@ -67,11 +67,11 @@
 {#if visible}
   <div class="fixed bottom-6 right-6 z-50 pointer-events-auto max-w-[90vw] sm:max-w-[420px] font-sans">
     <div
-      class="toast-card relative overflow-hidden flex items-start gap-3.5 p-4 sm:p-5 rounded-2xl border border-brand-primary/30 bg-bg-surface dark:bg-[#0d1017] shadow-[0_20px_50px_rgba(0,0,0,0.4)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.8)] border-l-4 border-l-brand-primary antialiased"
+      class="toast-card relative overflow-hidden flex items-start gap-3.5 p-4 sm:p-5 rounded-2xl border border-brand-primary/30 bg-bg-elevated shadow-[0_20px_50px_rgba(0,0,0,0.4)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.8)] border-l-4 border-l-brand-primary antialiased"
       role="alert"
     >
       <!-- Icon Container -->
-      <div class="w-11 h-11 rounded-xl bg-bg-base border border-border-subtle flex items-center justify-center shrink-0 p-2 shadow-inner">
+      <div class="w-11 h-11 rounded-xl bg-bg-surface-muted border border-border-subtle flex items-center justify-center shrink-0 p-2 shadow-inner">
         {#if recipeIcon}
           {#if typeof recipeIcon === 'string'}
             <img src={recipeIcon} class="w-full h-full object-contain" alt="" />

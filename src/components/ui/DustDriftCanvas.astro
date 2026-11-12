@@ -56,19 +56,19 @@ const { class: className = '' } = Astro.props;
       const isDark = document.documentElement.classList.contains('dark');
       if (isDark) {
         return {
-          // Lavender Obsidian palette in dark mode (Wisteria, Periwinkle, Ash White)
+          // Minimalist palette in dark mode (Koala Wisteria #9b8df7, Tonal Violet #b4a7fc, Neutral Ash)
           c1: { r: 155, g: 141, b: 247 },   // Wisteria Purple (#9b8df7)
-          c2: { r: 128, g: 149, b: 248 },   // Periwinkle Blue (#8095f8)
-          c3: { r: 241, g: 237, b: 248 },   // Soft Ash White (#f1edf8)
+          c2: { r: 180, g: 167, b: 252 },   // Tonal Harmonic Violet (#b4a7fc)
+          c3: { r: 244, g: 244, b: 245 },   // Pure Zinc-100 Ash
           beamAlpha: 0.025,
           dustAlphaMult: 0.35
         };
       } else {
         return {
           // Clean light mode: zero background wash, ultra-subtle stardust motes
-          c1: { r: 90, g: 79, b: 196 },
-          c2: { r: 128, g: 149, b: 248 },
-          c3: { r: 160, g: 165, b: 185 },
+          c1: { r: 90, g: 79, b: 196 },     // Pure Amethyst Violet (#5a4fc4)
+          c2: { r: 113, g: 100, b: 235 },   // Tonal Violet (#7164eb)
+          c3: { r: 161, g: 161, b: 170 },   // Pure Zinc-400
           beamAlpha: 0, // No background smear in light mode
           dustAlphaMult: 0.15
         };

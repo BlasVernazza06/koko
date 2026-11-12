@@ -170,7 +170,7 @@
     <div
       role="listbox"
       tabindex="-1"
-      class="dropdown-popover absolute left-0 right-0 top-[calc(100%+6px)] z-50 p-1 rounded-xl border border-border-subtle bg-bg-surface dark:bg-[#14131e] shadow-xl shadow-black/20 dark:shadow-black/60 max-h-56 overflow-y-auto outline-none antialiased"
+      class="dropdown-popover absolute left-0 right-0 top-[calc(100%+6px)] z-50 p-1 rounded-xl border border-border-elevated bg-bg-elevated shadow-xl shadow-black/20 dark:shadow-black/60 max-h-56 overflow-y-auto outline-none antialiased"
     >
       {#each normalizedOptions as opt, idx}
         {@const isSelected = opt.value === value}

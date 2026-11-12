@@ -144,7 +144,7 @@
   <div class="h-px bg-border-subtle w-full !mt-0 !mb-2.5"></div>
 
   <!-- Command Box Container -->
-  <div class="border border-border-subtle/50 dark:border-border-subtle rounded-2xl bg-[#0c0b14] dark:bg-[#07060b] shadow-[0_4px_24px_rgba(0,0,0,0.18)] p-3 sm:p-3.5 font-mono text-xs sm:text-[13px] tracking-wide relative">
+  <div class="border border-border-subtle rounded-2xl bg-bg-surface dark:bg-[#0c0d10] shadow-[0_4px_24px_rgba(0,0,0,0.18)] p-3 sm:p-3.5 font-mono text-xs sm:text-[13px] tracking-wide relative">
     
     <!-- Top Row: Base Command & Flags on Left + Copy Button on Right -->
     <div class="flex items-start justify-between gap-2.5">
