@@ -1,4 +1,6 @@
 ---
+import { ArrowLeft, ArrowRight } from '@lucide/svelte';
+
 interface SectionRef {
   id: string;
   title: string;
@@ -15,36 +17,54 @@ interface Props {
 const { prevSection, nextSection, lang, basePath } = Astro.props;
 ---
 
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-16 pt-8 border-t border-border-subtle/60">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 mt-16 pt-8 border-t border-border-subtle/60">
   {prevSection ? (
-    <a href={`${basePath}/${prevSection.id}`} class="group flex flex-col items-start gap-1 p-5 rounded-2xl border border-border-subtle bg-bg-surface/30 hover:border-brand-primary/45 hover:bg-brand-primary/5 text-left">
-      <span class="text-xs font-bold text-text-muted flex items-center gap-1 group-hover:text-brand-primary">
-        &larr; {lang === 'es' ? 'Anterior' : 'Previous'}
-      </span>
-      <span class="text-base font-bold text-text-main group-hover:text-brand-primary">
-        {prevSection.title}
-      </span>
-      <span class="text-xs text-text-muted/70 group-hover:text-brand-primary/80">
-        {prevSection.category}
-      </span>
+    <a
+      href={`${basePath}/${prevSection.id}`}
+      class="group relative flex items-center justify-start gap-3.5 sm:gap-4 p-4 sm:p-5 sm:px-6 rounded-2xl border border-border-subtle bg-bg-surface hover:border-brand-primary/40 hover:-translate-y-1 transition-all duration-300 text-left overflow-hidden shadow-2xs"
+    >
+      <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full shrink-0 flex items-center justify-center bg-bg-surface-muted border border-border-subtle shadow-xs text-text-main group-hover:border-brand-primary/40 group-hover:text-brand-primary transition-all duration-300 group-hover:-translate-x-1">
+        <ArrowLeft size={18} class="transition-transform duration-200 group-hover:-translate-x-0.5" />
+      </div>
+
+      <!-- Text Stack -->
+      <div class="flex flex-col min-w-0">
+        <div class="flex items-center gap-1.5 text-xs text-text-muted mb-1 leading-none font-medium">
+          <span>{lang === "es" ? "Anterior" : "Previous"}</span>
+          <span class="text-text-muted/40 text-[10px]">•</span>
+          <span class="truncate text-text-main/70 font-semibold">{prevSection.category}</span>
+        </div>
+        <span class="text-base sm:text-[17px] font-bold text-text-main group-hover:text-brand-primary transition-colors tracking-tight truncate leading-snug">
+          {prevSection.title}
+        </span>
+      </div>
     </a>
   ) : (
-    <div />
+    <div class="hidden sm:block" />
   )}
-  
+
   {nextSection ? (
-    <a href={`${basePath}/${nextSection.id}`} class="group flex flex-col items-end gap-1 p-5 rounded-2xl border border-border-subtle bg-bg-surface/30 hover:border-brand-primary/45 hover:bg-brand-primary/5 text-right">
-      <span class="text-xs font-bold text-text-muted flex items-center gap-1 group-hover:text-brand-primary">
-        {lang === 'es' ? 'Siguiente' : 'Next'} &rarr;
-      </span>
-      <span class="text-base font-bold text-text-main group-hover:text-brand-primary">
-        {nextSection.title}
-      </span>
-      <span class="text-xs text-text-muted/70 group-hover:text-brand-primary/80">
-        {nextSection.category}
-      </span>
+    <a
+      href={`${basePath}/${nextSection.id}`}
+      class="group relative flex items-center justify-end gap-3.5 sm:gap-4 p-4 sm:p-5 sm:px-6 rounded-2xl border border-border-subtle bg-bg-surface hover:border-brand-primary/40 hover:-translate-y-1 transition-all duration-300 text-right overflow-hidden shadow-2xs sm:col-start-2"
+    >
+      <!-- Text Stack -->
+      <div class="flex flex-col items-end min-w-0">
+        <div class="flex items-center justify-end gap-1.5 text-xs text-text-muted mb-1 leading-none font-medium">
+          <span class="truncate text-text-main/70 font-semibold">{nextSection.category}</span>
+          <span class="text-text-muted/40 text-[10px]">•</span>
+          <span>{lang === "es" ? "Siguiente" : "Next"}</span>
+        </div>
+        <span class="text-base sm:text-[17px] font-bold text-text-main group-hover:text-brand-primary transition-colors tracking-tight truncate leading-snug">
+          {nextSection.title}
+        </span>
+      </div>
+
+      <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full shrink-0 flex items-center justify-center bg-bg-surface-muted border border-border-subtle shadow-xs text-text-main group-hover:border-brand-primary/40 group-hover:text-brand-primary transition-all duration-300 group-hover:translate-x-1">
+        <ArrowRight size={18} class="transition-transform duration-200 group-hover:translate-x-0.5" />
+      </div>
     </a>
   ) : (
-    <div />
+    <div class="hidden sm:block" />
   )}
 </div>

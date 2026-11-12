@@ -5,8 +5,11 @@ import DocCodeBlock from '@/components/docs/DocCodeBlock.astro';
 import DocDirectoryTree from '@/components/docs/DocDirectoryTree.astro';
 import DocPagination from '@/components/docs/DocPagination.astro';
 import DocFaq from '@/components/docs/DocFaq.svelte';
-import DocFlagItem from '@/components/docs/DocFlagItem.astro';
-import { Link } from '@lucide/svelte';
+import DocFlagTable from '@/components/docs/DocFlagTable.astro';
+import DocTable from '@/components/docs/DocTable.astro';
+import DocCallout from '@/components/docs/DocCallout.astro';
+import DocPageActions from '@/components/docs/DocPageActions.svelte';
+import { Link, Check } from '@lucide/svelte';
 
 interface Props {
   activeSection: DocSection;
@@ -25,9 +28,9 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
 <main class="flex-1 min-w-0 max-w-4xl xl:max-w-none pb-20">
   <!-- Title block -->
   <div class="flex items-start justify-between gap-4 mb-10 pb-6 border-b border-border-subtle/50">
-    <div class="space-y-3">
+    <div class="space-y-3 min-w-0 flex-1">
       <div class="flex items-center gap-2.5">
-        <span class="w-2 h-2 rounded-full bg-brand-primary shadow-[0_0_8px_var(--brand-primary)] shrink-0 inline-block"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-brand-primary shrink-0 inline-block"></span>
         <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">{activeSection.category}</span>
         {activeSection.badge && (
           <span class="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-brand-primary/15 text-brand-primary border border-brand-primary/30 shadow-2xs">
@@ -37,10 +40,15 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
       </div>
       <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-text-main font-sans">{activeSection.title}</h1>
       {activeSection.subtitle && (
-        <p class="text-sm sm:text-base text-text-muted leading-relaxed font-normal max-w-3xl">
+        <p class="text-sm sm:text-base text-text-muted leading-relaxed font-normal max-w-3xl text-pretty">
           {activeSection.subtitle}
         </p>
       )}
+    </div>
+
+    <!-- Actions (Copy page + More options ...) -->
+    <div class="shrink-0 pt-1">
+      <DocPageActions activeSection={activeSection} lang={lang} client:load />
     </div>
   </div>
 
@@ -51,31 +59,26 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
     <div class="space-y-16">
       {activeSection.content.map((block) => (
         <section id={block.anchorId} class="scroll-mt-28 space-y-4">
-          <h2 class="group flex items-center gap-2 text-2xl font-bold tracking-tight text-text-main border-b border-border-subtle/60 pb-2">
+          <h2 class="group flex items-center gap-2 text-2xl font-medium tracking-tight text-text-main">
             <span>{block.title}</span>
-            <a href={`#${block.anchorId}`} class="opacity-0 group-hover:opacity-100 transition-opacity duration-150 text-brand-primary/55 hover:text-brand-primary" aria-label="Link to this section">
-              <Link size={16} />
+            <a 
+              href={`#${block.anchorId}`} 
+              class="doc-heading-anchor relative inline-flex items-center justify-center p-1 rounded-md opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all duration-150 text-brand-primary/60 hover:text-brand-primary hover:bg-brand-primary/10 cursor-pointer" 
+              aria-label={lang === 'es' ? `Copiar enlace a ${block.title}` : `Copy link to ${block.title}`}
+              title={lang === 'es' ? 'Copiar enlace directo a este bloque' : 'Copy direct link to this block'}
+              data-anchor-id={block.anchorId}
+            >
+              <span class="anchor-icon-link">
+                <Link size={16} />
+              </span>
+              <span class="anchor-icon-check hidden text-emerald-500 dark:text-emerald-400">
+                <Check size={16} />
+              </span>
             </a>
           </h2>
 
           {block.callout && (
-            <div class={`p-4 rounded-xl border my-4 flex items-start gap-3.5 text-xs sm:text-sm ${
-              block.callout.type === 'tip' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' :
-              block.callout.type === 'warning' ? 'bg-amber-500/10 border-amber-500/30 text-amber-200' :
-              block.callout.type === 'new' ? 'bg-brand-primary/10 border-brand-primary/30 text-text-main' :
-              'bg-sky-500/10 border-sky-500/30 text-sky-200'
-            }`}>
-              <div class="shrink-0 mt-0.5 text-base select-none">
-                {block.callout.type === 'tip' && '💡'}
-                {block.callout.type === 'warning' && '⚠️'}
-                {block.callout.type === 'new' && '🚀'}
-                {block.callout.type === 'info' && 'ℹ️'}
-              </div>
-              <div class="space-y-1">
-                {block.callout.title && <div class="font-bold text-text-main">{block.callout.title}</div>}
-                <div class="leading-relaxed opacity-95">{block.callout.text}</div>
-              </div>
-            </div>
+            <DocCallout callout={block.callout} lang={lang} />
           )}
           
           <div class="space-y-3">
@@ -104,39 +107,12 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
             })}
           </div>
 
-          {block.table && (
-            <div class="my-6 overflow-x-auto rounded-xl border border-border-subtle/80 bg-bg-surface/30 shadow-2xs">
-              <table class="w-full text-left text-xs sm:text-sm border-collapse">
-                <thead>
-                  <tr class="border-b border-border-subtle bg-bg-surface/70">
-                    {block.table.headers.map((h) => (
-                      <th class="py-3 px-4 font-bold text-text-main tracking-wider">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-border-subtle/40 font-sans">
-                  {block.table.rows.map((row) => (
-                    <tr class="hover:bg-brand-primary/5 transition-colors">
-                      {row.map((cell) => (
-                        <td class="py-3 px-4 text-text-muted leading-relaxed font-sans">
-                          {cell}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          {block.table && <DocTable table={block.table} />}
 
           {block.bullets && (
             <div class="space-y-2 my-3">
               {block.bullets.some(b => b.trim().startsWith('-') || b.trim().startsWith('--')) ? (
-                <div class="grid grid-cols-1 gap-2.5 not-prose">
-                  {block.bullets.map((bullet) => (
-                    <DocFlagItem text={bullet} />
-                  ))}
-                </div>
+                <DocFlagTable items={block.bullets} lang={lang} />
               ) : (
                 <ul class="list-disc pl-5 text-sm text-text-muted space-y-2 leading-relaxed">
                   {block.bullets.map((bullet) => {
@@ -170,8 +146,22 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
                         {nested.badge}
                       </span>
                     )}
-                    <a href={`#${nested.anchorId}`} class="opacity-0 group-hover:opacity-100 transition-opacity duration-150 text-brand-primary/55 hover:text-brand-primary" aria-label="Link to this subsection">
-                      <Link size={14} />
+                    <a 
+                      href={`#${nested.anchorId}`} 
+                      class="doc-heading-anchor relative inline-flex items-center justify-center p-1 rounded-md opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all duration-150 text-brand-primary/60 hover:text-brand-primary hover:bg-brand-primary/10 cursor-pointer" 
+                      aria-label={lang === 'es' ? `Copiar enlace a ${nested.title}` : `Copy link to ${nested.title}`}
+                      title={lang === 'es' ? 'Copiar enlace directo a este bloque' : 'Copy direct link to this block'}
+                      data-anchor-id={nested.anchorId}
+                    >
+                      <span class="anchor-icon-link">
+                        <Link size={14} />
+                      </span>
+                      <span class="anchor-icon-check hidden text-emerald-500 dark:text-emerald-400">
+                        <Check size={14} />
+                      </span>
+                      <span class="anchor-tooltip pointer-events-none absolute left-full ml-2 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-md opacity-0 transition-opacity duration-150 whitespace-nowrap z-30 select-none">
+                        {lang === 'es' ? '¡Enlace copiado!' : 'Link copied!'}
+                      </span>
                     </a>
                   </h3>
                   <div class="space-y-2">
@@ -180,37 +170,28 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
                     ))}
                   </div>
 
-                  {nested.table && (
-                    <div class="my-4 overflow-x-auto rounded-xl border border-border-subtle/80 bg-bg-surface/30 shadow-2xs">
-                      <table class="w-full text-left text-xs sm:text-sm border-collapse">
-                        <thead>
-                          <tr class="border-b border-border-subtle bg-bg-surface/70">
-                            {nested.table.headers.map((h) => (
-                              <th class="py-2.5 px-3.5 font-bold text-text-main tracking-wider">{h}</th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody class="divide-y divide-border-subtle/40 font-sans">
-                          {nested.table.rows.map((row) => (
-                            <tr class="hover:bg-brand-primary/5 transition-colors">
-                              {row.map((cell) => (
-                                <td class="py-2.5 px-3.5 text-text-muted leading-relaxed font-sans">
-                                  {cell}
-                                </td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
+                  {nested.table && <DocTable table={nested.table} />}
 
                   {nested.bullets && (
-                    <ul class="list-disc pl-5 text-sm text-text-muted space-y-2 leading-relaxed">
-                      {nested.bullets.map((bullet) => (
-                        <li>{bullet}</li>
-                      ))}
-                    </ul>
+                    <div class="space-y-2 my-3">
+                      {nested.bullets.some(b => b.trim().startsWith('-') || b.trim().startsWith('--')) ? (
+                        <DocFlagTable items={nested.bullets} lang={lang} />
+                      ) : (
+                        <ul class="list-disc pl-5 text-sm text-text-muted space-y-2 leading-relaxed">
+                          {nested.bullets.map((bullet) => {
+                            const parts = bullet.split(' - ');
+                            if (parts.length > 1) {
+                              return (
+                                <li>
+                                  <strong class="text-text-main">{parts[0]}</strong> - {parts.slice(1).join(' - ')}
+                                </li>
+                              );
+                            }
+                            return <li>{bullet}</li>;
+                          })}
+                        </ul>
+                      )}
+                    </div>
                   )}
 
                   {nested.pre && (
@@ -239,25 +220,101 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
 </main>
 
 <script>
-  // Setup copy helpers for any standard copy button in doc content
-  document.addEventListener('DOMContentLoaded', () => {
-    const initCopyButtons = () => {
-      document.querySelectorAll('.copy-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const text = btn.getAttribute('data-copy-text');
-          if (text) {
-            navigator.clipboard.writeText(text);
-            const originalText = btn.textContent;
-            btn.textContent = btn.getAttribute('data-copied') || (btn.textContent === 'Copiar' ? 'Copiado!' : 'Copied!');
-            setTimeout(() => {
-              btn.textContent = originalText;
-            }, 1500);
-          }
-        });
+  function setupDocInteractions() {
+    // 1. Setup copy helpers for standard copy buttons (.copy-btn)
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const text = btn.getAttribute('data-copy-text');
+        if (text) {
+          navigator.clipboard.writeText(text);
+          const originalText = btn.textContent;
+          btn.textContent = btn.getAttribute('data-copied') || (btn.textContent === 'Copiar' ? 'Copiado!' : 'Copied!');
+          setTimeout(() => {
+            btn.textContent = originalText;
+          }, 1500);
+        }
       });
-    };
+    });
 
-    initCopyButtons();
-    document.addEventListener('astro:after-swap', initCopyButtons);
-  });
+    // 2. Setup heading anchor link buttons (inject # in URL, copy full link to clipboard, scroll & highlight)
+    document.querySelectorAll<HTMLAnchorElement>('.doc-heading-anchor').forEach((anchor) => {
+      anchor.addEventListener('click', (e) => {
+        e.preventDefault();
+        const href = anchor.getAttribute('href');
+        if (!href) return;
+        const hash = href.startsWith('#') ? href : '#' + href.split('#')[1];
+        if (!hash || hash.length <= 1) return;
+
+        // Inyectar el hash en la URL del navegador sin recargar la página
+        if (window.location.hash !== hash) {
+          history.pushState(null, '', hash);
+        }
+
+        // Copiar el enlace directo completo al portapapeles
+        const fullUrl = `${window.location.origin}${window.location.pathname}${hash}`;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(fullUrl).catch(() => {});
+        }
+
+        // Feedback visual en el botón de enlace
+        const iconLink = anchor.querySelector('.anchor-icon-link');
+        const iconCheck = anchor.querySelector('.anchor-icon-check');
+        const tooltip = anchor.querySelector('.anchor-tooltip');
+
+        if (iconLink && iconCheck) {
+          iconLink.classList.add('hidden');
+          iconCheck.classList.remove('hidden');
+        }
+        if (tooltip) {
+          tooltip.classList.remove('opacity-0', 'pointer-events-none');
+          tooltip.classList.add('opacity-100');
+        }
+
+        setTimeout(() => {
+          if (iconLink && iconCheck) {
+            iconLink.classList.remove('hidden');
+            iconCheck.classList.add('hidden');
+          }
+          if (tooltip) {
+            tooltip.classList.add('opacity-0', 'pointer-events-none');
+            tooltip.classList.remove('opacity-100');
+          }
+        }, 1800);
+
+        // Scroll suave hacia el bloque con compensación de cabecera
+        const target = document.querySelector(hash);
+        if (target) {
+          const lenis = (window as any).__lenis;
+          if (lenis) {
+            lenis.scrollTo(target as HTMLElement, { offset: -90, duration: 1.0 });
+          } else {
+            target.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+      });
+    });
+
+    // 3. Auto-scroll suave si la página se cargó con un hash en la URL
+    if (window.location.hash) {
+      const initialTarget = document.querySelector(window.location.hash);
+      if (initialTarget) {
+        setTimeout(() => {
+          const lenis = (window as any).__lenis;
+          if (lenis) {
+            lenis.scrollTo(initialTarget as HTMLElement, { offset: -90, duration: 1.0 });
+          } else {
+            initialTarget.scrollIntoView({ behavior: 'smooth' });
+          }
+        }, 250);
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupDocInteractions);
+  } else {
+    setupDocInteractions();
+  }
+
+  document.addEventListener('astro:after-swap', setupDocInteractions);
 </script>

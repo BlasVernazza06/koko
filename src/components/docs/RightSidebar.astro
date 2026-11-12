@@ -1,6 +1,7 @@
 ---
 import type { DocSection } from '@/lib/docsData';
-import { CircleQuestionMark, ArrowUpRight, Tag, MessageSquare } from '@lucide/svelte';
+import DocToc from '@/components/docs/DocToc.svelte';
+import { Tag, MessageSquare, ArrowUpRight } from '@lucide/svelte';
 
 interface Props {
   activeSection: DocSection;
@@ -10,7 +11,7 @@ interface Props {
 const { activeSection, lang } = Astro.props;
 const isFaq = activeSection.id === 'faq';
 
-// Flatten anchors and headings to render timeline outlines for standard doc sections
+// Flatten anchors and headings to render outline for standard doc sections
 const outlines = isFaq ? [] : activeSection.content.flatMap((block) => {
   const list = [{ anchorId: block.anchorId, title: block.title, isNested: false }];
   if (block.nestedBlocks) {
@@ -41,29 +42,38 @@ const faqTopics = lang === 'es' ? [
 ];
 ---
 
-<aside class="w-60 shrink-0 hidden xl:flex flex-col sticky top-24 self-start h-[calc(100vh-8rem)] select-none pl-4 text-xs">
+<aside class="w-72 shrink-0 hidden xl:flex flex-col sticky top-24 self-start h-[calc(100vh-8rem)] select-none pl-4 text-xs">
   
   <!-- Scrollable Top Content Area (TOC or FAQ Topics) -->
   <div class="flex-1 overflow-y-auto overflow-x-visible pr-1 space-y-4 scrollable-sidebar-body">
     {isFaq ? (
       <div class="space-y-3">
-        <h5 class="text-xs font-bold uppercase tracking-wider text-text-main flex items-center gap-1.5">
-          <Tag size={13} class="text-brand-primary" />
-          {lang === 'es' ? 'Temas del FAQ' : 'FAQ Topics'}
-        </h5>
+        <!-- FAQ Topics Header -->
+        <div class="flex items-center gap-2 mb-3.5 px-0.5 select-none">
+          <span class="text-brand-primary dark:text-[#9b8df7] flex items-center justify-center shrink-0">
+            <Tag size={13} strokeWidth={2.25} />
+          </span>
+          <h5 class="text-[11px] font-mono font-bold uppercase tracking-wider text-text-muted dark:text-slate-400">
+            {lang === 'es' ? 'Temas del FAQ' : 'FAQ Topics'}
+          </h5>
+        </div>
         
         <div class="space-y-1" id="faq-topics-container">
-          {faqTopics.map((topic) => (
+          {faqTopics.map((topic, idx) => (
             <button
               type="button"
               data-faq-tag={topic.tag}
-              class="faq-topic-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl border border-transparent hover:border-border-subtle hover:bg-bg-surface/50 text-text-muted hover:text-text-main text-left cursor-pointer group"
+              class={`faq-topic-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-left cursor-pointer transition-all duration-150 text-[11px] ${
+                idx === 0
+                  ? 'border-brand-primary/30 bg-brand-primary/10 text-brand-primary dark:text-[#9b8df7] font-semibold'
+                  : 'border-transparent text-text-muted dark:text-slate-400 hover:text-text-main dark:hover:text-slate-200 hover:bg-slate-50/80 dark:hover:bg-white/[0.03] hover:border-slate-200/80 dark:hover:border-white/[0.08]'
+              }`}
             >
               <div class="flex items-center gap-2 truncate">
-                <span class="text-[12px] opacity-80 group-hover:scale-110 transition-transform">{topic.icon}</span>
-                <span class="text-[11px] font-medium truncate group-hover:text-brand-primary">{topic.label}</span>
+                <span class="text-[12px] opacity-80 transition-transform">{topic.icon}</span>
+                <span class="truncate font-medium">{topic.label}</span>
               </div>
-              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-bg-surface/80 border border-border-subtle/50 text-text-muted/80">
+              <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.06] border border-slate-200/60 dark:border-white/[0.08] text-text-muted dark:text-slate-400">
                 {topic.count}
               </span>
             </button>
@@ -71,78 +81,56 @@ const faqTopics = lang === 'es' ? [
         </div>
       </div>
     ) : (
-      <div class="pl-2">
-        <h5 class="text-xs font-bold uppercase tracking-wider text-text-main mb-4 flex items-center gap-1.5">
-          <CircleQuestionMark size={12} />
-          {lang === 'es' ? 'En esta página' : 'On this page'}
-        </h5>
-        
-        <ul class="relative border-l-2 border-border-subtle/60 space-y-4 pl-4 text-xs text-text-muted" id="toc-list">
-          {outlines.map((item, idx) => (
-            <li class={`relative ${item.isNested ? 'pl-3' : ''}`} data-anchor={item.anchorId}>
-              <div class={`toc-bullet absolute -left-[21px] top-1.5 w-2 h-2 rounded-full border bg-bg-base ring-brand-primary/0 transition-all duration-150 ${
-                idx === 0 
-                  ? 'border-brand-primary bg-brand-primary ring-4 ring-brand-primary/20' 
-                  : 'border-transparent bg-border-subtle/60'
-              }`}>
-              </div>
-              <a 
-                href={`#${item.anchorId}`} 
-                class={`toc-link hover:text-brand-primary block transition-transform duration-150 truncate ${
-                  idx === 0 
-                    ? 'text-brand-primary font-bold translate-x-1' 
-                    : 'text-text-muted font-medium'
-                }`}
-              >
-                {item.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <DocToc items={outlines} lang={lang} client:load />
     )}
   </div>
 
-  <!-- Pinned Section-Agnostic Bottom Issue / Community CTA Card -->
+  <!-- Pinned Section-Agnostic Bottom Issue / Community CTA Card (DevTool Standard) -->
   <div class="pt-4 mt-auto shrink-0 select-none">
-    <div class="p-3.5 rounded-2xl border border-brand-primary/15 bg-gradient-to-br from-brand-primary/5 via-brand-secondary/2 to-bg-surface/50 relative overflow-hidden group">
-      <div class="absolute -top-6 -right-6 w-20 h-20 bg-brand-primary/10 rounded-full blur-xl pointer-events-none"></div>
+    <div class="rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-slate-50/60 dark:bg-white/[0.02] p-3 transition-colors duration-200">
       
-      <div class="relative z-10 space-y-2">
-        <div class="flex items-center justify-between gap-1.5">
-          <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-brand-primary">
-            <MessageSquare size={12} class="text-brand-primary" />
-            <span>{lang === 'es' ? '¿Tienes otra duda?' : 'Need more help?'}</span>
-          </div>
-          <span class="w-1.5 h-1.5 rounded-full bg-brand-primary animate-pulse"></span>
+      <!-- Card Header: Title + GitHub Badge -->
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted dark:text-slate-400">
+          <MessageSquare size={11} class="text-brand-primary dark:text-[#9b8df7]" />
+          <span>{lang === 'es' ? 'Comunidad & Ayuda' : 'Community & Help'}</span>
         </div>
+      </div>
 
-        <p class="text-[11px] text-text-muted leading-relaxed font-sans font-medium">
-          {lang === 'es' 
-            ? 'Si no encuentras respuesta, consulta con la comunidad o abre un issue oficial.' 
-            : 'If you can\'t find an answer, ask the community or open an official issue.'}
-        </p>
+      <!-- Compact Technical Copy -->
+      <p class="text-[11px] text-text-muted dark:text-slate-400 leading-snug font-normal mb-2.5">
+        {lang === 'es' 
+          ? '¿Dudas con la configuración o encontraste un bug? Contáctanos:' 
+          : 'Questions about configuration or found a bug? Reach out:'}
+      </p>
 
-        <div class="pt-1 space-y-1.5">
-          <a
-            href="https://github.com/BlasVernazza06/koko-cli/issues"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex items-center justify-between w-full px-2.5 py-1.5 rounded-xl bg-bg-surface border border-border-subtle hover:border-brand-primary/40 text-[11px] font-bold text-text-main hover:text-brand-primary transition-transform duration-150 shadow-xs cursor-pointer group/link hover:translate-y-[-1px]"
-          >
-            <span>{lang === 'es' ? 'Abrir GitHub Issue' : 'Open GitHub Issue'}</span>
-            <ArrowUpRight size={13} class="text-text-muted group-hover/link:text-brand-primary" />
-          </a>
-          <a
-            href="https://github.com/BlasVernazza06/koko-cli/discussions"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex items-center justify-between w-full px-2.5 py-1.5 rounded-xl bg-bg-surface/60 border border-border-subtle/70 hover:border-brand-primary/30 text-[11px] font-medium text-text-muted hover:text-text-main cursor-pointer group/link"
-          >
-            <span>{lang === 'es' ? 'Discusiones Koko' : 'Koko Discussions'}</span>
-            <ArrowUpRight size={13} class="text-text-muted group-hover/link:text-brand-primary" />
-          </a>
-        </div>
+      <!-- Action Links -->
+      <div class="grid grid-cols-1 gap-1.5">
+        <a
+          href="https://github.com/BlasVernazza06/koko-cli/issues"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] hover:border-brand-primary/40 dark:hover:border-brand-primary/40 text-[11px] font-medium text-text-main dark:text-slate-200 hover:text-brand-primary dark:hover:text-[#9b8df7] transition-all duration-150 group/link cursor-pointer shadow-2xs"
+        >
+          <span class="flex items-center gap-1.5">
+            <span class="text-text-muted group-hover/link:text-brand-primary dark:group-hover/link:text-[#9b8df7] transition-colors">•</span>
+            {lang === 'es' ? 'Reportar Issue' : 'Report Issue'}
+          </span>
+          <ArrowUpRight size={12} class="text-text-muted/70 group-hover/link:text-brand-primary dark:group-hover/link:text-[#9b8df7] group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform duration-150" />
+        </a>
+
+        <a
+          href="https://github.com/BlasVernazza06/koko-cli/discussions"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/60 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/[0.05] hover:border-brand-primary/30 dark:hover:border-brand-primary/30 text-[11px] font-medium text-text-muted dark:text-slate-400 hover:text-text-main dark:hover:text-slate-200 transition-all duration-150 group/link cursor-pointer shadow-2xs"
+        >
+          <span class="flex items-center gap-1.5">
+            <span class="text-text-muted group-hover/link:text-brand-primary dark:group-hover/link:text-[#9b8df7] transition-colors">•</span>
+            {lang === 'es' ? 'Discusiones Koko' : 'Koko Discussions'}
+          </span>
+          <ArrowUpRight size={12} class="text-text-muted/70 group-hover/link:text-brand-primary dark:group-hover/link:text-[#9b8df7] group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform duration-150" />
+        </a>
       </div>
     </div>
   </div>
@@ -172,10 +160,33 @@ const faqTopics = lang === 'es' ? [
         window.dispatchEvent(new CustomEvent('koko:filter-faq-tag', { detail: { tag } }));
 
         // Update active styling
-        topicButtons.forEach(b => {
-          b.classList.remove('bg-brand-primary/10', '!text-brand-primary', '!border-brand-primary/30', 'font-bold');
+        topicButtons.forEach((b) => {
+          b.classList.remove(
+            'border-brand-primary/30',
+            'bg-brand-primary/10',
+            'text-brand-primary',
+            'dark:text-[#9b8df7]',
+            'font-semibold'
+          );
+          b.classList.add(
+            'border-transparent',
+            'text-text-muted',
+            'dark:text-slate-400'
+          );
         });
-        btn.classList.add('bg-brand-primary/10', '!text-brand-primary', '!border-brand-primary/30', 'font-bold');
+
+        btn.classList.remove(
+          'border-transparent',
+          'text-text-muted',
+          'dark:text-slate-400'
+        );
+        btn.classList.add(
+          'border-brand-primary/30',
+          'bg-brand-primary/10',
+          'text-brand-primary',
+          'dark:text-[#9b8df7]',
+          'font-semibold'
+        );
       };
 
       btn.addEventListener('click', fn);
@@ -187,103 +198,13 @@ const faqTopics = lang === 'es' ? [
     };
   }
 
-  function initTOCScrollSpy() {
-    const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.scrollable-sidebar-body a.toc-link'));
-    if (!tocLinks.length) return () => {};
-
-    const items = tocLinks.map(link => {
-      const href = link.getAttribute('href');
-      const id = href && href.startsWith('#') ? href.slice(1) : '';
-      const target = id ? document.getElementById(id) : null;
-      const li = link.closest('li');
-      const bullet = li ? li.querySelector('.toc-bullet') : null;
-      return { id, link, target, bullet };
-    }).filter(item => item.target !== null);
-
-    if (!items.length) return () => {};
-
-    let currentActiveId = '';
-    let ticking = false;
-
-    function updateActiveState() {
-      const scrollY = window.scrollY;
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-      const offset = 140; // Viewing offset beneath sticky header
-
-      let activeId = items[0].id;
-
-      // When at the very bottom of the document, activate the last element
-      if (scrollY + windowHeight >= documentHeight - 50) {
-        activeId = items[items.length - 1].id;
-      } else {
-        // Find the last section whose top is at or above the reading offset
-        for (let i = 0; i < items.length; i++) {
-          const rect = items[i].target!.getBoundingClientRect();
-          if (rect.top <= offset) {
-            activeId = items[i].id;
-          } else {
-            break;
-          }
-        }
-      }
-
-      if (activeId !== currentActiveId) {
-        currentActiveId = activeId;
-
-        items.forEach(item => {
-          const isActive = item.id === activeId;
-          if (isActive) {
-            item.link.classList.add('text-brand-primary', 'font-bold', 'translate-x-1');
-            item.link.classList.remove('text-text-muted', 'font-medium');
-            if (item.bullet) {
-              item.bullet.classList.add('border-brand-primary', 'bg-brand-primary', 'ring-4', 'ring-brand-primary/20');
-              item.bullet.classList.remove('border-transparent', 'bg-border-subtle/60');
-            }
-          } else {
-            item.link.classList.remove('text-brand-primary', 'font-bold', 'translate-x-1');
-            item.link.classList.add('text-text-muted', 'font-medium');
-            if (item.bullet) {
-              item.bullet.classList.remove('border-brand-primary', 'bg-brand-primary', 'ring-4', 'ring-brand-primary/20');
-              item.bullet.classList.add('border-transparent', 'bg-border-subtle/60');
-            }
-          }
-        });
-      }
-
-      ticking = false;
-    }
-
-    function onScroll() {
-      if (!ticking) {
-        requestAnimationFrame(updateActiveState);
-        ticking = true;
-      }
-    }
-
-    // Run initial update
-    updateActiveState();
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }
-
-  let cleanupSpy: (() => void) | null = null;
   let cleanupTopics: (() => void) | null = null;
 
   const setup = () => {
-    if (cleanupSpy) cleanupSpy();
     if (cleanupTopics) cleanupTopics();
-    cleanupSpy = initTOCScrollSpy();
     cleanupTopics = initFaqTopicListeners();
   };
 
   setup();
   document.addEventListener('astro:after-swap', setup);
 </script>
-

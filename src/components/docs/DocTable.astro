@@ -1,0 +1,41 @@
+---
+import type { TableData } from '@/data/docs/types';
+
+interface Props {
+  table: TableData;
+  class?: string;
+}
+
+const { table, class: className = '' } = Astro.props;
+---
+
+<div class={`my-6 overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface shadow-xs ${className}`}>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm border-collapse">
+      <thead>
+        <tr class="border-b border-border-subtle bg-bg-surface-muted">
+          {table.headers.map((header) => (
+            <th class="py-3.5 px-5 sm:py-4 sm:px-6 text-sm font-semibold text-text-main select-none whitespace-nowrap">
+              {header}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border-subtle/60">
+        {table.rows.map((row) => (
+          <tr class="hover:bg-bg-surface-muted/50 transition-colors">
+            {row.map((cell, colIdx) => (
+              <td class={`py-3.5 px-5 sm:py-4 sm:px-6 align-top leading-relaxed ${
+                colIdx === 0 
+                  ? 'font-semibold text-text-main whitespace-nowrap sm:whitespace-normal' 
+                  : 'font-normal text-text-muted'
+              }`}>
+                {cell}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>

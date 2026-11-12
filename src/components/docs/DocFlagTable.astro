@@ -1,0 +1,109 @@
+---
+interface Props {
+  items: string[];
+  lang?: 'es' | 'en';
+  class?: string;
+}
+
+const { items, lang = 'es', class: className = '' } = Astro.props;
+
+interface FormattedSegment {
+  text: string;
+  isCode: boolean;
+}
+
+interface ParsedFlag {
+  syntax: string;
+  arg?: string;
+  descriptionSegments: FormattedSegment[];
+}
+
+const flags: ParsedFlag[] = items.map((item) => {
+  const splitIndex = item.indexOf(' - ');
+  let rawFlag = item;
+  let description = '';
+
+  if (splitIndex !== -1) {
+    rawFlag = item.slice(0, splitIndex).trim();
+    description = item.slice(splitIndex + 3).trim();
+  }
+
+  // Detect argument token, e.g. <ruta>, <framework>, <pm>, [flags], <yes|no>, <nombre>
+  const argMatch = rawFlag.match(/^(.*?)(?:\s+(<[^>]+>|\[[^\]]+\]))$/);
+  let syntax = rawFlag;
+  let arg: string | undefined = undefined;
+
+  if (argMatch) {
+    syntax = argMatch[1].trim();
+    arg = argMatch[2].trim();
+  }
+
+  // Format description into segments (highlight backticked text and known config files)
+  const formatted = description.replace(/(?<!`)\b(koko\.config\.json)\b(?!`)/g, '`$1`');
+  const segments: FormattedSegment[] = formatted
+    .split(/(`[^`]+`)/g)
+    .filter(Boolean)
+    .map((segment) => ({
+      text: segment.startsWith('`') && segment.endsWith('`') ? segment.slice(1, -1) : segment,
+      isCode: segment.startsWith('`') && segment.endsWith('`'),
+    }));
+
+  return { syntax, arg, descriptionSegments: segments };
+});
+
+const flagColHeader = 'Flag';
+const meaningColHeader = lang === 'es' ? 'Descripción' : 'Meaning';
+---
+
+<div class={`my-6 overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface shadow-xs not-prose ${className}`}>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm border-collapse">
+      <thead>
+        <tr class="border-b border-border-subtle bg-bg-surface-muted">
+          <th class="py-3.5 px-5 sm:py-4 sm:px-6 text-sm font-semibold text-text-main select-none whitespace-nowrap w-56 sm:w-72 md:w-80">
+            {flagColHeader}
+          </th>
+          <th class="py-3.5 px-5 sm:py-4 sm:px-6 text-sm font-semibold text-text-main select-none">
+            {meaningColHeader}
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border-subtle/60">
+        {flags.map((flag) => (
+          <tr class="group hover:bg-bg-surface-muted/50 transition-colors">
+            <!-- Flag Syntax & Arg Column -->
+            <td class="py-3.5 px-5 sm:py-4 sm:px-6 align-middle">
+              <div class="inline-flex items-center gap-1.5 flex-wrap">
+                <code class="font-mono text-xs sm:text-[13px] font-semibold text-brand-primary bg-bg-surface-muted border border-border-subtle px-2.5 py-1 rounded-md shadow-2xs whitespace-nowrap group-hover:border-brand-primary/40 transition-colors">
+                  {flag.syntax}
+                </code>
+                {flag.arg && (
+                  <code class="font-mono text-xs sm:text-[12px] font-normal text-text-muted bg-bg-surface-muted/60 border border-border-subtle/70 px-2 py-0.5 rounded-md shadow-2xs whitespace-nowrap">
+                    {flag.arg}
+                  </code>
+                )}
+              </div>
+            </td>
+
+            <!-- Description / Meaning Column -->
+            <td class="py-3.5 px-5 sm:py-4 sm:px-6 align-middle text-sm text-text-muted leading-relaxed">
+              {flag.descriptionSegments.length > 0 ? (
+                flag.descriptionSegments.map((seg) => (
+                  seg.isCode ? (
+                    <code class="font-mono text-xs bg-bg-surface-muted text-text-main px-1.5 py-0.5 rounded border border-border-subtle font-medium">
+                      {seg.text}
+                    </code>
+                  ) : (
+                    <span>{seg.text}</span>
+                  )
+                ))
+              ) : (
+                <span class="text-text-muted/40 italic">—</span>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>
