@@ -36,7 +36,7 @@ export const esDocsData: DocSection[] = [
         "anchorId": "native-binaries",
         "title": "Binarios Nativos (GitHub Releases)",
         "body": [
-          "Si prefieres no depender de Node.js global, puedes descargar el ejecutable nativo de Koko para tu sistema operativo desde los Releases oficiales de GitHub:"
+          "Si prefieres no depender de Node.js global, puedes descargar el ejecutable nativo de Koko para tu sistema operativo desde los [Releases oficiales de GitHub](https://github.com/BlasVernazza06/koko-cli/releases):"
         ],
         "nestedBlocks": [
           {
@@ -62,7 +62,7 @@ export const esDocsData: DocSection[] = [
         "title": "Modos de Inicialización",
         "body": [
           "Koko CLI ofrece dos modos de uso interactivo diseñados para maximizar tu productividad:",
-          "• Quick Setup (Recetas de Producción): Selecciona un preset completo probado en producción (SaaS Starter, Java Spring Boot, Enterprise NestJS, MERN, PERN o FastAPI + React) y comienza a codificar en 2 segundos.",
+          "• Quick Setup ([Recetas de Producción](/docs/recipes-deep-dive)): Selecciona un preset completo probado en producción (SaaS Starter, Java Spring Boot, Enterprise NestJS, MERN, PERN o FastAPI + React) y comienza a codificar en 2 segundos.",
           "• Manual Configuration (Configuración Paso a Paso): Diseña tu stack pieza por pieza eligiendo Frontend, Backend, Base de Datos, ORM, Addons y Git con validación en tiempo real."
         ]
       },
@@ -70,7 +70,7 @@ export const esDocsData: DocSection[] = [
         "anchorId": "builder-integration",
         "title": "Integración con Stack Builder Web",
         "body": [
-          "• También puedes usar nuestro constructor visual interactivo en /builder para seleccionar tus tecnologías mediante tarjetas interactivas.",
+          "• También puedes usar nuestro constructor visual interactivo en [/builder](/builder) para seleccionar tus tecnologías mediante tarjetas interactivas.",
           "• El constructor genera el comando CLI exacto con todos los flags correspondientes para que lo copies y ejecutes en tu terminal con un solo clic."
         ]
       },
@@ -100,10 +100,10 @@ export const esDocsData: DocSection[] = [
           "text": "Koko da un salto generacional: evoluciona de un CLI de scaffolding a una plataforma para desarrolladores impulsada por IA, incorporando un servidor MCP nativo sobre stdio, plugin oficial para agentes, gestor de BD unificado (koko db) y un motor de diagnóstico en 5 módulos con auto-reparación."
         },
         "body": [
-          "• Servidor MCP Nativo en Go: Comunicación directa mediante JSON-RPC 2.0 sobre stdio con Claude Desktop, Cursor, Antigravity y Zed.",
+          "• [Servidor MCP](/docs/mcp-server) Nativo en Go: Comunicación directa mediante JSON-RPC 2.0 sobre stdio con Claude Desktop, Cursor, Antigravity y Zed.",
           "• Plugin Oficial de Agentes: Comandos slash (/koko:new, /koko:add, /koko:doctor) y el agente especializado Stack Architect.",
-          "• Gestor Unificado de Base de Datos: Comando `koko db` que abstrae Drizzle, Prisma, SQLx, GORM y Alembic en una misma interfaz.",
-          "• Diagnóstico en 5 Módulos: Auditoría profunda de drift, dependencias, puertos Docker, variables de entorno y conectividad de BD con auto-fix.",
+          "• Gestor Unificado de Base de Datos: Comando [koko db](/docs/database-cli) que abstrae Drizzle, Prisma, SQLx, GORM y Alembic en una misma interfaz.",
+          "• Diagnóstico en 5 Módulos: Auditoría profunda con [koko doctor](/docs/doctor) de drift, dependencias, puertos Docker, variables de entorno y conectividad de BD con auto-fix.",
           "• Motor Modular de AI Skills: Inyección de directivas de arquitectura e ingeniería (.agents/skills) directamente en tu workspace.",
           "• Scaffolding de Testing de Primer Nivel: Soporte nativo para Vitest, Jest, Playwright, Cypress y Pytest integrado en el CLI y el TUI.",
           "• Configuración Global Persistente: Almacenamiento de preferencias en ~/.koko/settings.json con resolución inteligente a ~/Desktop."
@@ -180,7 +180,7 @@ export const esDocsData: DocSection[] = [
         "anchorId": "overview",
         "title": "Ecosistema de Tecnologías (v2.0.0)",
         "body": [
-          "Koko CLI soporta una amplia gama de frameworks modernos, entornos de ejecución y motores de bases de datos organizados modularmente:"
+          "Koko CLI soporta una amplia gama de frameworks modernos, entornos de ejecución y motores de bases de datos organizados modularmente. También puedes explorar y combinar estas tecnologías en tiempo real con nuestro [Stack Builder](/builder):"
         ]
       },
       {
@@ -596,7 +596,7 @@ export const esDocsData: DocSection[] = [
           "text": "Los proyectos generados con Koko ya no requieren configuración manual de testing. Al seleccionar un framework, Koko inyecta scripts en package.json, archivos de configuración (vitest.config.ts, playwright.config.ts) y tests de ejemplo funcionales."
         },
         "body": [
-          "La calidad de software es ciudadana de primer orden en Koko v2.1. El comando `koko init` incluye el flag `--testing` y un paso interactivo en el TUI para elegir frameworks de pruebas unitarias, de integración y end-to-end (E2E)."
+          "La calidad de software es ciudadana de primer orden en Koko v2.1. El comando `koko init` incluye el flag `--testing` y un paso interactivo en el TUI para elegir frameworks de pruebas unitarias, de integración y end-to-end (E2E). También puedes configurarlo interactivamente desde nuestro [Stack Builder](/builder)."
         ]
       },
       {

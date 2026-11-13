@@ -1,0 +1,69 @@
+---
+import { MoveUpRight } from '@lucide/svelte';
+
+interface Props {
+  lang?: 'es' | 'en';
+  class?: string;
+  href?: string;
+  title?: string;
+  subtitle?: string;
+  ariaLabel?: string;
+}
+
+const { 
+  lang = 'es', 
+  class: className = '',
+  href,
+  title,
+  subtitle,
+  ariaLabel,
+} = Astro.props;
+
+const defaultLabels = lang === 'es' ? {
+  title: 'Probar Generador',
+  subtitle: 'Stack builder interactivo',
+  ariaLabel: 'Abrir generador visual interactivo',
+  href: '/builder',
+} : {
+  title: 'Try Generator',
+  subtitle: 'Interactive stack builder',
+  ariaLabel: 'Open visual interactive generator',
+  href: '/en/builder',
+};
+
+const finalHref = href ?? defaultLabels.href;
+const finalTitle = title ?? defaultLabels.title;
+const finalSubtitle = subtitle ?? defaultLabels.subtitle;
+const finalAriaLabel = ariaLabel ?? defaultLabels.ariaLabel;
+---
+
+<!-- Fixed Visual Stack Builder Promo Card at the Bottom (Elevated Linear-grade CTA) -->
+<div class={`pt-4 mt-auto shrink-0 select-none pb-2 ${className}`}>
+  <a 
+    href={finalHref} 
+    class="group/cta relative flex items-center justify-between w-full p-2.5 rounded-2xl bg-gradient-to-b from-bg-surface/90 to-bg-surface/90 dark:from-[#171624] dark:to-[#100f1c] border border-border-subtle dark:border-white/[0.08] shadow-xs hover:shadow-[0_4px_20px_-4px_rgba(90,79,196,0.18)] dark:hover:shadow-[0_4px_24px_-4px_rgba(155,141,247,0.22)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 cursor-pointer overflow-hidden"
+    aria-label={finalAriaLabel}
+  >
+    <!-- Top Specular Highlight Line (Precision hardware bevel) -->
+    <div class="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/30 dark:via-white/20 to-transparent pointer-events-none"></div>
+
+    <!-- Left: Typographic Stack -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="flex flex-col min-w-0 text-left">
+        <div class="flex items-center gap-1.5">
+          <span class="text-2xs font-bold text-text-main tracking-tight truncate">
+            {finalTitle}
+          </span>
+        </div>
+        <span class="text-[12px] text-text-muted truncate font-normal leading-tight mt-0.5">
+          {finalSubtitle}
+        </span>
+      </div>
+    </div>
+
+    <!-- Right: Action Arrow Pill -->
+    <div class="w-7 h-7 rounded-xl bg-bg-surface dark:bg-white/[0.05] border border-border-subtle/80 dark:border-white/[0.1] flex items-center justify-center shrink-0 transition-all duration-200 shadow-2xs ml-1.5">
+      <MoveUpRight size={13} class="text-text-muted group-hover/cta:text-text-main group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5 transition-transform duration-200 shrink-0" />
+    </div>
+  </a>
+</div>

@@ -251,7 +251,7 @@
         type="button"
         role="menuitem"
         onclick={handleViewMarkdown}
-        class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-text-muted hover:text-text-main hover:bg-slate-100/90 dark:hover:bg-white/[0.06] transition-colors text-left group cursor-pointer"
+        class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-text-muted hover:text-text-main hover:bg-slate-100/60 dark:hover:bg-white/[0.06] transition-colors text-left group cursor-pointer"
       >
         <span class="truncate">{labels.viewMarkdown}</span>
         <ArrowUpRight size={14} class="text-text-muted/70 group-hover:text-text-main group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0 ml-2" />
@@ -262,7 +262,7 @@
         type="button"
         role="menuitem"
         onclick={handleOpenInClaude}
-        class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-text-muted hover:text-text-main hover:bg-slate-100/90 dark:hover:bg-white/[0.06] transition-colors text-left group cursor-pointer"
+        class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-text-muted hover:text-text-main hover:bg-slate-100/60 dark:hover:bg-white/[0.06] transition-colors text-left group cursor-pointer"
       >
         <span class="truncate">{labels.openClaude}</span>
         <ArrowUpRight size={14} class="text-text-muted/70 group-hover:text-text-main group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0 ml-2" />
@@ -273,7 +273,7 @@
         type="button"
         role="menuitem"
         onclick={handleOpenInChatGPT}
-        class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-text-muted hover:text-text-main hover:bg-slate-100/90 dark:hover:bg-white/[0.06] transition-colors text-left group cursor-pointer"
+        class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-text-muted hover:text-text-main hover:bg-slate-100/60 dark:hover:bg-white/[0.06] transition-colors text-left group cursor-pointer"
       >
         <span class="truncate">{labels.openChatGPT}</span>
         <ArrowUpRight size={14} class="text-text-muted/70 group-hover:text-text-main group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0 ml-2" />

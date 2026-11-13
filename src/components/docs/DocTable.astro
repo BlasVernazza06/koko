@@ -1,12 +1,14 @@
 ---
 import type { TableData } from '@/data/docs/types';
+import { formatDocText } from '@/lib/docParser';
 
 interface Props {
   table: TableData;
   class?: string;
+  lang?: 'es' | 'en';
 }
 
-const { table, class: className = '' } = Astro.props;
+const { table, class: className = '', lang = 'es' } = Astro.props;
 ---
 
 <div class={`my-6 overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface shadow-xs ${className}`}>
@@ -15,9 +17,7 @@ const { table, class: className = '' } = Astro.props;
       <thead>
         <tr class="border-b border-border-subtle bg-bg-surface-muted">
           {table.headers.map((header) => (
-            <th class="py-3.5 px-5 sm:py-4 sm:px-6 text-sm font-semibold text-text-main select-none whitespace-nowrap">
-              {header}
-            </th>
+            <th class="py-3.5 px-5 sm:py-4 sm:px-6 text-sm font-semibold text-text-main select-none whitespace-nowrap" set:html={formatDocText(header, lang)} />
           ))}
         </tr>
       </thead>
@@ -29,9 +29,7 @@ const { table, class: className = '' } = Astro.props;
                 colIdx === 0 
                   ? 'font-semibold text-text-main whitespace-nowrap sm:whitespace-normal' 
                   : 'font-normal text-text-muted'
-              }`}>
-                {cell}
-              </td>
+              }`} set:html={formatDocText(cell, lang)} />
             ))}
           </tr>
         ))}

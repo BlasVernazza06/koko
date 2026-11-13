@@ -57,13 +57,13 @@
       document.documentElement.clientHeight
     );
 
-    // 1. Bottom of page trigger: immediately activate the last heading
-    if (scrollY + windowHeight >= documentHeight - 60) {
+    // 1. Bottom of page trigger: activate the last heading when within reaching bottom
+    if (scrollY + windowHeight >= documentHeight - 140) {
       return items[items.length - 1].anchorId;
     }
 
-    // 2. Viewport-based activation threshold: 36% of vh (upper third / above mid-screen)
-    const activationThreshold = windowHeight * 0.36;
+    // 2. Viewport-based activation threshold: 40% of vh (upper-middle zone)
+    const activationThreshold = windowHeight * 0.40;
 
     // Find all target heading elements in the document
     const targets: { id: string; top: number }[] = [];

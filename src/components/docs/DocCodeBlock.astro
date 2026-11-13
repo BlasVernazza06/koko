@@ -11,62 +11,90 @@ const isJson = code.trim().startsWith('{');
 const title = isJson ? 'koko.config.json' : 'Terminal';
 ---
 
-<div class="rounded-2xl border border-border-subtle bg-bg-surface/35 overflow-hidden shadow-xs group/code my-5">
-  <!-- macOS Title Bar -->
-  <div class="flex items-center justify-between px-4 py-2 bg-bg-base/70 border-b border-border-subtle/50 text-xs text-text-muted select-none">
-    <!-- Window controls -->
-    <div class="flex items-center gap-1.5 shrink-0">
-      <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56] opacity-75"></span>
-      <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e] opacity-75"></span>
-      <span class="w-2.5 h-2.5 rounded-full bg-[#27c93f] opacity-75"></span>
-    </div>
+<div class="rounded-2xl border border-border-subtle bg-bg-surface/40 overflow-hidden shadow-xs group/code my-5 transition-colors">
+  <!-- Code Block Header -->
+  <div class="flex items-center justify-between px-4 py-2 pt-3 text-xs text-text-muted select-none">
     <!-- Window title -->
-    <span class="text-[11px] font-semibold text-text-muted/80">{title}</span>
-    <!-- Empty element for spacing symmetry -->
+    <div class="flex items-center gap-2">
+      <span class="w-1.5 h-1.5 rounded-full bg-brand-primary/80 shrink-0"></span>
+      <span class="text-[11px] uppercase tracking-wider font-mono font-semibold text-text-muted">{title}</span>
+    </div>
+
+    <!-- Icon-Only Copy Button (Designed to Linear / SpaceFS standards) -->
     <button 
+      type="button"
       data-copy-text={code}
-      data-lang-es={lang === 'es' ? 'es' : 'en'}
-      class="code-copy-btn shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 bg-bg-base border border-border-subtle rounded-lg hover:border-brand-primary/45 hover:bg-bg-surface text-[10px] text-text-muted hover:text-text-main font-bold select-none cursor-pointer"
+      aria-label={lang === 'es' ? 'Copiar código' : 'Copy code'}
+      title={lang === 'es' ? 'Copiar código' : 'Copy code'}
+      class="code-copy-btn relative w-7 h-7 rounded-lg border border-border-subtle/70 bg-bg-surface hover:bg-bg-elevated hover:border-border-subtle text-text-muted hover:text-text-main flex items-center justify-center transition-all duration-150 cursor-pointer shadow-2xs active:scale-90 group/btn shrink-0"
     >
-      <span class="btn-icon-wrapper text-text-muted/80 shrink-0">
-        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+      <!-- Copy Icon (Default) -->
+      <span class="copy-icon flex items-center justify-center transition-all duration-150 group-hover/btn:scale-105">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+        </svg>
       </span>
-      <span class="">{lang === 'es' ? 'Copiar' : 'Copy'}</span>
+
+      <!-- Check Icon (Copied) -->
+      <span class="check-icon absolute inset-0 flex items-center justify-center text-emerald-500 opacity-0 scale-75 pointer-events-none transition-all duration-150">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6 9 17l-5-5"/>
+        </svg>
+      </span>
     </button>
   </div>
   
   <!-- Code Area -->
-  <div class="p-4 font-mono text-[11px] sm:text-xs flex justify-between items-start gap-4 text-brand-primary whitespace-pre overflow-x-auto">
-    <code class="text-text-main flex-1 leading-relaxed">{code}</code>
+  <div class="px-4 pb-4 font-mono text-[11px] sm:text-xs flex justify-between items-start gap-4 text-brand-primary whitespace-pre overflow-x-auto">
+    <code class="text-text-main flex-1 leading-relaxed font-mono">{code}</code>
   </div>
 </div>
 
+<style>
+  .code-copy-btn.is-copied {
+    border-color: rgba(16, 185, 129, 0.4);
+    background-color: rgba(16, 185, 129, 0.1);
+    color: rgb(16, 185, 129);
+  }
+
+  .code-copy-btn.is-copied .copy-icon {
+    opacity: 0;
+    transform: scale(0.75);
+    pointer-events: none;
+  }
+
+  .code-copy-btn.is-copied .check-icon {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+</style>
+
 <script>
   function setupCodeCopy() {
-    document.querySelectorAll('.code-copy-btn').forEach((btn) => {
+    document.querySelectorAll<HTMLButtonElement>('.code-copy-btn').forEach((btn) => {
       if (btn.getAttribute('data-listener-setup') === 'true') return;
       btn.setAttribute('data-listener-setup', 'true');
+
+      let timer: number | null = null;
       
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const text = btn.getAttribute('data-copy-text');
-        if (text) {
-          navigator.clipboard.writeText(text);
-          const textSpan = btn.querySelector('.btn-text');
-          const iconWrapper = btn.querySelector('.btn-icon-wrapper');
-          if (textSpan && iconWrapper) {
-            const originalText = textSpan.textContent;
-            const originalIcon = iconWrapper.innerHTML;
-            
-            textSpan.textContent = btn.getAttribute('data-lang-es') === 'es' ? 'Copiado!' : 'Copied!';
-            iconWrapper.innerHTML = `<svg class="w-3 h-3 text-brand-primary" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
-            btn.classList.add('border-brand-primary/40');
-            
-            setTimeout(() => {
-              textSpan.textContent = originalText;
-              iconWrapper.innerHTML = originalIcon;
-              btn.classList.remove('border-brand-primary/40');
-            }, 1500);
-          }
+        if (!text) return;
+
+        try {
+          await navigator.clipboard.writeText(text);
+
+          if (timer) clearTimeout(timer);
+          btn.classList.add('is-copied');
+          
+          timer = window.setTimeout(() => {
+            btn.classList.remove('is-copied');
+            timer = null;
+          }, 1800);
+        } catch (err) {
+          console.error('Failed to copy code: ', err);
         }
       });
     });
@@ -77,4 +105,3 @@ const title = isJson ? 'koko.config.json' : 'Terminal';
   setupCodeCopy();
   document.addEventListener('astro:after-swap', setupCodeCopy);
 </script>
-

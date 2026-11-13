@@ -1,4 +1,6 @@
 ---
+import { formatDocText } from '@/lib/docParser';
+
 interface Props {
   items: string[];
   lang?: 'es' | 'en';
@@ -7,15 +9,10 @@ interface Props {
 
 const { items, lang = 'es', class: className = '' } = Astro.props;
 
-interface FormattedSegment {
-  text: string;
-  isCode: boolean;
-}
-
 interface ParsedFlag {
   syntax: string;
   arg?: string;
-  descriptionSegments: FormattedSegment[];
+  description: string;
 }
 
 const flags: ParsedFlag[] = items.map((item) => {
@@ -38,17 +35,10 @@ const flags: ParsedFlag[] = items.map((item) => {
     arg = argMatch[2].trim();
   }
 
-  // Format description into segments (highlight backticked text and known config files)
+  // Format description (highlight backticked text and known config files)
   const formatted = description.replace(/(?<!`)\b(koko\.config\.json)\b(?!`)/g, '`$1`');
-  const segments: FormattedSegment[] = formatted
-    .split(/(`[^`]+`)/g)
-    .filter(Boolean)
-    .map((segment) => ({
-      text: segment.startsWith('`') && segment.endsWith('`') ? segment.slice(1, -1) : segment,
-      isCode: segment.startsWith('`') && segment.endsWith('`'),
-    }));
 
-  return { syntax, arg, descriptionSegments: segments };
+  return { syntax, arg, description: formatted };
 });
 
 const flagColHeader = 'Flag';
@@ -87,16 +77,8 @@ const meaningColHeader = lang === 'es' ? 'Descripción' : 'Meaning';
 
             <!-- Description / Meaning Column -->
             <td class="py-3.5 px-5 sm:py-4 sm:px-6 align-middle text-sm text-text-muted leading-relaxed">
-              {flag.descriptionSegments.length > 0 ? (
-                flag.descriptionSegments.map((seg) => (
-                  seg.isCode ? (
-                    <code class="font-mono text-xs bg-bg-surface-muted text-text-main px-1.5 py-0.5 rounded border border-border-subtle font-medium">
-                      {seg.text}
-                    </code>
-                  ) : (
-                    <span>{seg.text}</span>
-                  )
-                ))
+              {flag.description ? (
+                <span set:html={formatDocText(flag.description, lang)} />
               ) : (
                 <span class="text-text-muted/40 italic">—</span>
               )}

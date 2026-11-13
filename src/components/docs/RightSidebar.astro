@@ -1,7 +1,8 @@
 ---
 import type { DocSection } from '@/lib/docsData';
 import DocToc from '@/components/docs/DocToc.svelte';
-import { Tag, MessageSquare, ArrowUpRight } from '@lucide/svelte';
+import DocCommunityCard from '@/components/docs/DocCommunityCard.astro';
+import { Tag } from '@lucide/svelte';
 
 interface Props {
   activeSection: DocSection;
@@ -44,16 +45,16 @@ const faqTopics = lang === 'es' ? [
 
 <aside class="w-72 shrink-0 hidden xl:flex flex-col sticky top-24 self-start h-[calc(100vh-8rem)] select-none pl-4 text-xs">
   
-  <!-- Scrollable Top Content Area (TOC or FAQ Topics) -->
+  <!-- Scrollable Top Content Area (Takes flex-1 to fill height down to the pinned card) -->
   <div class="flex-1 overflow-y-auto overflow-x-visible pr-1 space-y-4 scrollable-sidebar-body">
     {isFaq ? (
       <div class="space-y-3">
         <!-- FAQ Topics Header -->
         <div class="flex items-center gap-2 mb-3.5 px-0.5 select-none">
-          <span class="text-brand-primary dark:text-[#9b8df7] flex items-center justify-center shrink-0">
+          <span class="text-brand-primary flex items-center justify-center shrink-0">
             <Tag size={13} strokeWidth={2.25} />
           </span>
-          <h5 class="text-[11px] font-mono font-bold uppercase tracking-wider text-text-muted dark:text-slate-400">
+          <h5 class="text-[11px] font-mono font-bold uppercase tracking-wider text-text-muted">
             {lang === 'es' ? 'Temas del FAQ' : 'FAQ Topics'}
           </h5>
         </div>
@@ -65,15 +66,15 @@ const faqTopics = lang === 'es' ? [
               data-faq-tag={topic.tag}
               class={`faq-topic-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-left cursor-pointer transition-all duration-150 text-[11px] ${
                 idx === 0
-                  ? 'border-brand-primary/30 bg-brand-primary/10 text-brand-primary dark:text-[#9b8df7] font-semibold'
-                  : 'border-transparent text-text-muted dark:text-slate-400 hover:text-text-main dark:hover:text-slate-200 hover:bg-slate-50/80 dark:hover:bg-white/[0.03] hover:border-slate-200/80 dark:hover:border-white/[0.08]'
+                  ? 'border-brand-primary/30 bg-brand-primary/10 text-brand-primary font-semibold'
+                  : 'border-transparent text-text-muted hover:text-text-main hover:bg-bg-elevated hover:border-border-subtle'
               }`}
             >
               <div class="flex items-center gap-2 truncate">
                 <span class="text-[12px] opacity-80 transition-transform">{topic.icon}</span>
                 <span class="truncate font-medium">{topic.label}</span>
               </div>
-              <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.06] border border-slate-200/60 dark:border-white/[0.08] text-text-muted dark:text-slate-400">
+              <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-md bg-bg-surface-muted border border-border-subtle text-text-muted">
                 {topic.count}
               </span>
             </button>
@@ -85,54 +86,9 @@ const faqTopics = lang === 'es' ? [
     )}
   </div>
 
-  <!-- Pinned Section-Agnostic Bottom Issue / Community CTA Card (DevTool Standard) -->
-  <div class="pt-4 mt-auto shrink-0 select-none">
-    <div class="rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-slate-50/60 dark:bg-white/[0.02] p-3 transition-colors duration-200">
-      
-      <!-- Card Header: Title + GitHub Badge -->
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted dark:text-slate-400">
-          <MessageSquare size={11} class="text-brand-primary dark:text-[#9b8df7]" />
-          <span>{lang === 'es' ? 'Comunidad & Ayuda' : 'Community & Help'}</span>
-        </div>
-      </div>
-
-      <!-- Compact Technical Copy -->
-      <p class="text-[11px] text-text-muted dark:text-slate-400 leading-snug font-normal mb-2.5">
-        {lang === 'es' 
-          ? '¿Dudas con la configuración o encontraste un bug? Contáctanos:' 
-          : 'Questions about configuration or found a bug? Reach out:'}
-      </p>
-
-      <!-- Action Links -->
-      <div class="grid grid-cols-1 gap-1.5">
-        <a
-          href="https://github.com/BlasVernazza06/koko-cli/issues"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] hover:border-brand-primary/40 dark:hover:border-brand-primary/40 text-[11px] font-medium text-text-main dark:text-slate-200 hover:text-brand-primary dark:hover:text-[#9b8df7] transition-all duration-150 group/link cursor-pointer shadow-2xs"
-        >
-          <span class="flex items-center gap-1.5">
-            <span class="text-text-muted group-hover/link:text-brand-primary dark:group-hover/link:text-[#9b8df7] transition-colors">•</span>
-            {lang === 'es' ? 'Reportar Issue' : 'Report Issue'}
-          </span>
-          <ArrowUpRight size={12} class="text-text-muted/70 group-hover/link:text-brand-primary dark:group-hover/link:text-[#9b8df7] group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform duration-150" />
-        </a>
-
-        <a
-          href="https://github.com/BlasVernazza06/koko-cli/discussions"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/60 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/[0.05] hover:border-brand-primary/30 dark:hover:border-brand-primary/30 text-[11px] font-medium text-text-muted dark:text-slate-400 hover:text-text-main dark:hover:text-slate-200 transition-all duration-150 group/link cursor-pointer shadow-2xs"
-        >
-          <span class="flex items-center gap-1.5">
-            <span class="text-text-muted group-hover/link:text-brand-primary dark:group-hover/link:text-[#9b8df7] transition-colors">•</span>
-            {lang === 'es' ? 'Discusiones Koko' : 'Koko Discussions'}
-          </span>
-          <ArrowUpRight size={12} class="text-text-muted/70 group-hover/link:text-brand-primary dark:group-hover/link:text-[#9b8df7] group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform duration-150" />
-        </a>
-      </div>
-    </div>
+  <!-- Pinned Section-Agnostic Bottom Community / Help Card (Abajo de todo) -->
+  <div class="pt-4 mt-auto shrink-0 select-none pb-2">
+    <DocCommunityCard lang={lang} />
   </div>
 </aside>
 
@@ -165,26 +121,22 @@ const faqTopics = lang === 'es' ? [
             'border-brand-primary/30',
             'bg-brand-primary/10',
             'text-brand-primary',
-            'dark:text-[#9b8df7]',
             'font-semibold'
           );
           b.classList.add(
             'border-transparent',
-            'text-text-muted',
-            'dark:text-slate-400'
+            'text-text-muted'
           );
         });
 
         btn.classList.remove(
           'border-transparent',
-          'text-text-muted',
-          'dark:text-slate-400'
+          'text-text-muted'
         );
         btn.classList.add(
           'border-brand-primary/30',
           'bg-brand-primary/10',
           'text-brand-primary',
-          'dark:text-[#9b8df7]',
           'font-semibold'
         );
       };

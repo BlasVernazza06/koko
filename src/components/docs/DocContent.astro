@@ -9,6 +9,7 @@ import DocFlagTable from '@/components/docs/DocFlagTable.astro';
 import DocTable from '@/components/docs/DocTable.astro';
 import DocCallout from '@/components/docs/DocCallout.astro';
 import DocPageActions from '@/components/docs/DocPageActions.svelte';
+import { formatDocText } from '@/lib/docParser';
 import { Link, Check } from '@lucide/svelte';
 
 interface Props {
@@ -92,22 +93,22 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
                   return (
                     <div class="flex gap-2.5 text-sm text-text-muted leading-relaxed pl-1 py-0.5">
                       <span class="text-brand-primary select-none font-bold shrink-0">✓</span>
-                      <span><strong class="text-text-main">{boldPart}</strong>:{restPart}</span>
+                      <span><strong class="text-text-main" set:html={formatDocText(boldPart, lang)} />:<span set:html={formatDocText(restPart, lang)} /></span>
                     </div>
                   );
                 }
                 return (
                   <div class="flex gap-2.5 text-sm text-text-muted leading-relaxed pl-1 py-0.5">
                     <span class="text-brand-primary select-none font-bold shrink-0">✓</span>
-                    <span>{content}</span>
+                    <span set:html={formatDocText(content, lang)} />
                   </div>
                 );
               }
-              return <p class="text-sm text-text-muted leading-relaxed">{p}</p>;
+              return <p class="text-sm text-text-muted leading-relaxed" set:html={formatDocText(p, lang)} />;
             })}
           </div>
 
-          {block.table && <DocTable table={block.table} />}
+          {block.table && <DocTable table={block.table} lang={lang} />}
 
           {block.bullets && (
             <div class="space-y-2 my-3">
@@ -120,11 +121,11 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
                     if (parts.length > 1) {
                       return (
                         <li>
-                          <strong>{parts[0]}</strong> - {parts.slice(1).join(' - ')}
+                          <strong class="text-text-main" set:html={formatDocText(parts[0], lang)} /> - <span set:html={formatDocText(parts.slice(1).join(' - '), lang)} />
                         </li>
                       );
                     }
-                    return <li>{bullet}</li>;
+                    return <li set:html={formatDocText(bullet, lang)} />;
                   })}
                 </ul>
               )}
@@ -166,11 +167,11 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
                   </h3>
                   <div class="space-y-2">
                     {nested.body.map((np) => (
-                      <p class="text-xs sm:text-sm text-text-muted leading-relaxed">{np}</p>
+                      <p class="text-xs sm:text-sm text-text-muted leading-relaxed" set:html={formatDocText(np, lang)} />
                     ))}
                   </div>
 
-                  {nested.table && <DocTable table={nested.table} />}
+                  {nested.table && <DocTable table={nested.table} lang={lang} />}
 
                   {nested.bullets && (
                     <div class="space-y-2 my-3">
@@ -183,11 +184,11 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
                             if (parts.length > 1) {
                               return (
                                 <li>
-                                  <strong class="text-text-main">{parts[0]}</strong> - {parts.slice(1).join(' - ')}
+                                  <strong class="text-text-main" set:html={formatDocText(parts[0], lang)} /> - <span set:html={formatDocText(parts.slice(1).join(' - '), lang)} />
                                 </li>
                               );
                             }
-                            return <li>{bullet}</li>;
+                            return <li set:html={formatDocText(bullet, lang)} />;
                           })}
                         </ul>
                       )}

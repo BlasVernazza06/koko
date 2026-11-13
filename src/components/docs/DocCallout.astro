@@ -1,5 +1,6 @@
 ---
 import type { CalloutData } from '@/data/docs/types';
+import { formatDocText } from '@/lib/docParser';
 
 interface Props {
   callout: CalloutData;
@@ -58,9 +59,7 @@ const current = typeConfig[type];
       <!-- Header row: Micro-Badge + Title -->
       <div class="flex flex-wrap items-center gap-2.5">
         {callout.title && (
-          <h4 class="font-sans font-bold text-sm sm:text-base text-text-main tracking-tight leading-snug">
-            {callout.title}
-          </h4>
+          <h4 class="font-sans font-bold text-sm sm:text-base text-text-main tracking-tight leading-snug" set:html={formatDocText(callout.title, lang)} />
         )}
         <span class={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase border shadow-2xs select-none ${current.badgeClasses}`}>
           <span>{current.label}</span>
@@ -68,9 +67,7 @@ const current = typeConfig[type];
       </div>
 
       <!-- Description body -->
-      <p class="font-sans text-xs sm:text-sm text-text-muted dark:text-slate-300/90 leading-relaxed font-normal">
-        {callout.text}
-      </p>
+      <p class="font-sans text-xs sm:text-sm text-text-muted dark:text-slate-300/90 leading-relaxed font-normal" set:html={formatDocText(callout.text, lang)} />
     </div>
   </div>
 

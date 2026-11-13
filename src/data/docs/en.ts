@@ -36,7 +36,7 @@ export const enDocsData: DocSection[] = [
         "anchorId": "native-binaries",
         "title": "Native Binaries (GitHub Releases)",
         "body": [
-          "If you prefer not to depend on global Node.js, download the pre-compiled binary matching your platform from our GitHub Releases page:"
+          "If you prefer not to depend on global Node.js, download the pre-compiled binary matching your platform from our [official GitHub Releases](https://github.com/BlasVernazza06/koko-cli/releases):"
         ],
         "nestedBlocks": [
           {
@@ -62,7 +62,7 @@ export const enDocsData: DocSection[] = [
         "title": "Initialization Modes",
         "body": [
           "Koko CLI features two distinct interactive modes tailored for maximum developer agility:",
-          "• Quick Setup (Production Recipes): Pick a pre-configured production blueprint (SaaS Starter, Java Spring Boot, Enterprise NestJS, MERN, PERN, or FastAPI + React) and start building in under 2 seconds.",
+          "• Quick Setup ([Production Recipes](/docs/recipes-deep-dive)): Pick a pre-configured production blueprint (SaaS Starter, Java Spring Boot, Enterprise NestJS, MERN, PERN, or FastAPI + React) and start building in under 2 seconds.",
           "• Manual Configuration (Step-by-Step): Customize your architecture layer by layer selecting Frontend, Backend, Database, ORM, Addons, and Git with live validation checks."
         ]
       },
@@ -70,7 +70,7 @@ export const enDocsData: DocSection[] = [
         "anchorId": "builder-integration",
         "title": "Web Stack Builder Integration",
         "body": [
-          "• You can also use our interactive web builder at /en/builder to visually mix and match technologies via interactive cards.",
+          "• You can also use our interactive web builder at [/builder](/builder) to visually mix and match technologies via interactive cards.",
           "• The builder compiles your selections into the exact CLI command with all corresponding flags for 1-click terminal execution."
         ]
       },
@@ -102,10 +102,10 @@ export const enDocsData: DocSection[] = [
           "text": "Koko takes a generational leap: evolving from a scaffolding CLI into an AI-native developer platform, introducing a native MCP server over stdio, official agent plugin ecosystem, unified database CLI (koko db), and an extended 5-module health doctor with auto-fix."
         },
         "body": [
-          "• Native Go MCP Server: Direct JSON-RPC 2.0 communication over stdio with Claude Desktop, Cursor, Antigravity, and Zed.",
+          "• Native Go [MCP Server](/docs/mcp-server): Direct JSON-RPC 2.0 communication over stdio with Claude Desktop, Cursor, Antigravity, and Zed.",
           "• Official Agent Plugin: Slash commands (/koko:new, /koko:add, /koko:doctor) and specialized Stack Architect agent.",
-          "• Unified Database CLI: `koko db` command abstracting Drizzle, Prisma, SQLx, GORM, and Alembic under a unified interface.",
-          "• 5-Module Health Doctor: Deep audit covering configuration drift, dependencies, Docker ports, environment variables, and DB connectivity with auto-fix.",
+          "• Unified Database CLI: [koko db](/docs/database-cli) command abstracting Drizzle, Prisma, SQLx, GORM, and Alembic under a unified interface.",
+          "• 5-Module Health Doctor: Deep audit with [koko doctor](/docs/doctor) covering configuration drift, dependencies, Docker ports, environment variables, and DB connectivity with auto-fix.",
           "• Modular AI Skills Engine: Inject curated engineering rules and architecture directives (.agents/skills) directly into your workspace.",
           "• First-Class Testing Scaffolding: Native support for Vitest, Jest, Playwright, Cypress, and Pytest integrated across CLI flags and interactive TUI.",
           "• Global Persistent Settings: User preferences stored in ~/.koko/settings.json with smart resolution to ~/Desktop."
@@ -182,7 +182,7 @@ export const enDocsData: DocSection[] = [
         "anchorId": "overview",
         "title": "Technology Ecosystem (v2.0.0)",
         "body": [
-          "Koko CLI supports a diverse, modern catalog of client frameworks, backend runtimes, and database engines:"
+          "Koko CLI supports a diverse, modern catalog of client frameworks, backend runtimes, and database engines. You can also explore and combine these technologies in real-time with our [Stack Builder](/builder):"
         ]
       },
       {
@@ -602,7 +602,7 @@ export const enDocsData: DocSection[] = [
           "text": "Projects generated with Koko no longer require post-scaffolding test setup. Koko injects scripts into package.json, configuration files (vitest.config.ts, playwright.config.ts), and functional sample tests from day one."
         },
         "body": [
-          "Software quality is a first-class citizen in Koko v2.1. The `koko init` command includes the `--testing` flag and an interactive TUI step to configure unit, integration, and End-to-End (E2E) suites."
+          "Software quality is a first-class citizen in Koko v2.1. The `koko init` command includes the `--testing` flag and an interactive TUI step to configure unit, integration, and End-to-End (E2E) suites. You can also configure your testing framework visually using our [Stack Builder](/builder)."
         ]
       },
       {

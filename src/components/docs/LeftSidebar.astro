@@ -1,6 +1,7 @@
 ---
 import type { DocSection } from '@/lib/docsData';
-import { ChevronDown, MoveUpRight } from '@lucide/svelte';
+import { ChevronDown } from '@lucide/svelte';
+import DocGeneratorCta from '@/components/docs/DocGeneratorCta.astro';
 
 interface Props {
   sections: DocSection[];
@@ -35,7 +36,7 @@ const categoryIcons: Record<string, string> = {
 
 <aside class="w-64 shrink-0 hidden lg:flex flex-col sticky top-24 self-start h-[calc(100vh-8rem)] select-none pr-3 text-sm">
   
-  <!-- Scrollable Categories Area (No Scrollbar visible) -->
+  <!-- Scrollable Categories Area (Takes flex-1 to fill height down to the pinned card) -->
   <div class="flex-1 overflow-y-auto overflow-x-hidden pr-1 space-y-1.5 scrollable-sections">
     {categories.map((category) => {
       const categorySections = sections.filter(s => s.category === category);
@@ -48,7 +49,7 @@ const categoryIcons: Record<string, string> = {
           <!-- Accordion Header -->
           <button 
             type="button"
-            class="w-full flex items-center justify-between text-xs font-bold text-text-muted hover:bg-bg-surface hover:text-text-main rounded-xl px-2.5 py-1.5 select-none text-left cursor-pointer category-toggle transition-colors"
+            class="w-full flex items-center justify-between text-xs font-bold text-text-muted hover:bg-bg-elevated/50 hover:text-text-main rounded-xl px-2.5 py-1.5 select-none text-left cursor-pointer category-toggle transition-all duration-150"
             aria-expanded={isExpanded ? "true" : "false"}
           >
             <div class="flex items-center gap-2">
@@ -75,27 +76,32 @@ const categoryIcons: Record<string, string> = {
                     <li>
                       <a 
                         href={`${basePath}/${item.id}`}
-                        class={`flex items-center justify-between text-sm py-1.5 px-2.5 rounded-lg hover:bg-border-subtle/50 hover:text-text-main group/nav-link transition-colors
+                        class={`group/nav-link relative flex items-center justify-between text-[13px] py-1.5 px-3 rounded-xl border transition-all duration-150 select-none
                           ${isActive 
-                            ? 'bg-brand-primary/10 !text-brand-primary !font-bold border border-brand-primary/20 shadow-xs border-l-2 border-l-brand-primary' 
-                            : 'text-text-muted font-normal'}`}
+                            ? 'border-border-elevated/90 bg-bg-elevated text-text-main font-semibold shadow-2xs' 
+                            : 'border-transparent text-text-muted hover:border-border-subtle/50 hover:bg-bg-elevated/50 hover:text-text-main'}`}
                       >
-                        <span class="truncate">{item.title}</span>
+                        <div class="flex items-center gap-2 truncate min-w-0">
+                          <span class={`truncate ${isActive ? 'text-brand-primary' : ''}`}>{item.title}</span>
+                        </div>
                         {item.badge && (
-                          <span class={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ml-1.5 transition-colors ${
+                          <span class={`text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-md shrink-0 ml-1.5 transition-colors ${
                             isActive 
-                              ? 'bg-brand-primary text-white shadow-2xs' 
-                              : 'bg-brand-primary/15 text-brand-primary border border-brand-primary/25'
+                              ? 'bg-brand-primary/20 text-brand-primary border border-brand-primary/35 shadow-2xs' 
+                              : 'bg-bg-surface-muted border border-border-subtle text-text-muted group-hover/nav-link:text-text-main'
                           }`}>
                             {item.badge}
                           </span>
                         )}
                       </a>
                       {isActive && item.subItems && (
-                        <ul class="mt-1 pl-3 space-y-1 border-l border-border-subtle/40 text-xs text-text-muted">
+                        <ul class="mt-1 pl-3.5 space-y-0.5 border-l border-border-subtle/50 text-xs text-text-muted">
                           {item.subItems.map((sub) => (
                             <li>
-                              <a href={`${basePath}/${item.id}#${sub.id}`} class="hover:text-brand-primary block py-1 hover:pl-1 transition-transform duration-150">
+                              <a 
+                                href={`${basePath}/${item.id}#${sub.id}`} 
+                                class="block py-1 px-2 rounded-lg text-text-muted hover:text-text-main hover:bg-bg-elevated/40 transition-all duration-150 truncate"
+                              >
                                 {sub.title}
                               </a>
                             </li>
@@ -114,37 +120,7 @@ const categoryIcons: Record<string, string> = {
   </div>
 
   <!-- Fixed Visual Stack Builder Promo Card at the Bottom (Elevated Linear-grade CTA) -->
-  <div class="pt-4 mt-auto shrink-0 select-none pb-2">
-    <a 
-      href={lang === 'es' ? '/builder' : '/en/builder'} 
-      class="group/cta relative flex items-center justify-between w-full p-2.5 rounded-2xl bg-gradient-to-b from-bg-surface/90 to-bg-surface/90 dark:from-[#171624] dark:to-[#100f1c] border border-border-subtle dark:border-white/[0.08] shadow-xs hover:shadow-[0_4px_20px_-4px_rgba(90,79,196,0.18)] dark:hover:shadow-[0_4px_24px_-4px_rgba(155,141,247,0.22)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-400 cursor-pointer overflow-hidden"
-      aria-label={lang === 'es' ? 'Abrir generador visual interactivo' : 'Open visual interactive generator'}
-    >
-      <!-- Top Specular Highlight Line (Precision hardware bevel) -->
-      <div class="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/30 dark:via-white/20 to-transparent pointer-events-none"></div>
-
-      <!-- Left: Icon + Text Hierarchy -->
-      <div class="flex items-center gap-2.5 min-w-0">
-
-        <!-- Typographic Stack -->
-        <div class="flex flex-col min-w-0 text-left">
-          <div class="flex items-center gap-1.5">
-            <span class="text-2xs font-bold text-text-main tracking-tight truncate">
-              {lang === 'es' ? 'Probar Generador' : 'Try Generator'}
-            </span>
-          </div>
-          <span class="text-[13px] text-text-muted truncate font-normal leading-tight mt-0.5">
-            {lang === 'es' ? 'Stack builder interactivo' : 'Interactive stack builder'}
-          </span>
-        </div>
-      </div>
-
-      <!-- Right: Action Arrow Pill -->
-      <div class="w-7 h-7 rounded-xl bg-bg-surface dark:bg-white/[0.05] border border-border-subtle/80 dark:border-white/[0.1] flex items-center justify-center shrink-0 transition-all duration-200 shadow-2xs ml-1.5">
-        <MoveUpRight size={13} class="group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5 transition-transform duration-200 shrink-0" />
-      </div>
-    </a>
-  </div>
+  <DocGeneratorCta lang={lang} />
 </aside>
 
 <style>
@@ -199,26 +175,12 @@ const categoryIcons: Record<string, string> = {
             const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
             
             if (isExpanded) {
-              // Close this category
+              // Close this category independently
               toggle.setAttribute('aria-expanded', 'false');
               wrapper.classList.remove('is-expanded');
               chevron?.classList.remove('rotate-180');
             } else {
-              // Close ALL other categories first (single open accordion)
-              groups.forEach((otherGroup) => {
-                if (otherGroup !== group) {
-                  const otherToggle = otherGroup.querySelector('.category-toggle');
-                  const otherWrapper = otherGroup.querySelector('.category-accordion-wrapper');
-                  const otherChevron = otherGroup.querySelector('.chevron-icon');
-                  if (otherToggle && otherWrapper) {
-                    otherToggle.setAttribute('aria-expanded', 'false');
-                    otherWrapper.classList.remove('is-expanded');
-                    otherChevron?.classList.remove('rotate-180');
-                  }
-                }
-              });
-
-              // Open this category
+              // Open this category independently (allows multiple open categories, matching OpenClaw)
               toggle.setAttribute('aria-expanded', 'true');
               wrapper.classList.add('is-expanded');
               chevron?.classList.add('rotate-180');
@@ -226,6 +188,12 @@ const categoryIcons: Record<string, string> = {
           });
         }
       });
+
+      // Smoothly ensure active navigation link is visible in scrollable container
+      const activeLink = document.querySelector<HTMLElement>('.category-list a[class*="!text-brand-primary"]');
+      if (activeLink) {
+        activeLink.scrollIntoView({ block: 'nearest' });
+      }
     };
 
     setupAccordions();
