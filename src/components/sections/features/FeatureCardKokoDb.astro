@@ -10,9 +10,9 @@ interface Props {
 const { lang: _lang = 'es' } = Astro.props;
 ---
 
-<div class="md:col-span-2 group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border-subtle bg-bg-surface/40 backdrop-blur-md p-6 sm:p-8 transition-[box-shadow] duration-300 hover:shadow-xl hover:shadow-emerald-500/10 hover:border-emerald-500/40">
-  <!-- Dynamic ambient card glow -->
-  <div class="absolute inset-0 bg-gradient-to-tr from-emerald-500/8 via-cyan-500/4 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+<div class="md:col-span-2 group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border-subtle bg-bg-surface/40 backdrop-blur-md p-6 sm:p-8 transition-[box-shadow,border-color] duration-300 hover:shadow-xl hover:shadow-brand-secondary/10 hover:border-brand-secondary/40">
+  <!-- Dynamic ambient card glow (brand-secondary/primary, no green) -->
+  <div class="absolute inset-0 bg-gradient-to-tr from-brand-secondary/8 via-brand-primary/4 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
   
   <!-- Subtle circuit grid background -->
   <div class="absolute inset-0 opacity-[0.025] dark:opacity-[0.04] pointer-events-none bg-[radial-gradient(var(--color-border-subtle)_1px,transparent_1px)] bg-[size:16px_16px]"></div>
@@ -21,7 +21,7 @@ const { lang: _lang = 'es' } = Astro.props;
   <div class="koko-db-wrapper relative w-full aspect-[340/230] mb-6 flex items-center justify-center select-none overflow-visible">
     
     <!-- Ambient Radiance Aura behind Connector Node -->
-    <div class="absolute top-[115px] left-[170px] -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-emerald-500/14 dark:bg-emerald-500/20 blur-2xl rounded-full pointer-events-none"></div>
+    <div class="absolute top-1/2 left-[50%] -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-brand-primary/10 dark:bg-brand-primary/15 blur-2xl rounded-full pointer-events-none"></div>
 
     <!-- SVG Connector Lines (viewBox 0 0 340 230) -->
     <svg 
@@ -34,19 +34,19 @@ const { lang: _lang = 'es' } = Astro.props;
       <defs>
         <!-- Gradients for connector lines -->
         <linearGradient id="kokoDbLineGrad" x1="68" y1="115" x2="265" y2="115" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#10b981" stop-opacity="0.9" />
-          <stop offset="50%" stop-color="#34d399" stop-opacity="0.85" />
-          <stop offset="100%" stop-color="#00ADD8" stop-opacity="0.9" />
+          <stop offset="0%" stop-color="var(--brand-secondary)" stop-opacity="0.85" />
+          <stop offset="50%" stop-color="var(--brand-primary)" stop-opacity="0.9" />
+          <stop offset="100%" stop-color="#00ADD8" stop-opacity="0.85" />
         </linearGradient>
 
         <radialGradient id="junctionHalo" cx="170" cy="115" r="45" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#10b981" stop-opacity="0.25" />
+          <stop offset="0%" stop-color="var(--brand-primary)" stop-opacity="0.25" />
           <stop offset="100%" stop-color="transparent" stop-opacity="0" />
         </radialGradient>
 
         <!-- Drop shadow filter for travelling pulses -->
         <filter id="dbPulseGlow" x="-50%" y="-50%" width="200%" height="200%">
-          <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#10b981" flood-opacity="0.9" />
+          <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="var(--brand-secondary)" flood-opacity="0.9" />
         </filter>
       </defs>
 
@@ -88,14 +88,14 @@ const { lang: _lang = 'es' } = Astro.props;
 
       <!-- ── TRAVELLING ENERGY BEAMS ── -->
       <!-- Energy Beam: Koko DB → Plug -->
-      <circle r="2.5" fill="#10b981" filter="url(#dbPulseGlow)" class="opacity-95">
+      <circle r="2.5" fill="var(--brand-secondary)" filter="url(#dbPulseGlow)" class="opacity-95">
         <animateMotion dur="1.5s" repeatCount="indefinite" begin="0s">
           <mpath href="#path-db-to-plug" />
         </animateMotion>
       </circle>
 
       <!-- Energy Beam: Plug → Drizzle -->
-      <circle r="2.5" fill="#34d399" filter="url(#dbPulseGlow)" class="opacity-95">
+      <circle r="2.5" fill="var(--brand-primary)" filter="url(#dbPulseGlow)" class="opacity-95">
         <animateMotion dur="1.8s" repeatCount="indefinite" begin="0.4s">
           <mpath href="#path-plug-to-drizzle" />
         </animateMotion>
@@ -109,20 +109,23 @@ const { lang: _lang = 'es' } = Astro.props;
       </circle>
     </svg>
 
-    <!-- ── CARD IZQUIERDA: KOKO DB SOURCE ── -->
-    <div class="absolute top-[115px] left-[20%] -translate-x-1/2 -translate-y-1/2 z-20 group/db">
-      <div class="relative w-[76px] h-[76px] rounded-2xl bg-white shadow-[0_0_30px_rgba(16,185,129,0.35)] ring-1 ring-emerald-400/50 flex flex-col items-center justify-center gap-1 transition-transform duration-300 group-hover/db:scale-105 select-none">
-        <!-- Koko Mascot Avatar Icon -->
-        <div class="w-10 h-10 flex items-center justify-center overflow-hidden">
-          <img src="/koko-saludando.png" alt="Koko" class="w-10 h-10 object-contain select-none" />
-        </div>
-        <span class="text-xs font-bold text-zinc-950 tracking-tight leading-none font-sans">koko db</span>
+    <!-- ── KOKO DB SOURCE (MASCOT ONLY, NO WHITE CARD BACKGROUND) ── -->
+    <div class="absolute top-1/2 left-[20%] -translate-x-1/2 -translate-y-1/2 z-20 group/db select-none flex flex-col items-center">
+      <!-- Mascot image enlarged and vertically centered -->
+      <div class="relative w-20 h-20 sm:w-22 sm:h-22 flex items-center justify-center transition-transform duration-300 group-hover/db:scale-105">
+        <img 
+          src="/koko-db.png" 
+          alt="Koko DB" 
+          class="w-full h-full object-contain select-none drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]" 
+        />
       </div>
+      <!-- Label below mascot (font-sans, strictly no font-mono) -->
+      <span class="absolute -bottom-5 left-1/2 -translate-x-1/2 text-xs font-bold text-text-main tracking-tight font-sans whitespace-nowrap">koko db</span>
     </div>
 
     <!-- ── NODO CENTRAL: CÍRCULO BLANCO CON ICONO DE ENCHUFE ── -->
-    <div class="absolute top-[115px] left-[50%] -translate-x-1/2 -translate-y-1/2 z-20 group/plug">
-      <div class="relative w-9 h-9 rounded-full bg-white shadow-lg shadow-emerald-500/20 border border-zinc-200/90 dark:border-zinc-300 flex items-center justify-center transition-transform duration-300 group-hover/plug:scale-110 select-none">
+    <div class="absolute top-1/2 left-[50%] -translate-x-1/2 -translate-y-1/2 z-20 group/plug">
+      <div class="relative w-9 h-9 rounded-full bg-white shadow-lg shadow-black/10 border border-zinc-200/90 dark:border-zinc-300 flex items-center justify-center transition-transform duration-300 group-hover/plug:scale-110 select-none">
         <!-- Plug icon with prongs oriented towards the right bifurcation -->
         <Plug size={16} class="text-zinc-950 rotate-90" strokeWidth={2.4} />
       </div>
@@ -131,14 +134,14 @@ const { lang: _lang = 'es' } = Astro.props;
     <!-- ── CARDS DERECHAS: ORM SERVICES (SOLO ICONOS, LIGHT & DARK MODE) ── -->
     <!-- Card Superior: Drizzle ORM -->
     <div class="absolute top-[29%] left-[78%] -translate-x-1/2 -translate-y-1/2 z-20 group/orm">
-      <div class="relative w-16 h-16 rounded-2xl bg-white dark:bg-zinc-900/95 border border-border-subtle dark:border-emerald-500/40 shadow-sm dark:shadow-emerald-500/20 flex items-center justify-center transition-transform duration-300 group-hover/orm:scale-105 group-hover/orm:border-emerald-400 select-none backdrop-blur-md">
+      <div class="relative w-16 h-16 rounded-2xl bg-white dark:bg-zinc-900/95 border border-border-subtle dark:border-border-subtle/80 shadow-sm dark:shadow-black/40 flex items-center justify-center transition-transform duration-300 group-hover/orm:scale-105 group-hover/orm:border-brand-primary/40 select-none backdrop-blur-md">
         <DrizzleIcon class="w-8 h-8" />
       </div>
     </div>
 
     <!-- Card Inferior: Prisma ORM -->
     <div class="absolute top-[71%] left-[78%] -translate-x-1/2 -translate-y-1/2 z-20 group/orm">
-      <div class="relative w-16 h-16 rounded-2xl bg-white dark:bg-zinc-900/95 border border-border-subtle dark:border-cyan-500/40 shadow-sm dark:shadow-cyan-500/20 flex items-center justify-center transition-transform duration-300 group-hover/orm:scale-105 group-hover/orm:border-cyan-400 select-none backdrop-blur-md">
+      <div class="relative w-16 h-16 rounded-2xl bg-white dark:bg-zinc-900/95 border border-border-subtle dark:border-border-subtle/80 shadow-sm dark:shadow-black/40 flex items-center justify-center transition-transform duration-300 group-hover/orm:scale-105 group-hover/orm:border-brand-primary/40 select-none backdrop-blur-md">
         <PrismaIcon class="w-7 h-7" />
       </div>
     </div>

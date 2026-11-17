@@ -71,20 +71,20 @@
 
 <div class="grid grid-cols-1 md:grid-cols-12 gap-12 items-start w-full">
   <!-- Sidebar Navigation with Cute Sitting Mascot on top -->
-  <div class="md:col-span-3 sticky top-24 pt-12 sm:pt-14 relative select-none">
-    <!-- Cute Koala perched on top squishing the categories list -->
-    <div class="absolute -top-6 sm:-top-8 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex flex-col items-center">
+  <div class="md:col-span-3 sticky top-24 flex flex-col items-center select-none">
+    <!-- Cute Koala perched on top of the categories list -->
+    <div class="mb-[-14px] z-20 pointer-events-none flex justify-center">
       <img 
-        src="/koko-pensando.png" 
+        src="/koko-pensando-gif.gif?v=2" 
         alt="Koko pensando en las categorías" 
-        class="w-24 h-24 sm:w-28 sm:h-28 object-contain filter drop-shadow-[0_8px_16px_rgba(0,0,0,0.12)] dark:drop-shadow-[0_8px_20px_rgba(0,0,0,0.4)] transition-transform duration-500 ease-out select-none" 
+        class="w-32 sm:w-36 md:w-40 h-auto object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.12)] dark:drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out select-none" 
       />
     </div>
 
     <!-- Categories Container -->
     <nav 
       bind:this={containerRef}
-      class="relative flex flex-col gap-1.5 p-1.5 rounded-2xl border border-border-subtle/40 bg-badge-bg backdrop-blur-xs z-10 shadow-2xs" 
+      class="w-full relative flex flex-col gap-1.5 p-1.5 rounded-2xl border border-border-subtle/40 bg-badge-bg backdrop-blur-xs z-10 shadow-2xs" 
       id="faq-categories"
     >
       <!-- Sliding Indicator Background -->

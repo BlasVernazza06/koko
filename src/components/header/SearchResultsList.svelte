@@ -44,7 +44,7 @@
 <div class="overflow-y-auto px-3 sm:px-4 py-1.5 min-h-[140px] max-h-[380px] space-y-1">
   {#if results.length === 0}
     <div class="py-6 px-4 text-center text-text-muted text-xs flex flex-col items-center justify-center gap-2.5">
-      <div class="w-20 h-20 rounded-2xl p-1.5 flex items-center justify-center opacity-80">
+      <div class="w-30 h-30 rounded-2xl p-1.5 flex items-center justify-center opacity-80">
         <img src="/koko-binoculares.png" alt="Koko buscando" class="w-full h-full object-contain filter drop-shadow-md" />
       </div>
       <p class="text-xs sm:text-sm font-semibold text-text-main">
