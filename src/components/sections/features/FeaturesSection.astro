@@ -1,9 +1,9 @@
 ---
 import { ArrowRight } from "@lucide/svelte";
 import SectionHeader from "@/components/ui/SectionHeader.astro";
-import FeatureCardCliTree from "./FeatureCardCliTree.astro";
+import FeatureCardMcpSkills from "./FeatureCardMcpSkills.astro";
 import FeatureCardAddonsOrbit from "./FeatureCardAddonsOrbit.astro";
-import FeatureCardOfflineGlobe from "./FeatureCardOfflineGlobe.astro";
+import FeatureCardKokoDb from "./FeatureCardKokoDb.astro";
 import FeatureCardPerformanceBenchmark from "./FeatureCardPerformanceBenchmark.astro";
 import FeatureCardPipelineStepper from "./FeatureCardPipelineStepper.astro";
 
@@ -36,9 +36,9 @@ const { lang = 'es', class: className = '' } = Astro.props;
 
   <!-- Bento Grid Layout (6 Columns) -->
   <div class="grid grid-cols-1 md:grid-cols-6 gap-6 lg:gap-8 auto-rows-auto scroll-reveal-children">
-    <FeatureCardCliTree lang={lang} />
+    <FeatureCardMcpSkills lang={lang} />
     <FeatureCardAddonsOrbit lang={lang} />
-    <FeatureCardOfflineGlobe lang={lang} />
+    <FeatureCardKokoDb lang={lang} />
     <FeatureCardPerformanceBenchmark lang={lang} />
     <FeatureCardPipelineStepper lang={lang} />
   </div>

@@ -7,7 +7,9 @@
 
   // State
   let isCopied = $state(false);
+  let hasCopied = $state(false);
   let selectedManager = $state<PackageManagerId>('bun');
+  let copyTimeout: ReturnType<typeof setTimeout> | null = null;
 
   // Sliding indicator state
   let containerRef = $state<HTMLDivElement | null>(null);
@@ -19,8 +21,10 @@
 
   function copyInstallCommand() {
     navigator.clipboard.writeText(currentManager.command);
+    hasCopied = true;
     isCopied = true;
-    setTimeout(() => {
+    if (copyTimeout) clearTimeout(copyTimeout);
+    copyTimeout = setTimeout(() => {
       isCopied = false;
     }, 2000);
   }
@@ -63,6 +67,7 @@
       cancelAnimationFrame(frameId);
       window.removeEventListener('resize', handleResize);
       if (resizeObserver) resizeObserver.disconnect();
+      if (copyTimeout) clearTimeout(copyTimeout);
     };
   });
 </script>
@@ -111,15 +116,16 @@
       type="button"
       onclick={copyInstallCommand}
       aria-label={lang === 'es' ? 'Copiar' : 'Copy'}
-      class="flex items-center gap-1.5 px-3 py-1 text-xs font-bold font-mono rounded-full border transition-transform duration-150 cursor-pointer active:scale-95 select-none shrink-0
+      class="flex items-center gap-1.5 px-3 py-3 text-xs font-bold transition-transform duration-150 cursor-pointer active:scale-95 select-none shrink-0
         {isCopied 
-          ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400' 
-          : 'bg-bg-base hover:bg-bg-surface border-border-subtle text-text-main hover:border-brand-primary/40'}"
+          ? ' text-emerald-400' 
+          : ''}"
     >
       {#if isCopied}
-        <Check size={12} class="text-emerald-400" />
+        <Check size={11} class="text-emerald-400 check-icon-anim shrink-0 stroke-[2.5]" />
+        <span class="text-xs copied-text-anim">{lang === 'es' ? 'Copiado' : 'Copied'}</span>
       {:else}
-        <Copy size={12} class="text-text-muted group-hover/cmd:text-text-main" />
+        <Copy size={12} class="text-text-muted group-hover/cmd:text-text-main shrink-0 {hasCopied ? 'copy-icon-anim' : ''}" />
       {/if}
     </button>
   </div>
@@ -130,5 +136,52 @@
     transition: left 300ms cubic-bezier(0.16, 1, 0.3, 1),
                 width 300ms cubic-bezier(0.16, 1, 0.3, 1);
     will-change: left, width;
+  }
+
+  /* Pop animation shared by Check (on copy) and Copy (on return) */
+  @keyframes iconPop {
+    0% {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+    60% {
+      transform: scale(1.2);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes textSlideIn {
+    0% {
+      transform: translateX(-4px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  .check-icon-anim,
+  .copy-icon-anim {
+    animation: iconPop 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .copied-text-anim {
+    animation: textSlideIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .check-icon-anim,
+    .copy-icon-anim,
+    .copied-text-anim,
+    .sliding-pill {
+      animation: none !important;
+      transition: none !important;
+      transform: none !important;
+    }
   }
 </style>
