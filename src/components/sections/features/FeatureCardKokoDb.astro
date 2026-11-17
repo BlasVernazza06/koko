@@ -1,11 +1,9 @@
 ---
 import {
   SvglDrizzleORMLogo as DrizzleLogo,
-  SvglPrismaLogo as PrismaLogo,
-  SvglDockerLogo as DockerLogo,
-  SvglPostgreSQLLogo as PostgreSQLLogo
+  SvglPrismaLogo as PrismaLogo
 } from '@selemondev/svgl-svelte';
-import { Database } from '@lucide/svelte';
+import { Database, Plug } from '@lucide/svelte';
 
 interface Props {
   lang?: string;
@@ -14,14 +12,14 @@ interface Props {
 const { lang: _lang = 'es' } = Astro.props;
 ---
 
-<div class="md:col-span-2 group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border-subtle bg-bg-surface/40 backdrop-blur-md p-6 sm:p-8 transition-[box-shadow] duration-300 hover:shadow-xl hover:shadow-brand-secondary/10 hover:border-brand-secondary/40">
+<div class="md:col-span-2 group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border-subtle bg-bg-surface/40 backdrop-blur-md p-6 sm:p-8 transition-[box-shadow] duration-300 hover:shadow-xl hover:shadow-emerald-500/10 hover:border-emerald-500/40">
   <!-- Dynamic ambient card glow -->
-  <div class="absolute inset-0 bg-gradient-to-tr from-cyan-500/8 via-brand-primary/4 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+  <div class="absolute inset-0 bg-gradient-to-tr from-emerald-500/8 via-cyan-500/4 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
   
   <!-- Subtle circuit grid background -->
   <div class="absolute inset-0 opacity-[0.025] dark:opacity-[0.04] pointer-events-none bg-[radial-gradient(var(--color-border-subtle)_1px,transparent_1px)] bg-[size:16px_16px]"></div>
 
-  <!-- Card Visual: Koko DB Multi-ORM & Docker Engine -->
+  <!-- Card Visual: Koko DB to ORMs via Plug Junction -->
   <div class="koko-db-wrapper relative w-full aspect-[340/230] mb-6 flex items-center justify-center select-none overflow-visible">
     
     <!-- Status Telemetry Badge (Top Center) -->
@@ -33,10 +31,10 @@ const { lang: _lang = 'es' } = Astro.props;
       <span class="font-mono text-[9px] font-semibold text-text-muted">$ koko db migrate <span class="text-emerald-500 font-bold">→ sync (12ms)</span></span>
     </div>
 
-    <!-- Ambient Core Radiance -->
-    <div class="absolute top-[52%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-44 h-44 bg-cyan-500/12 dark:bg-cyan-500/18 blur-2xl rounded-full pointer-events-none"></div>
+    <!-- Ambient Radiance Aura behind Connector Node -->
+    <div class="absolute top-[115px] left-[162px] -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-emerald-500/14 dark:bg-emerald-500/20 blur-2xl rounded-full pointer-events-none"></div>
 
-    <!-- SVG Circuit & Branch Lines (viewBox 0 0 340 230) -->
+    <!-- SVG Connector Lines (viewBox 0 0 340 230) -->
     <svg 
       class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" 
       viewBox="0 0 340 230" 
@@ -46,162 +44,137 @@ const { lang: _lang = 'es' } = Astro.props;
     >
       <defs>
         <!-- Gradients for connector lines -->
-        <linearGradient id="dbGradLeft" x1="60" y1="120" x2="170" y2="120" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#00ADD8" stop-opacity="0.8" />
-          <stop offset="100%" stop-color="var(--brand-primary)" stop-opacity="0.85" />
+        <linearGradient id="kokoDbLineGrad" x1="96" y1="115" x2="230" y2="115" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#10b981" stop-opacity="0.9" />
+          <stop offset="50%" stop-color="#34d399" stop-opacity="0.85" />
+          <stop offset="100%" stop-color="#00ADD8" stop-opacity="0.9" />
         </linearGradient>
 
-        <linearGradient id="dbGradRight" x1="280" y1="120" x2="170" y2="120" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#10b981" stop-opacity="0.8" />
-          <stop offset="100%" stop-color="var(--brand-primary)" stop-opacity="0.85" />
-        </linearGradient>
-
-        <!-- Radial Aura for DB Core -->
-        <radialGradient id="dbCoreHalo" cx="170" cy="120" r="70" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#00ADD8" stop-opacity="0.22" />
-          <stop offset="60%" stop-color="#10b981" stop-opacity="0.08" />
+        <radialGradient id="junctionHalo" cx="162" cy="115" r="45" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#10b981" stop-opacity="0.25" />
           <stop offset="100%" stop-color="transparent" stop-opacity="0" />
         </radialGradient>
 
-        <!-- Glow filter for pulses -->
+        <!-- Drop shadow filter for travelling pulses -->
         <filter id="dbPulseGlow" x="-50%" y="-50%" width="200%" height="200%">
-          <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#00ADD8" flood-opacity="0.9" />
+          <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#10b981" flood-opacity="0.9" />
         </filter>
       </defs>
 
-      <!-- Central Aura Field -->
-      <circle cx="170" cy="120" r="70" fill="url(#dbCoreHalo)" />
+      <!-- Subtle Aura circle at junction -->
+      <circle cx="162" cy="115" r="45" fill="url(#junctionHalo)" />
 
-      <!-- Concentric Orbital Rings -->
-      <circle cx="170" cy="120" r="48" stroke="#00ADD8" stroke-opacity="0.2" stroke-width="1.2" stroke-dasharray="4 4" class="db-ring-1" />
-      <circle cx="170" cy="120" r="72" stroke="#10b981" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="2 6" class="db-ring-2" />
+      <!-- ── BRANCH 1: Left Card (Koko DB) → Plug Node ── -->
+      <!-- From (96, 115) to (144, 115) -->
+      <path 
+        id="path-db-to-plug"
+        d="M 96 115 L 144 115" 
+        class="circuit-trace line-main" 
+        stroke="url(#kokoDbLineGrad)" 
+        stroke-width="1.8" 
+        stroke-linecap="round" 
+      />
 
-      <!-- ── ORM CONNECTOR TRACES ── -->
-      <!-- Drizzle (Top-Left: 80, 68) → Center DB (140, 120) -->
+      <!-- ── BRANCH 2: Plug Node → Drizzle Card (Top) ── -->
+      <!-- From (180, 115) to (230, 68) -->
       <path 
-        id="branch-drizzle"
-        d="M 80 68 C 125 68, 120 120, 140 120" 
-        class="circuit-trace branch-t1" 
-        stroke="url(#dbGradLeft)" 
-        stroke-width="1.6" 
+        id="path-plug-to-drizzle"
+        d="M 180 115 C 205 115, 205 68, 230 68" 
+        class="circuit-trace line-branch" 
+        stroke="url(#kokoDbLineGrad)" 
+        stroke-width="1.8" 
         stroke-linecap="round" 
       />
-      <!-- Prisma (Top-Right: 260, 68) → Center DB (200, 120) -->
+
+      <!-- ── BRANCH 3: Plug Node → Prisma Card (Bottom) ── -->
+      <!-- From (180, 115) to (230, 162) -->
       <path 
-        id="branch-prisma"
-        d="M 260 68 C 215 68, 220 120, 200 120" 
-        class="circuit-trace branch-t1" 
-        stroke="url(#dbGradRight)" 
-        stroke-width="1.6" 
-        stroke-linecap="round" 
-      />
-      <!-- SQLx (Bottom-Left: 80, 172) → Center DB (140, 120) -->
-      <path 
-        id="branch-sqlx"
-        d="M 80 172 C 125 172, 120 120, 140 120" 
-        class="circuit-trace branch-t2" 
-        stroke="url(#dbGradLeft)" 
-        stroke-width="1.6" 
-        stroke-linecap="round" 
-      />
-      <!-- Alembic (Bottom-Right: 260, 172) → Center DB (200, 120) -->
-      <path 
-        id="branch-alembic"
-        d="M 260 172 C 215 172, 220 120, 200 120" 
-        class="circuit-trace branch-t2" 
-        stroke="url(#dbGradRight)" 
-        stroke-width="1.6" 
+        id="path-plug-to-prisma"
+        d="M 180 115 C 205 115, 205 162, 230 162" 
+        class="circuit-trace line-branch" 
+        stroke="url(#kokoDbLineGrad)" 
+        stroke-width="1.8" 
         stroke-linecap="round" 
       />
 
       <!-- ── TRAVELLING ENERGY BEAMS ── -->
-      <!-- Drizzle Beam -->
-      <circle r="2.5" fill="#00ADD8" filter="url(#dbPulseGlow)" class="opacity-95">
-        <animateMotion dur="2.6s" repeatCount="indefinite" begin="0s">
-          <mpath href="#branch-drizzle" />
-        </animateMotion>
-      </circle>
-
-      <!-- Prisma Beam -->
+      <!-- Energy Beam: Koko DB → Plug -->
       <circle r="2.5" fill="#10b981" filter="url(#dbPulseGlow)" class="opacity-95">
-        <animateMotion dur="2.6s" repeatCount="indefinite" begin="1.3s">
-          <mpath href="#branch-prisma" />
+        <animateMotion dur="1.5s" repeatCount="indefinite" begin="0s">
+          <mpath href="#path-db-to-plug" />
         </animateMotion>
       </circle>
 
-      <!-- SQLx Beam -->
+      <!-- Energy Beam: Plug → Drizzle -->
+      <circle r="2.5" fill="#34d399" filter="url(#dbPulseGlow)" class="opacity-95">
+        <animateMotion dur="1.8s" repeatCount="indefinite" begin="0.4s">
+          <mpath href="#path-plug-to-drizzle" />
+        </animateMotion>
+      </circle>
+
+      <!-- Energy Beam: Plug → Prisma -->
       <circle r="2.5" fill="#00ADD8" filter="url(#dbPulseGlow)" class="opacity-95">
-        <animateMotion dur="2.6s" repeatCount="indefinite" begin="0.7s">
-          <mpath href="#branch-sqlx" />
-        </animateMotion>
-      </circle>
-
-      <!-- Alembic Beam -->
-      <circle r="2.5" fill="#10b981" filter="url(#dbPulseGlow)" class="opacity-95">
-        <animateMotion dur="2.6s" repeatCount="indefinite" begin="2.0s">
-          <mpath href="#branch-alembic" />
+        <animateMotion dur="1.8s" repeatCount="indefinite" begin="0.9s">
+          <mpath href="#path-plug-to-prisma" />
         </animateMotion>
       </circle>
     </svg>
 
-    <!-- ── CENTER HUB: DATABASE CYLINDER CORE ── -->
-    <div class="absolute top-[52%] left-[50%] -translate-x-1/2 -translate-y-1/2 z-20">
-      <div class="relative flex flex-col items-center px-3.5 py-2.5 rounded-2xl bg-zinc-950/90 dark:bg-zinc-900/90 border border-[#00ADD8]/50 shadow-xl shadow-[#00ADD8]/20 backdrop-blur-md group-hover:scale-105 transition-transform duration-300">
-        <!-- Ports on left and right -->
-        <span class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-[#00ADD8] border-2 border-zinc-950 shadow-xs"></span>
-        <span class="absolute -right-1 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-emerald-400 border-2 border-zinc-950 shadow-xs"></span>
-
-        <!-- 3D Cylindrical DB Icon with stacked discs -->
-        <div class="flex items-center gap-1.5 mb-1">
-          <Database size={15} class="text-[#00ADD8]" />
-          <span class="text-[11px] font-mono font-bold text-white tracking-wide">koko db</span>
+    <!-- ── CARD IZQUIERDA: KOKO DB SOURCE ── -->
+    <div class="absolute top-[115px] left-[58px] -translate-x-1/2 -translate-y-1/2 z-20 group/db">
+      <div class="relative w-[76px] h-[76px] rounded-2xl bg-white shadow-[0_0_30px_rgba(16,185,129,0.35)] ring-1 ring-emerald-400/50 flex flex-col items-center justify-center gap-1.5 transition-transform duration-300 group-hover/db:scale-105 select-none">
+        <!-- Emerald database icon inside rounded badge -->
+        <div class="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center">
+          <Database size={18} class="text-emerald-500" />
         </div>
-
-        <!-- Converged Docker Postgres Container Badge -->
-        <div class="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-zinc-800/80 border border-zinc-700/60 shadow-xs">
-          <DockerLogo width={12} height={12} />
-          <PostgreSQLLogo width={12} height={12} />
-          <span class="text-[8px] font-mono text-zinc-300 font-medium">docker :5432</span>
-        </div>
+        <span class="text-[10px] font-mono font-extrabold text-zinc-950 tracking-tight leading-none">koko db</span>
+        
+        <!-- Right docking port dot -->
+        <span class="absolute -right-1 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-emerald-500 border-2 border-white shadow-xs"></span>
       </div>
     </div>
 
-    <!-- ── 4 SURROUNDING ORM NODES ── -->
-    <!-- 1. Drizzle (Top-Left: X=18%, Y=29%) -->
-    <div class="absolute top-[29%] left-[18%] -translate-x-1/2 -translate-y-1/2 z-20 group/orm">
-      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface/90 shadow-xs group-hover/orm:border-[#00ADD8] group-hover/orm:scale-105 transition-transform duration-200 backdrop-blur-md">
-        <DrizzleLogo width={15} height={15} />
-        <span class="text-[10px] font-mono font-bold text-text-main">Drizzle</span>
-        <span class="absolute -right-1 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[#00ADD8] border border-bg-surface"></span>
+    <!-- ── NODO CENTRAL: CÍRCULO BLANCO CON ICONO DE ENCHUFE ── -->
+    <div class="absolute top-[115px] left-[162px] -translate-x-1/2 -translate-y-1/2 z-20 group/plug">
+      <div class="relative w-9 h-9 rounded-full bg-white shadow-lg shadow-emerald-500/20 border border-zinc-200/90 dark:border-zinc-300 flex items-center justify-center transition-transform duration-300 group-hover/plug:scale-110 select-none">
+        <!-- Left input port dot -->
+        <span class="absolute -left-1 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-emerald-500 border border-white"></span>
+        
+        <!-- Plug icon with prongs oriented towards the right bifurcation -->
+        <Plug size={16} class="text-zinc-950 rotate-90" strokeWidth={2.4} />
+        
+        <!-- Right output port dot -->
+        <span class="absolute -right-1 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-emerald-500 border border-white"></span>
       </div>
     </div>
 
-    <!-- 2. Prisma (Top-Right: X=82%, Y=29%) -->
-    <div class="absolute top-[29%] left-[82%] -translate-x-1/2 -translate-y-1/2 z-20 group/orm">
-      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface/90 shadow-xs group-hover/orm:border-emerald-400 group-hover/orm:scale-105 transition-transform duration-200 backdrop-blur-md">
-        <PrismaLogo width={15} height={15} />
-        <span class="text-[10px] font-mono font-bold text-text-main">Prisma</span>
-        <span class="absolute -left-1 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-emerald-400 border border-bg-surface"></span>
+    <!-- ── CARDS DERECHAS: ORM SERVICES ── -->
+    <!-- Card Superior: Drizzle ORM -->
+    <div class="absolute top-[68px] left-[230px] -translate-y-1/2 z-20 group/orm">
+      <div class="relative w-[92px] h-[58px] rounded-2xl bg-zinc-900/95 dark:bg-zinc-950/95 border border-emerald-500/40 shadow-lg shadow-emerald-500/20 px-3 py-2 flex items-center gap-2 transition-transform duration-300 group-hover/orm:scale-105 group-hover/orm:border-emerald-400 select-none backdrop-blur-md">
+        <!-- Left docking port dot -->
+        <span class="absolute -left-1 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-emerald-400 border border-zinc-900"></span>
+        <DrizzleLogo width={20} height={20} />
+        <span class="text-[11px] font-mono font-bold text-white tracking-tight">Drizzle</span>
       </div>
     </div>
 
-    <!-- 3. SQLx (Bottom-Left: X=18%, Y=75%) -->
-    <div class="absolute top-[75%] left-[18%] -translate-x-1/2 -translate-y-1/2 z-20 group/orm">
-      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface/90 shadow-xs group-hover/orm:border-[#00ADD8] group-hover/orm:scale-105 transition-transform duration-200 backdrop-blur-md">
-        <img src="/logos/rust.svg" alt="Rust" class="w-3.5 h-3.5 object-contain" />
-        <span class="text-[10px] font-mono font-bold text-text-main">SQLx</span>
-        <span class="absolute -right-1 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[#00ADD8] border border-bg-surface"></span>
+    <!-- Card Inferior: Prisma ORM -->
+    <div class="absolute top-[162px] left-[230px] -translate-y-1/2 z-20 group/orm">
+      <div class="relative w-[92px] h-[58px] rounded-2xl bg-zinc-900/95 dark:bg-zinc-950/95 border border-cyan-500/40 shadow-lg shadow-cyan-500/20 px-3 py-2 flex items-center gap-2 transition-transform duration-300 group-hover/orm:scale-105 group-hover/orm:border-cyan-400 select-none backdrop-blur-md">
+        <!-- Left docking port dot -->
+        <span class="absolute -left-1 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-cyan-400 border border-zinc-900"></span>
+        <PrismaLogo width={18} height={18} />
+        <span class="text-[11px] font-mono font-bold text-white tracking-tight">Prisma</span>
       </div>
     </div>
 
-    <!-- 4. Alembic (Bottom-Right: X=82%, Y=75%) -->
-    <div class="absolute top-[75%] left-[82%] -translate-x-1/2 -translate-y-1/2 z-20 group/orm">
-      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface/90 shadow-xs group-hover/orm:border-emerald-400 group-hover/orm:scale-105 transition-transform duration-200 backdrop-blur-md">
-        <img src="/logos/python.svg" alt="Python" class="w-3.5 h-3.5 object-contain" />
-        <span class="text-[10px] font-mono font-bold text-text-main">Alembic</span>
-        <span class="absolute -left-1 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-emerald-400 border border-bg-surface"></span>
-      </div>
+    <!-- Multi-ORM Additional Support Pill -->
+    <div class="absolute bottom-1 right-2 sm:right-3 z-20 flex items-center gap-1 px-2 py-0.5 rounded-full border border-border-subtle/70 bg-bg-surface/85 backdrop-blur-md shadow-xs select-none">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+      <span class="text-[8.5px] font-mono text-text-muted font-medium">+ SQLx & Alembic</span>
     </div>
+
   </div>
 
   <!-- Card Copy -->
@@ -227,11 +200,11 @@ const { lang: _lang = 'es' } = Astro.props;
     transition: stroke-width 0.3s ease;
   }
 
-  .branch-t1 {
+  .line-main {
     animation-delay: 0.1s;
   }
 
-  .branch-t2 {
+  .line-branch {
     animation-delay: 0.35s;
   }
 
@@ -241,36 +214,12 @@ const { lang: _lang = 'es' } = Astro.props;
     }
   }
 
-  .db-ring-1 {
-    animation: db-rotate 28s linear infinite;
-    transform-origin: 170px 120px;
-    will-change: transform;
-  }
-
-  .db-ring-2 {
-    animation: db-rotate-reverse 38s linear infinite;
-    transform-origin: 170px 120px;
-    will-change: transform;
-  }
-
-  @keyframes db-rotate {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-
-  @keyframes db-rotate-reverse {
-    from { transform: rotate(360deg); }
-    to { transform: rotate(0deg); }
-  }
-
   .koko-db-wrapper:hover .circuit-trace {
-    stroke-width: 1.8;
+    stroke-width: 2;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .circuit-trace,
-    .db-ring-1,
-    .db-ring-2 {
+    .circuit-trace {
       animation: none !important;
       stroke-dashoffset: 0 !important;
     }
