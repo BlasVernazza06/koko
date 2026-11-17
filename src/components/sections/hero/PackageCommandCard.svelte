@@ -102,8 +102,8 @@
     {/each}
   </div>
 
-  <!-- Minimal Terminal Console Pill -->
-  <div class="w-full max-w-md flex items-center justify-between gap-3 bg-bg-surface backdrop-blur-xl border border-border-subtle rounded-full px-4 py-2 shadow-xs hover:border-brand-primary/40 group/cmd">
+  <!-- Minimal Terminal Console Pill (Fixed height locked to match top pill, zero vertical expansion) -->
+  <div class="w-full max-w-md h-[42px] sm:h-[44px] flex items-center justify-between gap-3 bg-bg-surface backdrop-blur-xl border border-border-subtle rounded-full px-4 shadow-xs hover:border-brand-primary/40 group/cmd">
     <div class="flex items-center gap-2.5 min-w-0 flex-1 pl-1 font-mono">
       <span class="text-brand-primary font-bold select-none text-xs sm:text-sm">$</span>
       <code class="text-xs sm:text-[13px] text-text-main font-semibold tracking-tight select-all truncate">
@@ -111,19 +111,19 @@
       </code>
     </div>
 
-    <!-- Integrated sleek copy button -->
+    <!-- Integrated sleek copy button with fixed height (zero height variance) -->
     <button
       type="button"
       onclick={copyInstallCommand}
       aria-label={lang === 'es' ? 'Copiar' : 'Copy'}
-      class="flex items-center gap-1.5 px-3 py-3 text-xs font-bold transition-transform duration-150 cursor-pointer active:scale-95 select-none shrink-0
+      class="flex items-center gap-1.5 h-7 px-2.5 sm:px-3 text-xs font-bold transition-transform duration-150 cursor-pointer active:scale-95 select-none shrink-0
         {isCopied 
           ? ' text-emerald-400' 
           : ''}"
     >
       {#if isCopied}
         <Check size={11} class="text-emerald-400 check-icon-anim shrink-0 stroke-[2.5]" />
-        <span class="text-xs copied-text-anim">{lang === 'es' ? 'Copiado' : 'Copied'}</span>
+        <span class="text-xs copied-text-anim leading-none">{lang === 'es' ? 'Copiado' : 'Copied'}</span>
       {:else}
         <Copy size={12} class="text-text-muted group-hover/cmd:text-text-main shrink-0 {hasCopied ? 'copy-icon-anim' : ''}" />
       {/if}
