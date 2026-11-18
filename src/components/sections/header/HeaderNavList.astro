@@ -82,11 +82,12 @@ const currentLang = lang || (Astro.url.pathname.startsWith('/en') ? 'en' : 'es')
 </nav>
 
 <style>
-  /* ─── 1. Resting Nav Pill (Pseudo-element background) ─────────────────── */
+  /* ─── 1. Nav Pill Surface (Maintained on hover) ───────────────────────── */
   /*
-    In resting state, this ::before renders the clean rounded pill.
-    When any dropdown tab is hovered, this pill border fades out so it does
-    not clash or create double lines around the tab.
+    The nav pill maintains its surface (background & subtle border) both in
+    resting and hovered state. Inactive items (like FAQ) rest comfortably
+    inside the pill, while the active tab elevates and seamlessly bridges
+    into the modal below with the concave scoops.
   */
   .header-nav-container::before {
     content: '';
@@ -96,14 +97,9 @@ const currentLang = lang || (Astro.url.pathname.startsWith('/en') ? 'en' : 'es')
     background: var(--badge-bg);
     border: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-xs, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
-    transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     z-index: 0;
     pointer-events: none;
-  }
-
-  .header-nav-container:has(.has-dropdown:hover)::before,
-  .header-nav-container:has(.has-dropdown:focus-within)::before {
-    opacity: 0;
   }
 
   /* ─── 2. Interactive Trigger / Connected Tab ─────────────────────────── */
@@ -122,6 +118,8 @@ const currentLang = lang || (Astro.url.pathname.startsWith('/en') ? 'en' : 'es')
     background: var(--bg-elevated);
     border: 1px solid var(--border-elevated);
     border-bottom: 1px solid var(--bg-elevated);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
     margin-top: -1px;
     height: calc(100% + 2px);
     z-index: 60;

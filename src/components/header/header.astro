@@ -84,6 +84,13 @@ const currentLang = Astro.url.pathname.startsWith('/en') ? 'en' : 'es';
       height: 7.5rem;
     }
   }
+
+  /* Maintain feathered backdrop blur when hovering or interacting with dropdowns */
+  #main-header:hover .site-nav-backdrop,
+  #main-header:has(.has-dropdown:hover) .site-nav-backdrop,
+  #main-header:has(.has-dropdown:focus-within) .site-nav-backdrop {
+    opacity: 1 !important;
+  }
 </style>
 
 <script>
