@@ -93,7 +93,7 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
                   return (
                     <div class="flex gap-2.5 text-sm text-text-muted leading-relaxed pl-1 py-0.5">
                       <span class="text-brand-primary select-none font-bold shrink-0">✓</span>
-                      <span><strong class="text-text-main" set:html={formatDocText(boldPart, lang)} />:<span set:html={formatDocText(restPart, lang)} /></span>
+                      <span><strong class="text-text-main font-semibold" set:html={formatDocText(boldPart, lang)} />:<span set:html={formatDocText(restPart, lang)} /></span>
                     </div>
                   );
                 }
@@ -104,6 +104,30 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
                   </div>
                 );
               }
+
+              const numMatch = p.match(/^(\d+)\.\s+(.*)/s);
+              if (numMatch) {
+                const num = numMatch[1] + '.';
+                const content = numMatch[2];
+                const colonIndex = content.indexOf(':');
+                if (colonIndex !== -1) {
+                  const titlePart = content.slice(0, colonIndex);
+                  const restPart = content.slice(colonIndex + 1);
+                  return (
+                    <div class="flex items-start gap-2.5 text-sm text-text-muted leading-relaxed pl-1 py-0.5">
+                      <span class="text-brand-primary font-bold font-mono select-none shrink-0">{num}</span>
+                      <span><strong class="text-text-main font-semibold" set:html={formatDocText(titlePart, lang)} />:<span set:html={formatDocText(restPart, lang)} /></span>
+                    </div>
+                  );
+                }
+                return (
+                  <div class="flex items-start gap-2.5 text-sm text-text-muted leading-relaxed pl-1 py-0.5">
+                    <span class="text-brand-primary font-bold font-mono select-none shrink-0">{num}</span>
+                    <span set:html={formatDocText(content, lang)} />
+                  </div>
+                );
+              }
+
               return <p class="text-sm text-text-muted leading-relaxed" set:html={formatDocText(p, lang)} />;
             })}
           </div>
@@ -166,9 +190,53 @@ const basePath = lang === 'es' ? '/docs' : '/en/docs';
                     </a>
                   </h3>
                   <div class="space-y-2">
-                    {nested.body.map((np) => (
-                      <p class="text-xs sm:text-sm text-text-muted leading-relaxed" set:html={formatDocText(np, lang)} />
-                    ))}
+                    {nested.body.map((np) => {
+                      if (np.startsWith('• ')) {
+                        const content = np.slice(2);
+                        const colonIndex = content.indexOf(':');
+                        if (colonIndex !== -1) {
+                          const boldPart = content.slice(0, colonIndex);
+                          const restPart = content.slice(colonIndex + 1);
+                          return (
+                            <div class="flex gap-2.5 text-xs sm:text-sm text-text-muted leading-relaxed pl-1 py-0.5">
+                              <span class="text-brand-primary select-none font-bold shrink-0">✓</span>
+                              <span><strong class="text-text-main font-semibold" set:html={formatDocText(boldPart, lang)} />:<span set:html={formatDocText(restPart, lang)} /></span>
+                            </div>
+                          );
+                        }
+                        return (
+                          <div class="flex gap-2.5 text-xs sm:text-sm text-text-muted leading-relaxed pl-1 py-0.5">
+                            <span class="text-brand-primary select-none font-bold shrink-0">✓</span>
+                            <span set:html={formatDocText(content, lang)} />
+                          </div>
+                        );
+                      }
+
+                      const numMatch = np.match(/^(\d+)\.\s+(.*)/s);
+                      if (numMatch) {
+                        const num = numMatch[1] + '.';
+                        const content = numMatch[2];
+                        const colonIndex = content.indexOf(':');
+                        if (colonIndex !== -1) {
+                          const titlePart = content.slice(0, colonIndex);
+                          const restPart = content.slice(colonIndex + 1);
+                          return (
+                            <div class="flex items-start gap-2.5 text-xs sm:text-sm text-text-muted leading-relaxed pl-1 py-0.5">
+                              <span class="text-brand-primary font-bold font-mono select-none shrink-0">{num}</span>
+                              <span><strong class="text-text-main font-semibold" set:html={formatDocText(titlePart, lang)} />:<span set:html={formatDocText(restPart, lang)} /></span>
+                            </div>
+                          );
+                        }
+                        return (
+                          <div class="flex items-start gap-2.5 text-xs sm:text-sm text-text-muted leading-relaxed pl-1 py-0.5">
+                            <span class="text-brand-primary font-bold font-mono select-none shrink-0">{num}</span>
+                            <span set:html={formatDocText(content, lang)} />
+                          </div>
+                        );
+                      }
+
+                      return <p class="text-xs sm:text-sm text-text-muted leading-relaxed" set:html={formatDocText(np, lang)} />;
+                    })}
                   </div>
 
                   {nested.table && <DocTable table={nested.table} lang={lang} />}
