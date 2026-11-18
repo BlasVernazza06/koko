@@ -11,64 +11,153 @@ const currentLang = lang || (Astro.url.pathname.startsWith('/en') ? 'en' : 'es')
 ---
 
 <nav 
-  class="header-nav-container flex items-center gap-5 sm:gap-6 px-4 py-1.5 rounded-full bg-badge-bg border border-border-subtle shadow-xs select-none relative"
+  class="header-nav-container flex items-center h-9 px-1 rounded-full select-none relative"
 >
-  <!-- Docs with Mega Dropdown -->
-  <div class="relative group py-1 has-dropdown">
+  <!-- Docs with Connected Tab & Mega Dropdown -->
+  <div class="relative group has-dropdown h-full flex items-center">
+    <!-- Left Concave Scoop SVG (Inverted Fillet) -->
+    <svg class="nav-scoop nav-scoop-left" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M 0,12 A 12,12 0 0,0 12,0 L 12,12 Z" fill="var(--bg-elevated)" />
+      <path d="M 0,12 A 12,12 0 0,0 12,0" stroke="var(--border-elevated)" stroke-width="1" />
+    </svg>
+
     <a 
       href={currentLang === 'es' ? '/docs' : '/en/docs'}
-      class="nav-link text-[13px] font-medium text-text-main flex items-center gap-1.5 cursor-pointer relative py-0.5"
+      class="nav-link text-[13px] font-medium text-text-main/80 group-hover:text-text-main flex items-center gap-1.5 cursor-pointer relative px-3 py-1.5 transition-colors duration-150"
     >
       <span class="lang-es">Docs</span>
       <span class="lang-en">Docs</span>
-      <svg class="w-3 h-3 opacity-60 group-hover:rotate-180 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <svg class="w-3 h-3 opacity-60 group-hover:opacity-100 group-hover:rotate-180 transition-all duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
       </svg>
     </a>
+
+    <!-- Right Concave Scoop SVG (Inverted Fillet) -->
+    <svg class="nav-scoop nav-scoop-right" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M 0,0 A 12,12 0 0,0 12,12 L 0,12 Z" fill="var(--bg-elevated)" />
+      <path d="M 0,0 A 12,12 0 0,0 12,12" stroke="var(--border-elevated)" stroke-width="1" />
+    </svg>
     
     <NavDocsMegaMenu currentLang={currentLang} />
   </div>
 
-  <!-- FAQ Link -->
-  <div class="relative py-1 group">
+  <!-- FAQ Link (Simple Navigation) -->
+  <div class="relative h-full flex items-center px-3">
     <a 
       href={currentLang === 'es' ? '/#faq' : '/en/#faq'}
-      class="nav-link text-[13px] font-medium text-text-main py-0.5 relative block"
+      class="nav-link text-[13px] font-medium text-text-main/80 hover:text-text-main transition-colors duration-150 block"
     >
       <span class="lang-es">FAQ</span>
       <span class="lang-en">FAQ</span>
     </a>
   </div>
 
-  <!-- Recetas with Mega Dropdown -->
-  <div class="relative group py-1 has-dropdown">
+  <!-- Recetas with Connected Tab & Mega Dropdown -->
+  <div class="relative group has-dropdown h-full flex items-center">
+    <!-- Left Concave Scoop SVG (Inverted Fillet) -->
+    <svg class="nav-scoop nav-scoop-left" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M 0,12 A 12,12 0 0,0 12,0 L 12,12 Z" fill="var(--bg-elevated)" />
+      <path d="M 0,12 A 12,12 0 0,0 12,0" stroke="var(--border-elevated)" stroke-width="1" />
+    </svg>
+
     <a 
       href={currentLang === 'es' ? '/builder#recipes-section' : '/en/builder#recipes-section'}
-      class="nav-link text-[13px] font-medium text-text-main flex items-center gap-1.5 cursor-pointer relative py-0.5"
+      class="nav-link text-[13px] font-medium text-text-main/80 group-hover:text-text-main flex items-center gap-1.5 cursor-pointer relative px-3 py-1.5 transition-colors duration-150"
     >
       <span class="lang-es">Recetas</span>
       <span class="lang-en">Showcase</span>
-      <svg class="w-3 h-3 opacity-60 group-hover:rotate-180 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <svg class="w-3 h-3 opacity-60 group-hover:opacity-100 group-hover:rotate-180 transition-all duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
       </svg>
     </a>
+
+    <!-- Right Concave Scoop SVG (Inverted Fillet) -->
+    <svg class="nav-scoop nav-scoop-right" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M 0,0 A 12,12 0 0,0 12,12 L 0,12 Z" fill="var(--bg-elevated)" />
+      <path d="M 0,0 A 12,12 0 0,0 12,12" stroke="var(--border-elevated)" stroke-width="1" />
+    </svg>
     
     <NavRecipesMegaMenu currentLang={currentLang} />
   </div>
 </nav>
 
 <style>
-  /* On hover of a trigger, the link gets full contrast */
-  .group:hover .nav-link {
-    color: var(--text-main);
+  /* ─── 1. Resting Nav Pill (Pseudo-element background) ─────────────────── */
+  /*
+    In resting state, this ::before renders the clean rounded pill.
+    When any dropdown tab is hovered, this pill border fades out so it does
+    not clash or create double lines around the tab.
+  */
+  .header-nav-container::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: var(--badge-bg);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-xs, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+    transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 0;
+    pointer-events: none;
   }
 
-  /* Nav dropdown: starts invisible slightly below, slides up on hover */
+  .header-nav-container:has(.has-dropdown:hover)::before,
+  .header-nav-container:has(.has-dropdown:focus-within)::before {
+    opacity: 0;
+  }
+
+  /* ─── 2. Interactive Trigger / Connected Tab ─────────────────────────── */
+  .has-dropdown {
+    z-index: 10;
+    border: 1px solid transparent;
+    border-bottom: 1px solid transparent;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    transition: background 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .has-dropdown:hover,
+  .has-dropdown:focus-within {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-elevated);
+    border-bottom: 1px solid var(--bg-elevated);
+    margin-top: -1px;
+    height: calc(100% + 2px);
+    z-index: 60;
+  }
+
+  /* ─── 3. Inverted Concave Scoops (Fillets) ───────────────────────────── */
+  .nav-scoop {
+    position: absolute;
+    bottom: -1px;
+    width: 12px;
+    height: 12px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 60;
+  }
+
+  .nav-scoop-left {
+    right: 100%;
+  }
+
+  .nav-scoop-right {
+    left: 100%;
+  }
+
+  .has-dropdown:hover > .nav-scoop,
+  .has-dropdown:focus-within > .nav-scoop {
+    opacity: 1;
+  }
+
+  /* ─── 4. Nav Dropdown Animation & Zero-Gap Flush Alignment ──────────── */
   :global(.nav-dropdown) {
     pointer-events: none !important;
     visibility: hidden !important;
     opacity: 0 !important;
-    transform: translate3d(-50%, 8px, 0) scale(0.97);
+    transform: translate3d(-50%, -4px, 0) scale(0.98);
     transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1),
                 transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
                 visibility 0.18s cubic-bezier(0.16, 1, 0.3, 1);
@@ -85,42 +174,6 @@ const currentLang = lang || (Astro.url.pathname.startsWith('/en') ? 'en' : 'es')
     visibility: visible !important;
     opacity: 1 !important;
     transform: translate3d(-50%, 0, 0) scale(1);
-  }
-
-  /* 
-    Connection bridge: a thin strip the same bg-color as the dropdown panel
-    that "covers" the bottom border of the nav pill above, making nav + dropdown
-    look like one connected piece visually.
-  */
-  :global(.nav-dropdown > .nav-dropdown-inner) {
-    position: relative;
-  }
-
-  :global(.nav-dropdown > .nav-dropdown-inner::before) {
-    content: '';
-    position: absolute;
-    top: -8px;
-    left: 50%;
-    transform: translateX(-50%);
-    /* Width matches the trigger text area roughly */
-    width: 80px;
-    height: 9px;
-    /* Same bg as the dropdown panel, covering the gap + nav border */
-    background: var(--bg-elevated);
-    z-index: 1;
-    border-radius: 0;
-  }
-
-  /* Invisible hover bridge across the gap so hover stays active */
-  .has-dropdown::after {
-    content: '';
-    position: absolute;
-    bottom: -10px;
-    left: -4px;
-    right: -4px;
-    height: 12px;
-    background: transparent;
-    z-index: 55;
   }
 
   @media (prefers-reduced-motion: reduce) {
