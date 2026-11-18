@@ -72,8 +72,8 @@
 <div class="grid grid-cols-1 md:grid-cols-12 gap-12 top-20 items-start w-full">
   <!-- Sidebar Navigation with Cute Sitting Mascot on top -->
   <div class="md:col-span-3 sticky top-24 flex flex-col items-center select-none">
-    <!-- Cute Koala perched on top of the categories list -->
-    <div class="mb-[-14px] z-20 pointer-events-none flex justify-center">
+    <!-- Cute Koala perched on top of the categories list (lifted cleanly to avoid card overlap) -->
+    <div class="mb-2 sm:mb-3 z-20 pointer-events-none flex justify-center">
       <picture>
         <source srcset="/koko-pensando-gif.webp" type="image/webp" />
         <img 
