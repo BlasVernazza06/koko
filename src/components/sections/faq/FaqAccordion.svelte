@@ -72,12 +72,12 @@
 <div class="grid grid-cols-1 md:grid-cols-12 gap-12 top-20 items-start w-full">
   <!-- Sidebar Navigation with Cute Sitting Mascot on top -->
   <div class="md:col-span-3 sticky top-24 flex flex-col items-center select-none">
-    <!-- Cute Koala perched on top of the categories list (lifted cleanly to avoid card overlap) -->
-    <div class="mb-2 sm:mb-3 z-20 pointer-events-none flex justify-center">
+    <!-- Cute Koala perched on top of the categories list -->
+    <div class="mb-[-14px] z-20 pointer-events-none flex justify-center">
       <picture>
-        <source srcset="/koko-pensando-gif.webp" type="image/webp" />
+        <source srcset="/koko-pensando-gif.webp?v=4" type="image/webp" />
         <img 
-          src="/koko-pensando-gif.gif" 
+          src="/koko-pensando-gif.gif?v=4" 
           alt="Koko pensando en las categorías" 
           class="w-24 sm:w-28 md:w-32 h-auto object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.12)] dark:drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out select-none" 
         />
