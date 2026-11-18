@@ -10,12 +10,48 @@ const { lang } = Astro.props;
 const currentLang = lang || (Astro.url.pathname.startsWith('/en') ? 'en' : 'es');
 ---
 
-<nav class="header-nav-container flex items-center gap-5 sm:gap-6 px-4 py-1.5 rounded-full bg-badge-bg border border-border-subtle shadow-xs select-none relative">
-  <!-- Docs with Mega Dropdown -->
-  <div class="relative group py-1 has-dropdown">
+<nav 
+  id="header-nav-list" 
+  class="header-nav-container relative flex items-center gap-1 sm:gap-1.5 px-2 py-1 rounded-2xl bg-badge-bg border border-border-subtle shadow-xs select-none backdrop-blur-md"
+  aria-label="Navegación principal"
+>
+  <!-- Inverted Radius (Folder Tab / Concave Fillets) Sliding Indicator -->
+  <div 
+    id="nav-tab-indicator" 
+    class="nav-tab-indicator pointer-events-none absolute bottom-0 z-0 opacity-0 transition-[transform,width,height,opacity] duration-220 ease-[cubic-bezier(0.16,1,0.3,1)]"
+    aria-hidden="true"
+  >
+    <!-- Tab Main Body -->
+    <div class="tab-body relative w-full h-full bg-bg-surface dark:bg-bg-elevated border-t border-l border-r border-border-subtle rounded-t-xl shadow-xs">
+      <!-- Left Inverted Concave Scoop -->
+      <svg 
+        class="tab-scoop tab-scoop-left absolute -bottom-px -left-[10px] w-[10px] h-[10px] pointer-events-none overflow-visible" 
+        viewBox="0 0 10 10" 
+        fill="none" 
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M 0 10 A 10 10 0 0 0 10 0 L 10 10 Z" class="scoop-fill" />
+        <path d="M 0 10 A 10 10 0 0 0 10 0" class="scoop-stroke" stroke-width="1" vector-effect="non-scaling-stroke" fill="none" />
+      </svg>
+
+      <!-- Right Inverted Concave Scoop -->
+      <svg 
+        class="tab-scoop tab-scoop-right absolute -bottom-px -right-[10px] w-[10px] h-[10px] pointer-events-none overflow-visible" 
+        viewBox="0 0 10 10" 
+        fill="none" 
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M 0 0 A 10 10 0 0 0 10 10 L 0 10 Z" class="scoop-fill" />
+        <path d="M 0 0 A 10 10 0 0 0 10 10" class="scoop-stroke" stroke-width="1" vector-effect="non-scaling-stroke" fill="none" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Tab 1: Docs with Mega Dropdown -->
+  <div class="relative group has-dropdown nav-tab-item z-10">
     <a 
       href={currentLang === 'es' ? '/docs' : '/en/docs'}
-      class="text-[13px] font-medium text-text-main flex items-center gap-1.5 cursor-pointer relative py-0.5"
+      class="text-[13px] font-medium text-text-muted hover:text-text-main flex items-center gap-1.5 cursor-pointer relative py-1 px-3 sm:px-3.5 rounded-lg transition-colors duration-150"
     >
       <span class="lang-es">Docs</span>
       <span class="lang-en">Docs</span>
@@ -27,22 +63,28 @@ const currentLang = lang || (Astro.url.pathname.startsWith('/en') ? 'en' : 'es')
     <NavDocsMegaMenu currentLang={currentLang} />
   </div>
 
-  <!-- FAQ Link -->
-  <div class="relative py-1 group">
+  <!-- Divider 1 -->
+  <span class="nav-divider h-3 w-px bg-border-subtle/70 pointer-events-none select-none z-10" aria-hidden="true"></span>
+
+  <!-- Tab 2: FAQ Link -->
+  <div class="relative group nav-tab-item z-10">
     <a 
       href={currentLang === 'es' ? '/#faq' : '/en/#faq'}
-      class="text-[13px] font-medium text-text-main py-0.5 relative block"
+      class="text-[13px] font-medium text-text-muted hover:text-text-main py-1 px-3 sm:px-3.5 relative block rounded-lg transition-colors duration-150"
     >
       <span class="lang-es">FAQ</span>
       <span class="lang-en">FAQ</span>
     </a>
   </div>
 
-  <!-- Recetas with Mega Dropdown -->
-  <div class="relative group py-1 has-dropdown">
+  <!-- Divider 2 -->
+  <span class="nav-divider h-3 w-px bg-border-subtle/70 pointer-events-none select-none z-10" aria-hidden="true"></span>
+
+  <!-- Tab 3: Recetas with Mega Dropdown -->
+  <div class="relative group has-dropdown nav-tab-item z-10">
     <a 
       href={currentLang === 'es' ? '/builder#recipes-section' : '/en/builder#recipes-section'}
-      class="text-[13px] font-medium text-text-main flex items-center gap-1.5 cursor-pointer relative py-0.5"
+      class="text-[13px] font-medium text-text-muted hover:text-text-main flex items-center gap-1.5 cursor-pointer relative py-1 px-3 sm:px-3.5 rounded-lg transition-colors duration-150"
     >
       <span class="lang-es">Recetas</span>
       <span class="lang-en">Showcase</span>
@@ -56,6 +98,23 @@ const currentLang = lang || (Astro.url.pathname.startsWith('/en') ? 'en' : 'es')
 </nav>
 
 <style>
+  /* Inverted corner scoops styling with dynamic theme tokens */
+  .scoop-fill {
+    fill: var(--bg-surface);
+  }
+
+  :global(.dark) .scoop-fill {
+    fill: var(--bg-elevated);
+  }
+
+  .scoop-stroke {
+    stroke: var(--border-subtle);
+  }
+
+  .nav-tab-indicator {
+    will-change: transform, width, height, opacity;
+  }
+
   /* Nav dropdown animations with crisp font rasterization */
   :global(.nav-dropdown) {
     pointer-events: none !important;
@@ -91,4 +150,68 @@ const currentLang = lang || (Astro.url.pathname.startsWith('/en') ? 'en' : 'es')
     background: transparent;
     z-index: 55;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-tab-indicator {
+      transition: none !important;
+    }
+  }
 </style>
+
+<script>
+  function initNavHoverTabs() {
+    const nav = document.getElementById('header-nav-list');
+    const indicator = document.getElementById('nav-tab-indicator');
+    if (!nav || !indicator) return;
+
+    const items = nav.querySelectorAll<HTMLElement>('.nav-tab-item');
+    let leaveTimeout: ReturnType<typeof setTimeout> | null = null;
+
+    const setIndicatorToItem = (item: HTMLElement) => {
+      if (leaveTimeout) {
+        clearTimeout(leaveTimeout);
+        leaveTimeout = null;
+      }
+
+      const navRect = nav.getBoundingClientRect();
+      const itemRect = item.getBoundingClientRect();
+
+      const left = itemRect.left - navRect.left;
+      const width = itemRect.width;
+      // Tab height extends smoothly to the bottom baseline
+      const height = navRect.height - 2;
+
+      indicator.style.width = `${width}px`;
+      indicator.style.height = `${height}px`;
+      indicator.style.transform = `translate3d(${left}px, 0, 0)`;
+      indicator.style.opacity = '1';
+    };
+
+    items.forEach((item) => {
+      item.addEventListener('mouseenter', () => setIndicatorToItem(item));
+      item.addEventListener('focusin', () => setIndicatorToItem(item));
+    });
+
+    nav.addEventListener('mouseleave', () => {
+      leaveTimeout = setTimeout(() => {
+        indicator.style.opacity = '0';
+      }, 70);
+    });
+
+    nav.addEventListener('focusout', (e) => {
+      if (!nav.contains(e.relatedTarget as Node)) {
+        indicator.style.opacity = '0';
+      }
+    });
+  }
+
+  // Lifecycle listeners for initial load and Astro client transitions
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNavHoverTabs);
+  } else {
+    initNavHoverTabs();
+  }
+
+  document.addEventListener('astro:page-load', initNavHoverTabs);
+  document.addEventListener('astro:after-swap', initNavHoverTabs);
+</script>
