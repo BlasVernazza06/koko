@@ -83,14 +83,12 @@ export const enDocsData: DocSection[] = [
         "pre": "# Bootstrap default production recipe (SaaS Starter with Next.js + Drizzle + Better-Auth)\nkoko init my-saas -d\n\n# Bootstrap specific blueprint recipe\nkoko init my-app -r pern\n\n# Bootstrap custom manual stack with flags\nkoko init my-api -f none -b express --database postgres --orm drizzle -p pnpm --git yes"
       }
     ],
-    "badge": "Essential"
   },
   {
     "id": "whats-new-v21",
     "title": "What's New in v2.1",
     "subtitle": "Discover the latest native scaffolding capabilities, MCP server, dependency auto-healing, and testing.",
     "category": "Introduction",
-    "badge": "v2.1",
     "isHighlighted": true,
     "content": [
       {
@@ -231,7 +229,6 @@ export const enDocsData: DocSection[] = [
         ]
       }
     ],
-    "badge": "v2.1"
   },
   {
     "id": "tui-wizard",
@@ -316,7 +313,6 @@ export const enDocsData: DocSection[] = [
     "title": "Database CLI (koko db)",
     "subtitle": "Automated database provisioning for PostgreSQL, MySQL, and MongoDB with ready-to-use Docker containers.",
     "category": "CLI & Workflows",
-    "badge": "v2.1",
     "content": [
       {
         "anchorId": "db-overview",
@@ -584,14 +580,12 @@ export const enDocsData: DocSection[] = [
         "pre": "┌  Koko Doctor · Comprehensive System Diagnostics\n│\n│  ◆  Configuration     ·  koko.config.json synchronized\n│  ◆  Package Manager   ·  pnpm workspace valid\n│  ◆  Services Telemetry·  Docker Compose healthy (Port 5432 accessible)\n│  ◆  Environment       ·  2 missing keys in .env\n│     ! [MISSING]  BETTER_AUTH_SECRET\n│     ! [MISSING]  STRIPE_SECRET_KEY\n│  ◆  Database Ping     ·  PostgreSQL handshake successful (3ms)\n│\n└  Run \"koko doctor --fix\" to auto-generate missing secrets and update manifest."
       }
     ],
-    "badge": "v2.1"
   },
   {
     "id": "testing",
     "title": "Testing Frameworks",
     "subtitle": "Out-of-the-box test runner integration featuring Vitest, Jest, Playwright, Cypress, and Pytest.",
     "category": "CLI & Workflows",
-    "badge": "v2.1",
     "content": [
       {
         "anchorId": "testing-overview",
@@ -680,7 +674,6 @@ export const enDocsData: DocSection[] = [
     "title": "Native MCP Server (koko mcp)",
     "subtitle": "Native Model Context Protocol integration to empower AI agent workflows directly inside your development loop.",
     "category": "AI & Agent Ecosystem",
-    "badge": "v2.1",
     "content": [
       {
         "anchorId": "mcp-overview",
@@ -770,7 +763,6 @@ export const enDocsData: DocSection[] = [
     "title": "Official Agent Plugin",
     "subtitle": "Extend Koko with official ecosystem plugins, provider connections, and developer automations.",
     "category": "AI & Agent Ecosystem",
-    "badge": "v2.1",
     "content": [
       {
         "anchorId": "plugin-ecosystem",
@@ -813,7 +805,6 @@ export const enDocsData: DocSection[] = [
     "title": "Modular AI Skills Engine (koko skills)",
     "subtitle": "Modular AI capabilities designed to audit code, refactor architectures, and elevate team efficiency.",
     "category": "AI & Agent Ecosystem",
-    "badge": "v2.1",
     "content": [
       {
         "anchorId": "skills-overview",
@@ -1194,7 +1185,6 @@ export const enDocsData: DocSection[] = [
         "pre": "{\n  \"defaultDirectory\": \"C:\\\\Projects\\\\Apps\",\n  \"telemetry\": false,\n  \"theme\": \"dark\"\n}"
       }
     ],
-    "badge": "v2.1"
   },
   {
     "id": "recipes-deep-dive",
