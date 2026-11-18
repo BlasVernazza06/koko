@@ -69,19 +69,32 @@ Formato: `<tipo>(<alcance>): <descripción imperativa en minúsculas>`
 
 ## 🛡️ 3. Gates de Validación Pre-Merge & Pre-Commit
 
-Antes de mergear cualquier subrama a `next`, o `next` a `main`, es mandatorio ejecutar y aprobar:
+Para optimizar tiempo y consumo de recursos, dividimos la validación en dos niveles:
 
-1. **Gate de Diagnóstico de Tipos**:
-   ```bash
-   npm run typecheck
-   ```
-2. **Gate de Tests Unitarios**:
-   ```bash
-   npm run test
-   ```
-3. **Gate de Compilación de Producción**:
-   ```bash
-   npm run build
-   ```
-4. **Gate de Limpieza de Archivos**:
-   - Verificar `git status` para evitar commitear archivos efímeros o secretos.
+### A. Fast-Path (Desarrollo Local y Commits en Subramas / `next`):
+Ejecuta diagnósticos y tests unitarios en un **único comando encadenado**:
+```bash
+npm run check:fast
+```
+*(No ejecutar `npm run build` en commits cotidianos; ahorra ~35 segundos y miles de tokens en logs).*
+
+### B. Full-Gate (Merges Finales a `main` y Releases):
+Antes de integrar en `main` o desplegar en producción:
+```bash
+npm run check:fast && npm run build
+```
+
+---
+
+## ⚡ 4. Protocolo de Eficiencia & Ahorro de Tokens (Fast-Commit)
+
+Para evitar consumo innecesario de tokens del LLM y reducir latencia:
+
+1. **Ejecución en Un Solo Turno (Single-Turn Batch):**
+   - Cuando el usuario pida gestionar o commitear cambios ("encargate de los cambios", "commitea", etc.), la IA debe validar (`npm run check:fast`) y ejecutar los commits en una **única secuencia encadenada**, sin suspenderse ni enviar mensajes intermedios innecesarios.
+2. **Cohesión Lógica vs. Micro-Atomización:**
+   - No dividir un refactor o feature en 5+ micro-commits si forman parte del mismo cambio funcional. Agrupar de 1 a 3 commits cohesivos con responsabilidades claras (ej: `feat(ui)` + `test(ui)`).
+3. **Comandos Concisos (Quiet & Summary Output):**
+   - Usar `git status -s` y `git diff --stat`. Evitar volcados de diffs completos que colapsen el context window.
+4. **Higiene Inmediata:**
+   - Verificar siempre que no se incluyan archivos temporales, builds locales (`dist/`) ni artefactos de agentes en `.gitignore`.

@@ -12,7 +12,8 @@
     "astro": "astro",
     "typecheck": "astro check",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check:fast": "astro check && vitest run"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
