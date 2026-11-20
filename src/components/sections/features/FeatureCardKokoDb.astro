@@ -47,12 +47,6 @@ const data = featuresData.db;
         </filter>
       </defs>
 
-      <!-- Junction Halo Field -->
-      <circle cx="170" cy="115" r="45" fill="url(#junctionHalo)" />
-
-      <!-- Concentric Orbital Halo around Plug Node -->
-      <circle cx="170" cy="115" r="32" stroke="var(--brand-primary)" stroke-opacity="0.2" stroke-width="1.2" stroke-dasharray="3 4" />
-
       <!-- ── TIER 1: Koko DB (X=115, Y=115) to Junction (X=170, Y=115) ── -->
       <path 
         id="path-koko-to-plug"
@@ -109,16 +103,15 @@ const data = featuresData.db;
 
     <!-- ── CARD IZQUIERDA: KOKO DB SOURCE CARD ── -->
     <div class="absolute top-1/2 left-[20%] -translate-x-1/2 -translate-y-1/2 z-20 group/db">
-      <div class="relative flex flex-col items-center justify-center w-20 h-20 rounded-2xl bg-white dark:bg-white text-zinc-950 p-2 shadow-xl shadow-brand-primary/10 border border-white/60 select-none group-hover/db:scale-105 transition-transform duration-300">
+      <div class="relative flex flex-col items-center justify-center w-25 h-25 select-none group-hover/db:scale-105 transition-transform duration-300">
         <!-- Logo Koko -->
         <img 
-          src="/koko-pensando-sin-fondo.webp" 
+          src="/koko-db.jpg" 
           alt="Koko DB Logo" 
-          class="w-10 h-10 object-contain drop-shadow-xs mb-0.5" 
+          class="w-max h-max object-contain drop-shadow-xs mb-0.5" 
           loading="lazy"
         />
         <span class="text-[10px] font-bold tracking-tight text-zinc-900 leading-none">koko db</span>
-        <span class="text-[8px] font-semibold text-zinc-500 tracking-tighter mt-0.5">CLI Engine</span>
       </div>
     </div>
 
@@ -128,11 +121,6 @@ const data = featuresData.db;
         <div class="rotate-90 text-brand-primary">
           <Plug size={20} strokeWidth={2.4} />
         </div>
-        <!-- Live status ping -->
-        <span class="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 border border-white"></span>
-        </span>
       </div>
     </div>
 

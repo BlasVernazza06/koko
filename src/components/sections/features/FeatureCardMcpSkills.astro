@@ -1,11 +1,9 @@
 ---
 import {
-  SvglCursorLogo as CursorLogo,
   SvglClaudeAILogo as ClaudeLogo,
-  SvglGitHubCopilotLogo as CopilotLogo,
-  SvglFigmaLogo as FigmaLogo,
-  SvglLinearLogo as LinearLogo,
-  SvglPostgreSQLLogo as PostgresLogo
+  SvglGeminiLogo as GeminiLogo,
+  SvglOpenAILogo as ChatGptLogo,
+  SvglDeepSeekLogo as DeepSeekLogo
 } from '@selemondev/svgl-svelte';
 import { Settings } from '@lucide/svelte';
 import FeatureCardBase from './FeatureCardBase.astro';
@@ -17,290 +15,204 @@ interface Props {
 
 const { lang = 'es' } = Astro.props;
 const data = featuresData.mcp;
+
+// Coordinates for the 9x5 architectural grid matrix (Pitch: 30px, Tile: 26px, rx: 5px)
+const gridCols = [50, 80, 110, 140, 170, 200, 230, 260, 290];
+const gridRows = [50, 80, 110, 140, 170];
+
+// Highlighted matrix cells for architectural depth (similar to reference UI)
+const isPrimaryShaded = (cx: number, cy: number) => 
+  (cx === 140 && cy === 80) || (cx === 200 && cy === 140) || (cx === 110 && cy === 50) || (cx === 230 && cy === 170);
+
+const isSecondaryShaded = (cx: number, cy: number) => 
+  (cx === 200 && cy === 80) || (cx === 110 && cy === 140) || (cx === 260 && cy === 110);
 ---
 
 <FeatureCardBase data={data} lang={lang}>
-  <!-- Card Visual: MCP stdio Protocol & Multi-Agent Network -->
-  <div slot="visual" class="mcp-network-wrapper relative w-full aspect-[340/220] mb-6 flex items-center justify-center select-none overflow-visible">
+  <!-- Card Visual: MCP Multi-Agent Network -->
+  <div slot="visual" class="mcp-network-wrapper relative w-full aspect-[340/220] mb-6 flex items-center justify-center select-none overflow-hidden">
     
-    <!-- Status Telemetry Badge (Top Center) -->
-    <div class="absolute top-0.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-border-subtle/80 bg-bg-surface/90 dark:bg-[#15171e]/90 shadow-xs backdrop-blur-md whitespace-nowrap">
-      <span class="relative flex h-1.5 w-1.5">
-        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-        <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400"></span>
-      </span>
-      <span class="text-[9px] font-semibold text-text-muted">koko mcp <span class="text-brand-primary font-bold">• stdio protocol</span></span>
-    </div>
+    <!-- Ultra-diffused ambient violet core halo (zero sharp edges, perfectly diffused) -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-36 bg-brand-primary/18 dark:bg-brand-primary/22 blur-lg rounded-full pointer-events-none"></div>
 
-    <!-- Ambient Core Radiance Aura -->
-    <div class="absolute top-[47.7%] left-[50%] -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-brand-primary/14 dark:bg-brand-primary/20 blur-2xl rounded-full pointer-events-none"></div>
-
-    <!-- SVG Circuit Matrix & Connection Lines (viewBox 0 0 340 220) -->
+    <!-- SVG Architecture: Feathered Grid Matrix & Circuit Traces (viewBox 0 0 340 220) -->
     <svg 
-      class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" 
+      class="absolute inset-0 w-full h-full pointer-events-none" 
       viewBox="0 0 340 220" 
-      preserveAspectRatio="none"
+      preserveAspectRatio="xMidYMid meet"
       fill="none" 
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        <!-- Gradients for connector lines -->
-        <linearGradient id="mcpTraceGradLeft" x1="68" y1="56" x2="142" y2="105" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="var(--brand-secondary)" stop-opacity="0.85" />
-          <stop offset="100%" stop-color="var(--brand-primary)" stop-opacity="0.95" />
-        </linearGradient>
+        <!-- Soft Elliptical Mask for Grid (disolving cleanly in all directions without any cut line) -->
+        <mask id="mcpGridSoftMask" maskUnits="userSpaceOnUse" x="0" y="0" width="340" height="220">
+          <radialGradient 
+            id="mcpGridVignetteGrad" 
+            cx="170" 
+            cy="110" 
+            r="125" 
+            gradientUnits="userSpaceOnUse"
+            gradientTransform="translate(170, 110) scale(1.15, 0.72) translate(-170, -110)"
+          >
+            <stop offset="0%" stop-color="white" stop-opacity="1" />
+            <stop offset="35%" stop-color="white" stop-opacity="0.95" />
+            <stop offset="65%" stop-color="white" stop-opacity="0.6" />
+            <stop offset="88%" stop-color="white" stop-opacity="0.2" />
+            <stop offset="100%" stop-color="white" stop-opacity="0" />
+          </radialGradient>
+          <rect width="340" height="220" fill="url(#mcpGridVignetteGrad)" />
+        </mask>
 
-        <linearGradient id="mcpTraceGradRight" x1="272" y1="56" x2="198" y2="105" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="var(--brand-secondary)" stop-opacity="0.85" />
-          <stop offset="100%" stop-color="var(--brand-primary)" stop-opacity="0.95" />
-        </linearGradient>
-
-        <!-- Orbital Ring Gradient -->
-        <linearGradient id="mcpOrbitRingGrad" x1="104" y1="105" x2="236" y2="105" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="var(--brand-secondary)" stop-opacity="0.2" />
-          <stop offset="50%" stop-color="var(--brand-primary)" stop-opacity="0.75" />
-          <stop offset="100%" stop-color="var(--brand-secondary)" stop-opacity="0.2" />
-        </linearGradient>
-
-        <!-- Radial Aura for MCP Core -->
-        <radialGradient id="mcpHubAura" cx="170" cy="105" r="55" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="var(--brand-primary)" stop-opacity="0.28" />
-          <stop offset="70%" stop-color="var(--brand-secondary)" stop-opacity="0.08" />
-          <stop offset="100%" stop-color="transparent" stop-opacity="0" />
-        </radialGradient>
-
-        <!-- Glow filter for travelling energy pulses -->
+        <!-- Glow filter for kinetic energy pulses -->
         <filter id="mcpPulseGlow" x="-50%" y="-50%" width="200%" height="200%">
           <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="var(--brand-primary)" flood-opacity="0.9" />
         </filter>
-
-        <!-- Background Architectural Grid Pattern -->
-        <pattern id="mcpTiles" width="32" height="32" patternUnits="userSpaceOnUse">
-          <rect x="1.5" y="1.5" width="29" height="29" rx="4" fill="none" stroke="currentColor" stroke-width="0.8" class="text-border-subtle/25 dark:text-white/[0.035]" />
-        </pattern>
       </defs>
 
-      <!-- ── BACKGROUND MODULAR GRID TILES ── -->
-      <rect x="10" y="14" width="320" height="192" fill="url(#mcpTiles)" />
-      
-      <!-- Subtle highlighted matrix cells -->
-      <rect x="138" y="78" width="29" height="29" rx="4" fill="var(--brand-primary)" fill-opacity="0.06" />
-      <rect x="170" y="110" width="29" height="29" rx="4" fill="var(--brand-secondary)" fill-opacity="0.05" />
-      <rect x="74" y="46" width="29" height="29" rx="4" fill="var(--brand-primary)" fill-opacity="0.04" />
-      <rect x="234" y="46" width="29" height="29" rx="4" fill="var(--brand-primary)" fill-opacity="0.04" />
-      <rect x="74" y="142" width="29" height="29" rx="4" fill="var(--brand-secondary)" fill-opacity="0.04" />
-      <rect x="234" y="142" width="29" height="29" rx="4" fill="var(--brand-secondary)" fill-opacity="0.04" />
-
-      <!-- Central Aura Field -->
-      <circle cx="170" cy="105" r="55" fill="url(#mcpHubAura)" />
-
-      <!-- ── TILTED 3D ORBITAL ELLIPSE ── -->
-      <ellipse 
-        cx="170" 
-        cy="105" 
-        rx="64" 
-        ry="23" 
-        transform="rotate(-15 170 105)" 
-        stroke="url(#mcpOrbitRingGrad)" 
-        stroke-width="1.2" 
-        stroke-dasharray="3 4" 
-        class="mcp-orbit-ring" 
-        fill="none" 
-      />
-
-      <!-- Orbit Sparkles / Crosshairs -->
-      <g transform="translate(114, 114)">
-        <path d="M -3 0 H 3 M 0 -3 V 3" stroke="var(--brand-primary)" stroke-width="1.3" stroke-linecap="round" />
-        <circle cx="0" cy="0" r="1.2" fill="var(--brand-primary)" />
+      <!-- ── ARCHITECTURAL GRID OF ROUNDED SQUARES ── -->
+      <!-- Contained within 37px safe margins with continuous radial feathering: ZERO horizontal/vertical cuts -->
+      <g mask="url(#mcpGridSoftMask)">
+        {gridCols.map((cx) =>
+          gridRows.map((cy) => {
+            const primary = isPrimaryShaded(cx, cy);
+            const secondary = isSecondaryShaded(cx, cy);
+            
+            return (
+              <rect
+                x={cx - 13}
+                y={cy - 13}
+                width="26"
+                height="26"
+                rx="5"
+                class="stroke-brand-primary/25 dark:stroke-brand-primary/20"
+                stroke-width="0.85"
+                fill={primary ? "var(--brand-primary)" : secondary ? "var(--brand-secondary)" : "none"}
+                fill-opacity={primary ? "0.07" : secondary ? "0.05" : "0"}
+              />
+            );
+          })
+        )}
       </g>
-      <g transform="translate(226, 96)">
-        <path d="M -3 0 H 3 M 0 -3 V 3" stroke="var(--brand-secondary)" stroke-width="1.3" stroke-linecap="round" />
-        <circle cx="0" cy="0" r="1.2" fill="var(--brand-secondary)" />
-      </g>
-
-      <!-- Orbiting Energy Particle along Ellipse -->
-      <circle r="2" fill="var(--brand-primary)" filter="url(#mcpPulseGlow)">
-        <animateMotion 
-          dur="5s" 
-          repeatCount="indefinite" 
-          path="M 170 82 A 64 23 -15 1 1 169.9 82 Z" 
-        />
-      </circle>
 
       <!-- ── ORTHOGONAL CIRCUIT TRACES ── -->
-      <!-- Trace 1: Cursor → Hub -->
-      <path 
-        id="trace-cursor"
-        d="M 68 56 V 88 H 142" 
-        class="circuit-trace" 
-        stroke="url(#mcpTraceGradLeft)" 
-        stroke-width="1.5" 
-        stroke-linecap="round" 
-        stroke-linejoin="round"
-      />
-      <circle cx="68" cy="88" r="2.2" fill="var(--brand-secondary)" />
-      <circle cx="142" cy="88" r="2.2" fill="var(--brand-primary)" />
-
-      <!-- Trace 2: Claude → Hub -->
+      <!-- Connecting dead-center with the 4 satellite nodes and the hub -->
+      
+      <!-- Trace 1: Claude (95, 50) -> Hub Top (140, 80) -->
       <path 
         id="trace-claude"
-        d="M 272 56 V 88 H 198" 
+        d="M 95 50 H 140 V 80" 
         class="circuit-trace" 
-        stroke="url(#mcpTraceGradRight)" 
+        stroke="var(--brand-primary)" 
         stroke-width="1.5" 
         stroke-linecap="round" 
         stroke-linejoin="round"
       />
-      <circle cx="272" cy="88" r="2.2" fill="var(--brand-secondary)" />
-      <circle cx="198" cy="88" r="2.2" fill="var(--brand-primary)" />
+      <circle cx="140" cy="50" r="2.2" fill="var(--brand-primary)" />
+      <circle cx="140" cy="80" r="2.2" fill="var(--brand-primary)" />
 
-      <!-- Trace 3: Copilot → Hub -->
+      <!-- Trace 2: Gemini (235, 50) -> Hub Right (200, 95) -->
       <path 
-        id="trace-copilot"
-        d="M 66 105 H 142" 
+        id="trace-gemini"
+        d="M 235 50 V 95 H 200" 
         class="circuit-trace" 
-        stroke="url(#mcpTraceGradLeft)" 
-        stroke-width="1.5" 
-        stroke-linecap="round" 
-      />
-      <circle cx="142" cy="105" r="2.2" fill="var(--brand-primary)" />
-
-      <!-- Trace 4: Figma → Hub -->
-      <path 
-        id="trace-figma"
-        d="M 274 105 H 198" 
-        class="circuit-trace" 
-        stroke="url(#mcpTraceGradRight)" 
-        stroke-width="1.5" 
-        stroke-linecap="round" 
-      />
-      <circle cx="198" cy="105" r="2.2" fill="var(--brand-primary)" />
-
-      <!-- Trace 5: Linear → Hub -->
-      <path 
-        id="trace-linear"
-        d="M 68 154 V 122 H 142" 
-        class="circuit-trace" 
-        stroke="url(#mcpTraceGradLeft)" 
+        stroke="var(--brand-primary)" 
         stroke-width="1.5" 
         stroke-linecap="round" 
         stroke-linejoin="round"
       />
-      <circle cx="68" cy="122" r="2.2" fill="var(--brand-secondary)" />
-      <circle cx="142" cy="122" r="2.2" fill="var(--brand-primary)" />
+      <circle cx="235" cy="95" r="2.2" fill="var(--brand-primary)" />
+      <circle cx="200" cy="95" r="2.2" fill="var(--brand-primary)" />
 
-      <!-- Trace 6: Postgres → Hub -->
+      <!-- Trace 3: ChatGPT (65, 130) -> Hub Left (140, 110) -->
       <path 
-        id="trace-postgres"
-        d="M 272 154 V 122 H 198" 
+        id="trace-chatgpt"
+        d="M 65 130 H 110 V 110 H 140" 
         class="circuit-trace" 
-        stroke="url(#mcpTraceGradRight)" 
+        stroke="var(--brand-primary)" 
         stroke-width="1.5" 
         stroke-linecap="round" 
         stroke-linejoin="round"
       />
-      <circle cx="272" cy="122" r="2.2" fill="var(--brand-secondary)" />
-      <circle cx="198" cy="122" r="2.2" fill="var(--brand-primary)" />
+      <circle cx="110" cy="130" r="2.2" fill="var(--brand-primary)" />
+      <circle cx="110" cy="110" r="2.2" fill="var(--brand-primary)" />
+      <circle cx="140" cy="110" r="2.2" fill="var(--brand-primary)" />
 
-      <!-- ── KINETIC ENERGY PULSES ── -->
-      <circle r="2.5" fill="var(--brand-primary)" filter="url(#mcpPulseGlow)">
-        <animateMotion dur="2.4s" repeatCount="indefinite" begin="0s">
-          <mpath href="#trace-cursor" />
-        </animateMotion>
-      </circle>
+      <!-- Trace 4: DeepSeek (235, 160) -> Hub Right (200, 125) -->
+      <path 
+        id="trace-deepseek"
+        d="M 235 160 V 125 H 200" 
+        class="circuit-trace" 
+        stroke="var(--brand-primary)" 
+        stroke-width="1.5" 
+        stroke-linecap="round" 
+        stroke-linejoin="round"
+      />
+      <circle cx="235" cy="125" r="2.2" fill="var(--brand-primary)" />
+      <circle cx="200" cy="125" r="2.2" fill="var(--brand-primary)" />
 
-      <circle r="2.5" fill="var(--brand-secondary)" filter="url(#mcpPulseGlow)">
-        <animateMotion dur="2.4s" repeatCount="indefinite" begin="1.2s">
+      <!-- ── KINETIC ENERGY PULSES FLOWING TOWARDS HUB ── -->
+      <circle r="2.2" fill="var(--brand-primary)" filter="url(#mcpPulseGlow)">
+        <animateMotion dur="2.8s" repeatCount="indefinite" begin="0s">
           <mpath href="#trace-claude" />
         </animateMotion>
       </circle>
 
-      <circle r="2.5" fill="var(--brand-primary)" filter="url(#mcpPulseGlow)">
-        <animateMotion dur="2.4s" repeatCount="indefinite" begin="0.4s">
-          <mpath href="#trace-copilot" />
+      <circle r="2.2" fill="var(--brand-primary)" filter="url(#mcpPulseGlow)">
+        <animateMotion dur="2.8s" repeatCount="indefinite" begin="1.4s">
+          <mpath href="#trace-gemini" />
         </animateMotion>
       </circle>
 
-      <circle r="2.5" fill="#A259FF" filter="url(#mcpPulseGlow)">
-        <animateMotion dur="2.4s" repeatCount="indefinite" begin="1.6s">
-          <mpath href="#trace-figma" />
+      <circle r="2.2" fill="var(--brand-primary)" filter="url(#mcpPulseGlow)">
+        <animateMotion dur="3.0s" repeatCount="indefinite" begin="0.7s">
+          <mpath href="#trace-chatgpt" />
         </animateMotion>
       </circle>
 
-      <circle r="2.5" fill="var(--brand-primary)" filter="url(#mcpPulseGlow)">
-        <animateMotion dur="2.4s" repeatCount="indefinite" begin="0.8s">
-          <mpath href="#trace-linear" />
-        </animateMotion>
-      </circle>
-
-      <circle r="2.5" fill="#336791" filter="url(#mcpPulseGlow)">
-        <animateMotion dur="2.4s" repeatCount="indefinite" begin="2.0s">
-          <mpath href="#trace-postgres" />
+      <circle r="2.2" fill="var(--brand-primary)" filter="url(#mcpPulseGlow)">
+        <animateMotion dur="3.0s" repeatCount="indefinite" begin="2.1s">
+          <mpath href="#trace-deepseek" />
         </animateMotion>
       </circle>
     </svg>
 
-    <!-- ── CENTRAL HUB TILE ── -->
-    <div class="absolute top-[47.7%] left-[50%] -translate-x-1/2 -translate-y-1/2 z-20 group/hub">
-      <div class="relative flex flex-col items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/95 dark:bg-[#13151b]/95 border-2 border-brand-primary/45 shadow-xl shadow-brand-primary/20 backdrop-blur-md ring-1 ring-inset ring-white/10 group-hover:scale-105 group-hover:border-brand-primary transition-all duration-300">
-        <div class="absolute inset-0 rounded-2xl bg-brand-primary/10 blur-sm pointer-events-none"></div>
-
+    <!-- ── CENTRAL HUB CARD ── -->
+    <!-- Elevated rounded square card with gear icon; static and solid without green dot -->
+    <div class="absolute top-[50%] left-[50%] -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
+      <div class="relative flex items-center justify-center w-14 h-14 sm:w-15 sm:h-15 rounded-2xl bg-white/95 dark:bg-[#13151b]/95 border-2 border-brand-primary/45 shadow-xl shadow-brand-primary/20 backdrop-blur-md ring-1 ring-inset ring-white/10">
+        <div class="absolute inset-0 rounded-2xl bg-brand-primary/10 blur-xs pointer-events-none"></div>
         <Settings size={28} class="text-brand-primary animate-spin-slow transition-transform" strokeWidth={2.2} />
-
-        <span class="absolute -bottom-1 -right-1 flex h-2.5 w-2.5">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 border-2 border-white dark:border-[#13151b]"></span>
-        </span>
       </div>
     </div>
 
-    <!-- ── 6 SATELLITE NODES WITH OFFICIAL BRAND TOKENS ── -->
-    <!-- 1. Cursor (Top-Left: 20%, 17.3%) -->
-    <div class="absolute top-[17.3%] left-[20%] -translate-x-1/2 -translate-y-1/2 z-20 group/sat flex flex-col items-center">
-      <div class="relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white dark:bg-white text-zinc-900 border border-slate-200/90 dark:border-white/50 shadow-lg shadow-black/20 dark:shadow-black/60 group-hover/sat:scale-115 group-hover/sat:ring-2 group-hover/sat:ring-brand-primary/60 transition-all duration-200 cursor-pointer">
-        <CursorLogo width={18} height={18} />
+    <!-- ── 4 SATELLITE NODES (STATIC, NO LABELS, NO HOVER JUMP) ── -->
+    
+    <!-- 1. Claude (Top-Left: 27.9%, 22.7%) -->
+    <div class="absolute top-[22.7%] left-[27.9%] -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none flex flex-col items-center">
+      <div class="relative flex items-center justify-center w-10.5 h-10.5 sm:w-11 sm:h-11 rounded-full bg-white dark:bg-white text-zinc-900 border border-slate-200/90 dark:border-white/60 shadow-lg shadow-black/10 dark:shadow-black/50">
+        <ClaudeLogo width={20} height={20} />
       </div>
-      <span class="text-[9px] font-semibold text-text-muted group-hover/sat:text-text-main transition-colors mt-0.5">Cursor</span>
     </div>
 
-    <!-- 2. Claude (Top-Right: 80%, 17.3%) -->
-    <div class="absolute top-[17.3%] left-[80%] -translate-x-1/2 -translate-y-1/2 z-20 group/sat flex flex-col items-center">
-      <div class="relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white dark:bg-white text-zinc-900 border border-slate-200/90 dark:border-white/50 shadow-lg shadow-black/20 dark:shadow-black/60 group-hover/sat:scale-115 group-hover/sat:ring-2 group-hover/sat:ring-brand-primary/60 transition-all duration-200 cursor-pointer">
-        <ClaudeLogo width={18} height={18} />
+    <!-- 2. Gemini (Top-Right: 69.1%, 22.7%) -->
+    <div class="absolute top-[22.7%] left-[69.1%] -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none flex flex-col items-center">
+      <div class="relative flex items-center justify-center w-10.5 h-10.5 sm:w-11 sm:h-11 rounded-full bg-white dark:bg-white text-zinc-900 border border-slate-200/90 dark:border-white/60 shadow-lg shadow-black/10 dark:shadow-black/50">
+        <GeminiLogo width={20} height={20} />
       </div>
-      <span class="text-[9px] font-semibold text-text-muted group-hover/sat:text-text-main transition-colors mt-0.5">Claude</span>
     </div>
 
-    <!-- 3. GitHub Copilot (Center-Left: 14.1%, 47.7%) -->
-    <div class="absolute top-[47.7%] left-[14.1%] -translate-x-1/2 -translate-y-1/2 z-20 group/sat flex flex-col items-center">
-      <div class="relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white dark:bg-white text-zinc-900 border border-slate-200/90 dark:border-white/50 shadow-lg shadow-black/20 dark:shadow-black/60 group-hover/sat:scale-115 group-hover/sat:ring-2 group-hover/sat:ring-brand-primary/60 transition-all duration-200 cursor-pointer">
-        <CopilotLogo width={18} height={18} />
+    <!-- 3. ChatGPT (Bottom-Left: 19.1%, 59.1%) -->
+    <div class="absolute top-[59.1%] left-[19.1%] -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none flex flex-col items-center">
+      <div class="relative flex items-center justify-center w-10.5 h-10.5 sm:w-11 sm:h-11 rounded-full bg-white dark:bg-white text-zinc-900 border border-slate-200/90 dark:border-white/60 shadow-lg shadow-black/10 dark:shadow-black/50">
+        <ChatGptLogo width={20} height={20} />
       </div>
-      <span class="text-[9px] font-semibold text-text-muted group-hover/sat:text-text-main transition-colors mt-0.5">Copilot</span>
     </div>
 
-    <!-- 4. Figma MCP (Center-Right: 85.9%, 47.7%) -->
-    <div class="absolute top-[47.7%] left-[85.9%] -translate-x-1/2 -translate-y-1/2 z-20 group/sat flex flex-col items-center">
-      <div class="relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white dark:bg-white text-zinc-900 border border-slate-200/90 dark:border-white/50 shadow-lg shadow-black/20 dark:shadow-black/60 group-hover/sat:scale-115 group-hover/sat:ring-2 group-hover/sat:ring-brand-primary/60 transition-all duration-200 cursor-pointer">
-        <FigmaLogo width={16} height={16} />
+    <!-- 4. DeepSeek (Bottom-Right: 69.1%, 72.7%) -->
+    <div class="absolute top-[72.7%] left-[69.1%] -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none flex flex-col items-center">
+      <div class="relative flex items-center justify-center w-10.5 h-10.5 sm:w-11 sm:h-11 rounded-full bg-white dark:bg-white text-zinc-900 border border-slate-200/90 dark:border-white/60 shadow-lg shadow-black/10 dark:shadow-black/50">
+        <DeepSeekLogo width={20} height={20} />
       </div>
-      <span class="text-[9px] font-semibold text-text-muted group-hover/sat:text-text-main transition-colors mt-0.5">Figma</span>
-    </div>
-
-    <!-- 5. Linear (Bottom-Left: 20%, 78.2%) -->
-    <div class="absolute top-[78.2%] left-[20%] -translate-x-1/2 -translate-y-1/2 z-20 group/sat flex flex-col items-center">
-      <div class="relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white dark:bg-white text-zinc-900 border border-slate-200/90 dark:border-white/50 shadow-lg shadow-black/20 dark:shadow-black/60 group-hover/sat:scale-115 group-hover/sat:ring-2 group-hover/sat:ring-brand-primary/60 transition-all duration-200 cursor-pointer">
-        <LinearLogo width={18} height={18} />
-      </div>
-      <span class="text-[9px] font-semibold text-text-muted group-hover/sat:text-text-main transition-colors mt-0.5">Linear</span>
-    </div>
-
-    <!-- 6. PostgreSQL (Bottom-Right: 80%, 78.2%) -->
-    <div class="absolute top-[78.2%] left-[80%] -translate-x-1/2 -translate-y-1/2 z-20 group/sat flex flex-col items-center">
-      <div class="relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white dark:bg-white text-zinc-900 border border-slate-200/90 dark:border-white/50 shadow-lg shadow-black/20 dark:shadow-black/60 group-hover/sat:scale-115 group-hover/sat:ring-2 group-hover/sat:ring-brand-primary/60 transition-all duration-200 cursor-pointer">
-        <PostgresLogo width={18} height={18} />
-      </div>
-      <span class="text-[9px] font-semibold text-text-muted group-hover/sat:text-text-main transition-colors mt-0.5">Postgres</span>
     </div>
 
   </div>
@@ -320,7 +232,7 @@ const data = featuresData.mcp;
   }
 
   .animate-spin-slow {
-    animation: spin 20s linear infinite;
+    animation: spin 24s linear infinite;
   }
 
   @keyframes spin {
@@ -332,28 +244,12 @@ const data = featuresData.mcp;
     }
   }
 
-  .mcp-orbit-ring {
-    animation: orbit-pulse 4s ease-in-out infinite alternate;
-  }
-
-  @keyframes orbit-pulse {
-    0% {
-      stroke-opacity: 0.4;
-    }
-    100% {
-      stroke-opacity: 0.85;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .circuit-trace {
       animation: none !important;
       stroke-dashoffset: 0 !important;
     }
     .animate-spin-slow {
-      animation: none !important;
-    }
-    .mcp-orbit-ring {
       animation: none !important;
     }
   }

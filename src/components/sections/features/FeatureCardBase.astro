@@ -14,14 +14,6 @@ const {
   overflow = 'overflow-hidden',
   lang: _lang = 'es',
 } = Astro.props;
-
-const accentBgMap: Record<string, string> = {
-  'brand-primary': 'bg-brand-primary',
-  'brand-secondary': 'bg-brand-secondary',
-  'emerald-500': 'bg-emerald-500',
-};
-
-const barColorClass = accentBgMap[data.accentColor] || 'bg-brand-primary';
 ---
 
 <div
@@ -49,7 +41,6 @@ const barColorClass = accentBgMap[data.accentColor] || 'bg-brand-primary';
   <!-- Card Standardized Footer / Copy -->
   <div class="mt-auto relative z-15 select-none">
     <div class="flex items-center gap-2 mb-2">
-      <div class={`w-1 h-4 rounded-full ${barColorClass}`}></div>
       <h3 class="text-base font-bold text-text-main">
         <span class="lang-es" lang="es">{data.title.es}</span>
         <span class="lang-en" lang="en">{data.title.en}</span>

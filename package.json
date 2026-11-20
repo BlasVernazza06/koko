@@ -13,7 +13,8 @@
     "typecheck": "astro check",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:fast": "astro check && vitest run"
+    "check:fast": "astro check && vitest run",
+    "generate:videos": "powershell -ExecutionPolicy Bypass -File scripts/generate-videos.ps1"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
