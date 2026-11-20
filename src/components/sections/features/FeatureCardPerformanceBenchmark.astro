@@ -1,9 +1,13 @@
 ---
+import FeatureCardBase from './FeatureCardBase.astro';
+import { featuresData } from '@/data/featuresData';
+
 interface Props {
   lang?: string;
 }
 
 const { lang = 'es' } = Astro.props;
+const data = featuresData.metrics;
 
 // Technologies comparison data with stacked pill proportions (Mint: Scaffolding & I/O, Blue: Runtime Boot)
 const techComparison = [
@@ -13,9 +17,9 @@ const techComparison = [
     fullName: 'Node.js CLI',
     logo: '/logos/nodejs.svg',
     time: '120ms',
-    heightPx: 112, // Visual height in px (out of 145px)
-    mintPercent: 66, // Scaffolding & I/O: 80ms
-    bluePercent: 34, // Runtime Boot: 40ms
+    heightPx: 112,
+    mintPercent: 66,
+    bluePercent: 34,
     runtime: '40ms',
     scaffolding: '80ms',
     memory: '~35MB',
@@ -29,9 +33,9 @@ const techComparison = [
     fullName: 'Go Engine (Koko)',
     logo: '/logos/go.svg',
     time: '1.2ms',
-    heightPx: 26, // Ultra-fast compact pill
-    mintPercent: 62, // Scaffolding: 0.8ms
-    bluePercent: 38, // Runtime: 0.4ms
+    heightPx: 26,
+    mintPercent: 62,
+    bluePercent: 38,
     runtime: '0.4ms',
     scaffolding: '0.8ms',
     memory: '~1.5MB',
@@ -45,9 +49,9 @@ const techComparison = [
     fullName: 'Rust CLI',
     logo: '/logos/rust.svg',
     time: '2.1ms',
-    heightPx: 38, // Fast pill
-    mintPercent: 60, // Scaffolding: 1.3ms
-    bluePercent: 40, // Runtime: 0.8ms
+    heightPx: 38,
+    mintPercent: 60,
+    bluePercent: 40,
     runtime: '0.8ms',
     scaffolding: '1.3ms',
     memory: '~2.4MB',
@@ -58,14 +62,9 @@ const techComparison = [
 ];
 ---
 
-<div class="md:col-span-3 group relative flex flex-col justify-between overflow-visible rounded-3xl border border-border-subtle bg-bg-surface/40 backdrop-blur-md p-6 sm:p-8 transition-[box-shadow,border-color] duration-300 hover:shadow-xl hover:shadow-brand-secondary/10 hover:border-brand-secondary/40">
-  <div class="absolute inset-0 rounded-3xl bg-gradient-to-tr from-brand-secondary/6 via-brand-primary/4 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none overflow-hidden"></div>
-  
-  <!-- Subtle background grid -->
-  <div class="absolute inset-0 opacity-[0.02] dark:opacity-[0.035] pointer-events-none bg-[radial-gradient(var(--color-border-subtle)_1px,transparent_1px)] bg-[size:16px_16px]"></div>
-  
+<FeatureCardBase data={data} lang={lang} overflow="overflow-visible">
   <!-- Visual Performance Mockup -->
-  <div class="relative w-full mb-6 flex flex-col justify-end select-none overflow-visible pt-2">
+  <div slot="visual" class="relative w-full mb-6 flex flex-col justify-end select-none overflow-visible pt-2">
     
     <!-- Top Header Label & Live Tag -->
     <div class="flex items-center justify-between mb-3 px-0.5">
@@ -75,7 +74,8 @@ const techComparison = [
           <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-primary"></span>
         </span>
         <span class="text-[11px] font-mono font-bold tracking-wider text-text-muted uppercase">
-          {lang === 'es' ? 'TIEMPO DE EJECUCIÓN' : 'EXECUTION TIME'}
+          <span class="lang-es" lang="es">TIEMPO DE EJECUCIÓN</span>
+          <span class="lang-en" lang="en">EXECUTION TIME</span>
         </span>
       </div>
     </div>
@@ -84,11 +84,11 @@ const techComparison = [
     <div class="flex items-center gap-3.5 mb-4 px-0.5 text-[10px] text-text-muted select-none">
       <div class="flex items-center gap-1.5">
         <span class="w-2.5 h-2.5 rounded-full bg-[#b8f0d3] dark:bg-[#9fe4c1] shadow-xs"></span>
-        <span>{lang === 'es' ? 'Scaffolding & I/O' : 'Scaffolding & I/O'}</span>
+        <span>Scaffolding & I/O</span>
       </div>
       <div class="flex items-center gap-1.5">
         <span class="w-2.5 h-2.5 rounded-full bg-[#70bbf8] dark:bg-[#5ca9f5] shadow-xs"></span>
-        <span>{lang === 'es' ? 'Runtime Engine' : 'Runtime Engine'}</span>
+        <span>Runtime Engine</span>
       </div>
     </div>
 
@@ -103,159 +103,98 @@ const techComparison = [
         <span class="leading-none">000ms</span>
       </div>
 
-      <!-- Main Chart & Badges Wrapper -->
-      <div class="relative flex-1 flex flex-col">
-        
-        <!-- Chart Area with Dashed Grid Lines -->
-        <div class="relative h-[145px] w-full">
-          
-          <!-- 4 Dashed Grid Lines -->
-          <div class="absolute inset-0 flex flex-col justify-between pointer-events-none">
-            <div class="border-b border-dashed border-border-subtle/70 dark:border-white/10 w-full"></div>
-            <div class="border-b border-dashed border-border-subtle/70 dark:border-white/10 w-full"></div>
-            <div class="border-b border-dashed border-border-subtle/70 dark:border-white/10 w-full"></div>
-            <div class="border-b border-dashed border-border-subtle/70 dark:border-white/10 w-full"></div>
-          </div>
+      <!-- Chart Bars Area with Grid Lines -->
+      <div class="relative flex-1 flex flex-col justify-end h-[145px]">
 
-          <!-- 3 Columns: Node.js, Go (Koko), Rust -->
-          <div class="relative h-full w-full grid grid-cols-3 items-end justify-items-center z-10">
-            {techComparison.map((tech) => {
-              const tooltipAlign = tech.id === 'node' 
-                ? 'left-0 sm:-left-2' 
-                : tech.id === 'rust' 
-                  ? 'right-0 sm:-right-2' 
-                  : 'left-1/2 -translate-x-1/2';
-
-              const arrowAlign = tech.id === 'node'
-                ? 'left-6'
-                : tech.id === 'rust'
-                  ? 'right-6'
-                  : 'left-1/2 -translate-x-1/2';
-
-              return (
-                <div class="group/bar relative flex flex-col items-center justify-end h-full w-full cursor-pointer">
-                  
-                  <!-- Stack & Tooltip Wrapper (Height matches the pill + time label) -->
-                  <div class="relative flex flex-col items-center justify-end">
-                    
-                    <!-- Floating Tooltip on Hover (Anchored right above each individual pill) -->
-                    <div class={`absolute bottom-[calc(100%+8px)] ${tooltipAlign} w-44 sm:w-48 p-3 bg-bg-surface/95 dark:bg-neutral-900/95 border border-border-subtle dark:border-neutral-800 rounded-2xl shadow-xl opacity-0 pointer-events-none group-hover/bar:opacity-100 group-hover/bar:pointer-events-auto transition-all duration-200 z-50 backdrop-blur-md`}>
-                      
-                      <!-- Caret / Arrow pointing down to the pill -->
-                      <div class={`absolute -bottom-1 ${arrowAlign} w-2 h-2 rotate-45 bg-bg-surface dark:bg-neutral-900 border-r border-b border-border-subtle dark:border-neutral-800`}></div>
-
-                      <div class="flex items-center gap-1.5 mb-1.5 pb-1 border-b border-border-subtle/60">
-                        <img src={tech.logo} alt="" class="w-3.5 h-3.5 object-contain" />
-                        <span class={`text-[11px] font-bold ${tech.isWinner ? 'text-[#00ADD8]' : 'text-text-main'}`}>
-                          {tech.fullName}
-                        </span>
-                      </div>
-                      
-                      <div class="flex flex-col gap-1 text-[10px] text-text-muted">
-                        <div class="flex justify-between items-center">
-                          <span class="flex items-center gap-1">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#b8f0d3] dark:bg-[#9fe4c1]"></span>
-                            {lang === 'es' ? 'Scaffolding:' : 'Scaffolding:'}
-                          </span>
-                          <span class="text-text-main font-semibold">{tech.scaffolding}</span>
-                        </div>
-                        <div class="flex justify-between items-center">
-                          <span class="flex items-center gap-1">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#70bbf8] dark:bg-[#5ca9f5]"></span>
-                            {lang === 'es' ? 'Runtime:' : 'Runtime:'}
-                          </span>
-                          <span class="text-text-main font-semibold">{tech.runtime}</span>
-                        </div>
-                        <div class="flex justify-between items-center">
-                          <span>{lang === 'es' ? 'Consumo RAM:' : 'Memory:'}</span>
-                          <span class="text-text-main font-semibold">{tech.memory}</span>
-                        </div>
-                        <div class="flex justify-between items-center pt-1 border-t border-border-subtle/40 text-text-main font-bold">
-                          <span>{lang === 'es' ? 'Tiempo total:' : 'Total time:'}</span>
-                          <span class={tech.isWinner ? 'text-[#00ADD8]' : 'text-text-main'}>
-                            {tech.time} {tech.isWinner ? '⚡' : ''}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Time indicator above pill -->
-                    <span class={`text-[11px] font-bold mb-1.5 transition-colors ${tech.isWinner ? 'text-[#00ADD8]' : 'text-text-muted ' + tech.hoverColor}`}>
-                      {tech.time}
-                    </span>
-
-                    <!-- The Stacked Capsule Pill Bar -->
-                    <div 
-                      class={`bar-pill relative w-12 sm:w-14 rounded-2xl overflow-hidden flex flex-col justify-end transition-all duration-300 ease-out  ${
-                        tech.isWinner 
-                          ? 'shadow-[0_0_24px_rgba(0,173,216,0.35)] ring-1 ring-[#00ADD8]/60 group-hover/bar:shadow-[0_0_30px_rgba(0,173,216,0.5)]' 
-                          : 'shadow-xs hover:shadow-md'
-                      }`}
-                      style={`height: ${tech.heightPx}px; animation-delay: ${tech.delay};`}
-                    >
-                      <!-- Mint Upper Segment (Scaffolding & I/O) -->
-                      <div 
-                        class="w-full bg-[#b8f0d3] dark:bg-[#9fe4c1] transition-colors"
-                        style={`height: ${tech.mintPercent}%;`}
-                      ></div>
-
-                      <!-- Sky Blue Lower Segment (Runtime Engine) -->
-                      <div 
-                        class={`w-full transition-colors ${tech.isWinner ? 'bg-[#00ADD8] dark:bg-[#00ADD8]' : 'bg-[#70bbf8] dark:bg-[#5ca9f5]'}`}
-                        style={`height: ${tech.bluePercent}%;`}
-                      ></div>
-                    </div>
-
-                  </div>
-
-                </div>
-              );
-            })}
-          </div>
-
+        <!-- Horizontal Guideline Dashes -->
+        <div class="absolute inset-0 flex flex-col justify-between pointer-events-none">
+          <div class="w-full border-b border-border-subtle/50 border-dashed"></div>
+          <div class="w-full border-b border-border-subtle/40 border-dashed"></div>
+          <div class="w-full border-b border-border-subtle/40 border-dashed"></div>
+          <div class="w-full border-b border-border-subtle/70"></div>
         </div>
 
-        <!-- Tech Badges Below Chart Grid (As it was originally) -->
-        <div class="grid grid-cols-3 justify-items-center pt-4 select-none">
-          <!-- Node.js Badge -->
-          <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg-surface/90 border border-border-subtle shadow-xs">
-            <img src="/logos/nodejs.svg" alt="Node.js" class="w-3.5 h-3.5 object-contain" />
-            <span class="text-[11px] font-medium text-text-muted">Node</span>
-          </div>
+        <!-- Bars Alignment Container -->
+        <div class="relative z-10 flex items-end justify-between px-3 sm:px-6 h-full pb-0.5">
+          {techComparison.map((tech) => (
+            <div class="flex flex-col items-center group/bar cursor-pointer relative" style={`animation-delay: ${tech.delay};`}>
+              
+              <!-- Hover Metric Tooltip Badge -->
+              <div class="opacity-0 group-hover/bar:opacity-100 transition-all duration-200 pointer-events-none absolute -top-12 z-30 flex flex-col items-center whitespace-nowrap">
+                <div class="px-2 py-1 rounded-md bg-zinc-900 dark:bg-zinc-800 text-white text-[10px] font-mono shadow-md border border-white/10 flex items-center gap-1.5">
+                  <span class="font-bold">{tech.time}</span>
+                  <span class="text-zinc-400">({tech.memory})</span>
+                </div>
+                <div class="w-1.5 h-1.5 rotate-45 bg-zinc-900 dark:bg-zinc-800 border-r border-b border-white/10 -mt-1"></div>
+              </div>
 
-          <!-- Go (Koko) Hero Badge -->
-          <div class="flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#00ADD8] text-white font-bold border border-[#0092b8] shadow-md shadow-[#00ADD8]/25 scale-105">
-            <img src="/logos/go.svg" alt="Go" class="w-3.5 h-3.5 object-contain brightness-0 invert" />
-            <span class="text-[11px]">Go (Koko)</span>
-          </div>
+              <!-- Top Time Value Label above pill -->
+              <span class={`text-[11px] font-mono font-bold mb-1.5 transition-colors ${tech.isWinner ? 'text-[#00ADD8] dark:text-[#38bdf8] font-black scale-105' : 'text-text-muted ' + tech.hoverColor}`}>
+                {tech.time}
+              </span>
 
-          <!-- Rust Badge -->
-          <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg-surface/90 border border-border-subtle shadow-xs">
-            <img src="/logos/rust.svg" alt="Rust" class="w-3.5 h-3.5 object-contain" />
-            <span class="text-[11px] font-semibold text-[#e05d44]">Rust</span>
-          </div>
+              <!-- Stacked Rounded Pill -->
+              <div 
+                class={`bar-pill relative w-11 sm:w-13 rounded-2xl flex flex-col overflow-hidden shadow-xs transition-transform duration-200 group-hover/bar:scale-[1.03] ${
+                  tech.isWinner 
+                    ? 'ring-2 ring-[#00ADD8]/70 shadow-lg shadow-[#00ADD8]/20' 
+                    : 'border border-border-subtle/80'
+                }`}
+                style={`height: ${tech.heightPx}px;`}
+              >
+                <!-- Upper Segment: Scaffolding & I/O (Mint) -->
+                <div 
+                  class="w-full bg-[#b8f0d3] dark:bg-[#9fe4c1] transition-opacity duration-200 group-hover/bar:brightness-105"
+                  style={`height: ${tech.mintPercent}%;`}
+                ></div>
+
+                <!-- Lower Segment: Runtime Boot (Soft Blue) -->
+                <div 
+                  class="w-full bg-[#70bbf8] dark:bg-[#5ca9f5] transition-opacity duration-200 group-hover/bar:brightness-105"
+                  style={`height: ${tech.bluePercent}%;`}
+                ></div>
+              </div>
+
+              <!-- Winner Indicator Sparkle Tag below Go -->
+              {tech.isWinner && (
+                <div class="absolute -bottom-5 flex items-center gap-0.5 text-[9px] font-bold text-[#00ADD8] dark:text-[#38bdf8] uppercase tracking-wider">
+                  <span>★</span>
+                  <span>100x</span>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
 
       </div>
     </div>
 
-  </div>
-  
-  <!-- Card Copy -->
-  <div class="mt-auto relative z-15 select-none">
-    <div class="flex items-center gap-2 mb-2">
-      <div class="w-1 h-4 bg-brand-secondary rounded-full"></div>
-      <h3 class="text-base font-bold text-text-main lang-es">Koko Métricas</h3>
-      <h3 class="text-base font-bold text-text-main lang-en">Koko Metrics</h3>
+    <!-- Bottom Tech Identity Pills -->
+    <div class="flex items-center justify-between w-full mt-7 pt-2 border-t border-border-subtle/50 pl-10 pr-2">
+      <div class="flex items-center justify-between w-full px-2 sm:px-4">
+        
+        <!-- Node.js Badge -->
+        <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg-surface/90 border border-border-subtle shadow-xs">
+          <img src="/logos/nodejs.svg" alt="Node.js" class="w-3.5 h-3.5 object-contain" />
+          <span class="text-[11px] font-semibold text-[#42b883]">Node.js</span>
+        </div>
+
+        <!-- Go Badge (Winner Highlighted) -->
+        <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00ADD8]/10 border border-[#00ADD8]/40 shadow-xs shadow-[#00ADD8]/10">
+          <img src="/logos/go.svg" alt="Go" class="w-4 h-4 object-contain" />
+          <span class="text-[11px] font-black text-[#00ADD8] tracking-tight">Go (Koko)</span>
+        </div>
+
+        <!-- Rust Badge -->
+        <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg-surface/90 border border-border-subtle shadow-xs">
+          <img src="/logos/rust.svg" alt="Rust" class="w-3.5 h-3.5 object-contain" />
+          <span class="text-[11px] font-semibold text-[#e05d44]">Rust</span>
+        </div>
+      </div>
+
     </div>
-    <p class="text-xs text-text-muted leading-relaxed lang-es">
-      Motor nativo en Go con arranque instantáneo en 1.2ms y ~1.5MB de RAM. Hasta 100x más rápido y eficiente que herramientas en Node.js.
-    </p>
-    <p class="text-xs text-text-muted leading-relaxed lang-en">
-      Native Go engine with instant 1.2ms startup and ~1.5MB RAM. Up to 100x faster and lighter than legacy Node.js scaffolding tools.
-    </p>
   </div>
-</div>
+</FeatureCardBase>
 
 <style>
   .bar-pill {
@@ -282,6 +221,3 @@ const techComparison = [
     }
   }
 </style>
-
-
-

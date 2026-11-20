@@ -1,0 +1,70 @@
+---
+import type { FeatureCardData } from '@/data/featuresData';
+
+interface Props {
+  data: FeatureCardData;
+  class?: string;
+  overflow?: 'overflow-hidden' | 'overflow-visible';
+  lang?: string;
+}
+
+const {
+  data,
+  class: className = '',
+  overflow = 'overflow-hidden',
+  lang: _lang = 'es',
+} = Astro.props;
+
+const accentBgMap: Record<string, string> = {
+  'brand-primary': 'bg-brand-primary',
+  'brand-secondary': 'bg-brand-secondary',
+  'emerald-500': 'bg-emerald-500',
+};
+
+const barColorClass = accentBgMap[data.accentColor] || 'bg-brand-primary';
+---
+
+<div
+  class={`${data.colSpan} group relative flex flex-col justify-between ${overflow} rounded-3xl border border-border-subtle bg-bg-surface/40 backdrop-blur-md p-6 sm:p-8 transition-[box-shadow,border-color] duration-300 hover:shadow-xl ${data.shadowHoverColor} ${data.borderHoverColor} ${className}`}
+>
+  <!-- Dynamic ambient card glow -->
+  <div
+    class={`absolute inset-0 bg-gradient-to-tr ${data.glowGradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none ${overflow === 'overflow-visible' ? 'rounded-3xl' : ''}`}
+  ></div>
+
+  <!-- Subtle circuit/radial grid background -->
+  <div
+    class="absolute inset-0 opacity-[0.025] dark:opacity-[0.04] pointer-events-none bg-[radial-gradient(var(--color-border-subtle)_1px,transparent_1px)] bg-[size:16px_16px]"
+  ></div>
+
+  <!-- Top decoration slot (e.g. mascot) -->
+  <slot name="top-badge" />
+
+  <!-- Main visual canvas slot -->
+  <slot name="visual" />
+
+  <!-- Default content slot -->
+  <slot />
+
+  <!-- Card Standardized Footer / Copy -->
+  <div class="mt-auto relative z-15 select-none">
+    <div class="flex items-center gap-2 mb-2">
+      <div class={`w-1 h-4 rounded-full ${barColorClass}`}></div>
+      <h3 class="text-base font-bold text-text-main">
+        <span class="lang-es" lang="es">{data.title.es}</span>
+        <span class="lang-en" lang="en">{data.title.en}</span>
+      </h3>
+      {data.badge && (
+        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border border-border-subtle bg-bg-surface/80 text-text-muted">
+          <span class="lang-es" lang="es">{data.badge.es}</span>
+          <span class="lang-en" lang="en">{data.badge.en}</span>
+        </span>
+      )}
+    </div>
+
+    <p class="text-xs text-text-muted leading-relaxed">
+      <span class="lang-es" lang="es">{data.description.es}</span>
+      <span class="lang-en" lang="en">{data.description.en}</span>
+    </p>
+  </div>
+</div>

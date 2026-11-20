@@ -7,23 +7,20 @@ import {
   SvglPostgreSQLLogo as PostgreSQLAstroComponent,
   SvglPrettierLogo as PrettierAstroComponent
 } from '@selemondev/svgl-svelte';
+import FeatureCardBase from './FeatureCardBase.astro';
+import { featuresData } from '@/data/featuresData';
 
 interface Props {
   lang?: string;
 }
 
-const { lang: _lang = 'es' } = Astro.props;
+const { lang = 'es' } = Astro.props;
+const data = featuresData.addons;
 ---
 
-<div class="md:col-span-2 group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border-subtle bg-bg-surface/40 backdrop-blur-md p-6 sm:p-8 transition-[box-shadow] duration-300 hover:shadow-xl hover:shadow-brand-primary/10 hover:border-brand-primary/40">
-  <!-- Ambient background glow -->
-  <div class="absolute inset-0 bg-gradient-to-tr from-brand-primary/8 via-transparent to-brand-secondary/6 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
-
-  <!-- Ambient subtle radial grid -->
-  <div class="absolute inset-0 opacity-[0.025] dark:opacity-[0.04] pointer-events-none bg-[radial-gradient(var(--color-border-subtle)_1px,transparent_1px)] bg-[size:16px_16px]"></div>
-
+<FeatureCardBase data={data} lang={lang}>
   <!-- Card Visual Mockup -->
-  <div class="addons-orbit-wrapper relative w-full aspect-[340/230] mb-6 flex items-center justify-center select-none overflow-visible">
+  <div slot="visual" class="addons-orbit-wrapper relative w-full aspect-[340/230] mb-6 flex items-center justify-center select-none overflow-visible">
     
     <!-- Radiant Halos & SVG Circuit Connections -->
     <svg 
@@ -34,11 +31,6 @@ const { lang: _lang = 'es' } = Astro.props;
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        <linearGradient id="orbitHalo1" x1="170" y1="65" x2="170" y2="165" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="var(--brand-primary)" stop-opacity="0.4" />
-          <stop offset="100%" stop-color="var(--brand-secondary)" stop-opacity="0.15" />
-        </linearGradient>
-
         <linearGradient id="circuitGradLeft" x1="50" y1="115" x2="170" y2="115" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="var(--brand-secondary)" stop-opacity="0.6" />
           <stop offset="100%" stop-color="var(--brand-primary)" stop-opacity="0.8" />
@@ -59,13 +51,7 @@ const { lang: _lang = 'es' } = Astro.props;
       <!-- Center Aura Field -->
       <circle cx="170" cy="115" r="75" fill="url(#centerAuraField)" />
 
-      <!-- Concentric Radiant Orbital Rings -->
-      <circle cx="170" cy="115" r="46" stroke="url(#orbitHalo1)" stroke-width="1.4" class="orbit-ring-1" />
-      <circle cx="170" cy="115" r="64" stroke="var(--brand-primary)" stroke-opacity="0.25" stroke-width="1.2" stroke-dasharray="4 4" class="orbit-ring-2" />
-      <circle cx="170" cy="115" r="84" stroke="var(--brand-secondary)" stroke-opacity="0.15" stroke-width="1" stroke-dasharray="2 6" class="orbit-ring-3" />
-      <circle cx="170" cy="115" r="104" stroke="var(--brand-primary)" stroke-opacity="0.08" stroke-width="0.8" />
-
-      <!-- Left Circuit Connection Paths (Connecting directly into pills) -->
+      <!-- Left Circuit Connection Paths -->
       <!-- Docker (Top-Left) → Center -->
       <path 
         id="path-docker"
@@ -94,7 +80,7 @@ const { lang: _lang = 'es' } = Astro.props;
         stroke-linecap="round" 
       />
 
-      <!-- Right Circuit Connection Paths (Connecting directly into pills) -->
+      <!-- Right Circuit Connection Paths -->
       <!-- BetterAuth (Top-Right) → Center -->
       <path 
         id="path-auth"
@@ -104,7 +90,7 @@ const { lang: _lang = 'es' } = Astro.props;
         stroke-width="1.6" 
         stroke-linecap="round" 
       />
-      <!-- PostgreSQL DB (Mid-Right) → Center (Connecting directly flush to DB card) -->
+      <!-- PostgreSQL DB (Mid-Right) → Center -->
       <path 
         id="path-db"
         d="M 272 115 L 195 115" 
@@ -122,84 +108,105 @@ const { lang: _lang = 'es' } = Astro.props;
         stroke-width="1.6" 
         stroke-linecap="round" 
       />
+
+      <!-- Dynamic Orbit Rings around Koko -->
+      <circle cx="170" cy="115" r="42" stroke="var(--brand-primary)" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="4 6" class="orbit-ring-1" />
+      <circle cx="170" cy="115" r="60" stroke="var(--brand-secondary)" stroke-opacity="0.2" stroke-width="1.2" stroke-dasharray="3 7" class="orbit-ring-2" />
+      <circle cx="170" cy="115" r="80" stroke="var(--brand-primary)" stroke-opacity="0.1" stroke-width="1" stroke-dasharray="2 8" class="orbit-ring-3" />
+
+      <!-- Energy Pulses travelling along circuits -->
+      <circle r="2.5" fill="var(--brand-secondary)" class="opacity-90">
+        <animateMotion dur="2.8s" repeatCount="indefinite" begin="0s">
+          <mpath href="#path-docker" />
+        </animateMotion>
+      </circle>
+      <circle r="2.5" fill="var(--brand-primary)" class="opacity-90">
+        <animateMotion dur="2.4s" repeatCount="indefinite" begin="0.4s">
+          <mpath href="#path-testing" />
+        </animateMotion>
+      </circle>
+      <circle r="2.5" fill="var(--brand-secondary)" class="opacity-90">
+        <animateMotion dur="3s" repeatCount="indefinite" begin="0.8s">
+          <mpath href="#path-cicd" />
+        </animateMotion>
+      </circle>
+      <circle r="2.5" fill="var(--brand-primary)" class="opacity-90">
+        <animateMotion dur="2.6s" repeatCount="indefinite" begin="0.2s">
+          <mpath href="#path-auth" />
+        </animateMotion>
+      </circle>
+      <circle r="2.5" fill="var(--brand-secondary)" class="opacity-90">
+        <animateMotion dur="2.2s" repeatCount="indefinite" begin="0.6s">
+          <mpath href="#path-db" />
+        </animateMotion>
+      </circle>
+      <circle r="2.5" fill="var(--brand-primary)" class="opacity-90">
+        <animateMotion dur="2.9s" repeatCount="indefinite" begin="1s">
+          <mpath href="#path-linting" />
+        </animateMotion>
+      </circle>
     </svg>
 
-    <!-- Center Mascot Core -->
-    <div class="absolute z-10 flex items-center justify-center pointer-events-none">
-      <div class="absolute w-28 h-28 rounded-full bg-brand-primary/20 blur-2xl pointer-events-none"></div>
+    <!-- Center Mascot (Koko the Koala) -->
+    <div class="relative z-10 flex items-center justify-center p-2 rounded-2xl bg-bg-surface/90 border border-border-subtle shadow-md backdrop-blur-md group-hover:scale-105 transition-transform duration-300">
       <img 
-        src="/koko-escribiendo.png" 
-        alt="Koko Escribiendo" 
-        class="w-24 h-24 sm:w-28 sm:h-28 object-contain filter drop-shadow-[0_6px_20px_rgba(90,79,196,0.35)] dark:drop-shadow-[0_6px_24px_rgba(155,141,247,0.4)] transition-transform duration-500 group-hover:scale-105 select-none" 
+        src="/koko-pensando-sin-fondo.webp" 
+        alt="Koko mascot" 
+        class="w-13 h-13 object-contain drop-shadow-md select-none pointer-events-none" 
+        loading="lazy"
       />
     </div>
 
-    <!-- ── SURROUNDING ADD-ON CAPSULES ── -->
-    
+    <!-- ── 6 SATELLITE ADDON PILLS ── -->
     <!-- 1. Docker (Left Top: X=16%, Y=20%) -->
     <div class="absolute left-[16%] top-[20%] -translate-x-1/2 -translate-y-1/2 z-20 group/addon">
-      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-transform duration-200">
-        <DockerAstroComponent width={17} height={17}/>
-        <span class="text-[10px]  font-bold text-text-main">Docker</span>
+      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface/95 dark:bg-bg-surface/95 shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200 backdrop-blur-md">
+        <DockerAstroComponent width={17} height={17} />
+        <span class="text-[10px] font-bold text-text-main">Docker</span>
       </div>
     </div>
 
     <!-- 2. Testing / Playwright (Left Mid: X=12%, Y=50%) -->
     <div class="absolute left-[12%] top-[50%] -translate-x-1/2 -translate-y-1/2 z-20 group/addon">
-      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-transform duration-200">
-        <PlaywrightAstroComponent width={17} height={17}/>
-        <span class="text-[10px]  font-bold text-text-main">Testing</span>
+      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface/95 dark:bg-bg-surface/95 shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200 backdrop-blur-md">
+        <PlaywrightAstroComponent width={17} height={17} />
+        <span class="text-[10px] font-bold text-text-main">Testing</span>
       </div>
     </div>
 
-    <!-- 3. CI/CD / GitHub (Left Bottom: X=16%, Y=80%) -->
+    <!-- 3. CI/CD / GitHub Actions (Left Bottom: X=16%, Y=80%) -->
     <div class="absolute left-[16%] top-[80%] -translate-x-1/2 -translate-y-1/2 z-20 group/addon">
-      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-transform duration-200">
-        <GitHubAstroComponent width={17} height={17}/>
-        <span class="text-[10px]  font-bold text-text-main">CI/CD</span>
+      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface/95 dark:bg-bg-surface/95 shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200 backdrop-blur-md">
+        <GitHubAstroComponent width={17} height={17} />
+        <span class="text-[10px] font-bold text-text-main">CI/CD</span>
       </div>
     </div>
 
     <!-- 4. Auth / BetterAuth (Right Top: X=84%, Y=20%) -->
     <div class="absolute right-[16%] top-[20%] translate-x-1/2 -translate-y-1/2 z-20 group/addon">
-      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-transform duration-200">
+      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface/95 dark:bg-bg-surface/95 shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200 backdrop-blur-md">
         <BetterAuthAstroComponent width={17} height={17}/>
-        <span class="text-[10px]  font-bold text-text-main">Auth</span>
+        <span class="text-[10px] font-bold text-text-main">Auth</span>
       </div>
     </div>
 
     <!-- 5. DB / PostgreSQL (Right Mid: X=88%, Y=50%) -->
     <div class="absolute right-[12%] top-[50%] translate-x-1/2 -translate-y-1/2 z-20 group/addon">
-      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-transform duration-200">
+      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface/95 dark:bg-bg-surface/95 shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200 backdrop-blur-md">
         <PostgreSQLAstroComponent width={17} height={17}/>
-        <span class="text-[10px]  font-bold text-text-main">DB</span>
+        <span class="text-[10px] font-bold text-text-main">DB</span>
       </div>
     </div>
 
     <!-- 6. Linting / Prettier (Right Bottom: X=84%, Y=80%) -->
     <div class="absolute right-[16%] top-[80%] translate-x-1/2 -translate-y-1/2 z-20 group/addon">
-      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-transform duration-200">
+      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface/95 dark:bg-bg-surface/95 shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200 backdrop-blur-md">
         <PrettierAstroComponent width={17} height={17}/>
-        <span class="text-[10px]  font-bold text-text-main">Linting</span>
+        <span class="text-[10px] font-bold text-text-main">Linting</span>
       </div>
     </div>
   </div>
-
-  <!-- Card Copy -->
-  <div class="mt-auto relative z-15 select-none">
-    <div class="flex items-center gap-2 mb-2">
-      <div class="w-1 h-4 bg-brand-secondary rounded-full"></div>
-      <h3 class="text-base font-bold text-text-main lang-es">Add-Ons</h3>
-      <h3 class="text-base font-bold text-text-main lang-en">Add-Ons</h3>
-    </div>
-    <p class="text-xs text-text-muted leading-relaxed lang-es">
-      El CLI permanece activo todo el ciclo de vida. Evoluciona la arquitectura e inyecta auth, bases de datos o componentes modularmente.
-    </p>
-    <p class="text-xs text-text-muted leading-relaxed lang-en">
-      The CLI is active throughout your project's lifecycle. Evolve your stack and inject database instances or components modularly.
-    </p>
-  </div>
-</div>
+</FeatureCardBase>
 
 <style>
   .circuit-trace {
@@ -255,4 +262,3 @@ const { lang: _lang = 'es' } = Astro.props;
     }
   }
 </style>
-

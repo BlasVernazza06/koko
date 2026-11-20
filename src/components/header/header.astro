@@ -106,13 +106,13 @@ const currentLang = Astro.url.pathname.startsWith('/en') ? 'en' : 'es';
 
         if (isRevealed) {
           header.classList.remove('-translate-y-full', 'opacity-0', 'pointer-events-none');
-          header.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+          header.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto', 'is-scrolled');
           if (backdrop) {
             backdrop.classList.remove('opacity-0');
             backdrop.classList.add('opacity-100');
           }
         } else {
-          header.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+          header.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto', 'is-scrolled');
           header.classList.add('-translate-y-full', 'opacity-0', 'pointer-events-none');
           if (backdrop) {
             backdrop.classList.remove('opacity-100');
@@ -125,11 +125,13 @@ const currentLang = Astro.url.pathname.startsWith('/en') ? 'en' : 'es';
         lastState = isScrolled;
 
         if (isScrolled) {
+          header.classList.add('is-scrolled');
           if (backdrop) {
             backdrop.classList.remove('opacity-0');
             backdrop.classList.add('opacity-100');
           }
         } else {
+          header.classList.remove('is-scrolled');
           if (backdrop) {
             backdrop.classList.remove('opacity-100');
             backdrop.classList.add('opacity-0');

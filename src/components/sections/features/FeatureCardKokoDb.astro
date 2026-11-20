@@ -2,23 +2,20 @@
 import DrizzleIcon from '@/components/icons/DrizzleIcon.svelte';
 import PrismaIcon from '@/components/icons/PrismaIcon.svelte';
 import { Plug } from '@lucide/svelte';
+import FeatureCardBase from './FeatureCardBase.astro';
+import { featuresData } from '@/data/featuresData';
 
 interface Props {
   lang?: string;
 }
 
-const { lang: _lang = 'es' } = Astro.props;
+const { lang = 'es' } = Astro.props;
+const data = featuresData.db;
 ---
 
-<div class="md:col-span-2 group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border-subtle bg-bg-surface/40 backdrop-blur-md p-6 sm:p-8 transition-[box-shadow,border-color] duration-300 hover:shadow-xl hover:shadow-brand-secondary/10 hover:border-brand-secondary/40">
-  <!-- Dynamic ambient card glow (brand-secondary/primary, no green) -->
-  <div class="absolute inset-0 bg-gradient-to-tr from-brand-secondary/8 via-brand-primary/4 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
-  
-  <!-- Subtle circuit grid background -->
-  <div class="absolute inset-0 opacity-[0.025] dark:opacity-[0.04] pointer-events-none bg-[radial-gradient(var(--color-border-subtle)_1px,transparent_1px)] bg-[size:16px_16px]"></div>
-
+<FeatureCardBase data={data} lang={lang}>
   <!-- Card Visual: Koko DB to ORMs via Plug Junction -->
-  <div class="koko-db-wrapper relative w-full aspect-[340/230] mb-6 flex items-center justify-center select-none overflow-visible">
+  <div slot="visual" class="koko-db-wrapper relative w-full aspect-[340/230] mb-6 flex items-center justify-center select-none overflow-visible">
     
     <!-- Ambient Radiance Aura behind Connector Node -->
     <div class="absolute top-1/2 left-[50%] -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-brand-primary/10 dark:bg-brand-primary/15 blur-2xl rounded-full pointer-events-none"></div>
@@ -50,92 +47,100 @@ const { lang: _lang = 'es' } = Astro.props;
         </filter>
       </defs>
 
-      <!-- Subtle Aura circle at junction -->
+      <!-- Junction Halo Field -->
       <circle cx="170" cy="115" r="45" fill="url(#junctionHalo)" />
 
-      <!-- ── BRANCH 1: Left Card (Koko DB) → Plug Node ── -->
-      <!-- Center (68, 115) to Center (170, 115) -->
+      <!-- Concentric Orbital Halo around Plug Node -->
+      <circle cx="170" cy="115" r="32" stroke="var(--brand-primary)" stroke-opacity="0.2" stroke-width="1.2" stroke-dasharray="3 4" />
+
+      <!-- ── TIER 1: Koko DB (X=115, Y=115) to Junction (X=170, Y=115) ── -->
       <path 
-        id="path-db-to-plug"
-        d="M 68 115 L 170 115" 
+        id="path-koko-to-plug"
+        d="M 120 115 L 170 115" 
         class="circuit-trace line-main" 
         stroke="url(#kokoDbLineGrad)" 
-        stroke-width="2" 
+        stroke-width="2.2" 
         stroke-linecap="round" 
       />
 
-      <!-- ── BRANCH 2: Plug Node → Drizzle Card (Top) ── -->
-      <!-- Center (170, 115) to Center (265, 67) -->
+      <!-- ── TIER 2: Branch Paths from Junction Node (170, 115) to ORMs ── -->
+      <!-- Branch Top: to Drizzle (265, 68) -->
       <path 
         id="path-plug-to-drizzle"
-        d="M 170 115 C 215 115, 220 67, 265 67" 
+        d="M 170 115 C 205 115, 220 68, 265 68" 
         class="circuit-trace line-branch" 
         stroke="url(#kokoDbLineGrad)" 
-        stroke-width="2" 
+        stroke-width="1.8" 
         stroke-linecap="round" 
       />
 
-      <!-- ── BRANCH 3: Plug Node → Prisma Card (Bottom) ── -->
-      <!-- Center (170, 115) to Center (265, 163) -->
+      <!-- Branch Bottom: to Prisma (265, 162) -->
       <path 
         id="path-plug-to-prisma"
-        d="M 170 115 C 215 115, 220 163, 265 163" 
+        d="M 170 115 C 205 115, 220 162, 265 162" 
         class="circuit-trace line-branch" 
         stroke="url(#kokoDbLineGrad)" 
-        stroke-width="2" 
+        stroke-width="1.8" 
         stroke-linecap="round" 
       />
 
-      <!-- ── TRAVELLING ENERGY BEAMS ── -->
-      <!-- Energy Beam: Koko DB → Plug -->
-      <circle r="2.5" fill="var(--brand-secondary)" filter="url(#dbPulseGlow)" class="opacity-95">
-        <animateMotion dur="1.5s" repeatCount="indefinite" begin="0s">
-          <mpath href="#path-db-to-plug" />
+      <!-- ── TRAVELLING LIGHT BEAMS (3 Kinetic Pulses) ── -->
+      <!-- Beam 1: Koko DB -> Plug Node -->
+      <circle r="3" fill="var(--brand-secondary)" filter="url(#dbPulseGlow)" class="opacity-95">
+        <animateMotion dur="1.8s" repeatCount="indefinite" begin="0s">
+          <mpath href="#path-koko-to-plug" />
         </animateMotion>
       </circle>
 
-      <!-- Energy Beam: Plug → Drizzle -->
-      <circle r="2.5" fill="var(--brand-primary)" filter="url(#dbPulseGlow)" class="opacity-95">
-        <animateMotion dur="1.8s" repeatCount="indefinite" begin="0.4s">
+      <!-- Beam 2: Plug Node -> Drizzle -->
+      <circle r="2.8" fill="var(--brand-primary)" filter="url(#dbPulseGlow)" class="opacity-95">
+        <animateMotion dur="1.8s" repeatCount="indefinite" begin="0.8s">
           <mpath href="#path-plug-to-drizzle" />
         </animateMotion>
       </circle>
 
-      <!-- Energy Beam: Plug → Prisma -->
-      <circle r="2.5" fill="#00ADD8" filter="url(#dbPulseGlow)" class="opacity-95">
-        <animateMotion dur="1.8s" repeatCount="indefinite" begin="0.9s">
+      <!-- Beam 3: Plug Node -> Prisma -->
+      <circle r="2.8" fill="#00ADD8" filter="url(#dbPulseGlow)" class="opacity-95">
+        <animateMotion dur="1.8s" repeatCount="indefinite" begin="1.2s">
           <mpath href="#path-plug-to-prisma" />
         </animateMotion>
       </circle>
     </svg>
 
-    <!-- ── KOKO DB SOURCE (MASCOT ONLY, NO WHITE CARD BACKGROUND) ── -->
-    <div class="absolute top-1/2 left-[20%] -translate-x-1/2 -translate-y-1/2 z-20 group/db select-none flex flex-col items-center">
-      <!-- Mascot image enlarged and vertically centered -->
-      <div class="relative w-20 h-20 sm:w-22 sm:h-22 flex items-center justify-center transition-transform duration-300 group-hover/db:scale-105">
+    <!-- ── CARD IZQUIERDA: KOKO DB SOURCE CARD ── -->
+    <div class="absolute top-1/2 left-[20%] -translate-x-1/2 -translate-y-1/2 z-20 group/db">
+      <div class="relative flex flex-col items-center justify-center w-20 h-20 rounded-2xl bg-white dark:bg-white text-zinc-950 p-2 shadow-xl shadow-brand-primary/10 border border-white/60 select-none group-hover/db:scale-105 transition-transform duration-300">
+        <!-- Logo Koko -->
         <img 
-          src="/koko-db.png" 
-          alt="Koko DB" 
-          class="w-full h-full object-contain select-none drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]" 
+          src="/koko-pensando-sin-fondo.webp" 
+          alt="Koko DB Logo" 
+          class="w-10 h-10 object-contain drop-shadow-xs mb-0.5" 
+          loading="lazy"
         />
-      </div>
-      <!-- Label below mascot (font-sans, strictly no font-mono) -->
-      <span class="absolute -bottom-5 left-1/2 -translate-x-1/2 text-xs font-bold text-text-main tracking-tight font-sans whitespace-nowrap">koko db</span>
-    </div>
-
-    <!-- ── NODO CENTRAL: CÍRCULO BLANCO CON ICONO DE ENCHUFE ── -->
-    <div class="absolute top-1/2 left-[50%] -translate-x-1/2 -translate-y-1/2 z-20 group/plug">
-      <div class="relative w-9 h-9 rounded-full bg-white shadow-lg shadow-black/10 border border-zinc-200/90 dark:border-zinc-300 flex items-center justify-center transition-transform duration-300 group-hover/plug:scale-110 select-none">
-        <!-- Plug icon with prongs oriented towards the right bifurcation -->
-        <Plug size={16} class="text-zinc-950 rotate-90" strokeWidth={2.4} />
+        <span class="text-[10px] font-bold tracking-tight text-zinc-900 leading-none">koko db</span>
+        <span class="text-[8px] font-semibold text-zinc-500 tracking-tighter mt-0.5">CLI Engine</span>
       </div>
     </div>
 
-    <!-- ── CARDS DERECHAS: ORM SERVICES (SOLO ICONOS, LIGHT & DARK MODE) ── -->
+    <!-- ── NODO CENTRAL: CIRCULAR PLUG CONNECTOR ── -->
+    <div class="absolute top-1/2 left-[50%] -translate-x-1/2 -translate-y-1/2 z-30 group/plug">
+      <div class="relative w-11 h-11 rounded-full bg-white dark:bg-white text-brand-primary shadow-xl shadow-brand-primary/20 border-2 border-white flex items-center justify-center transition-transform duration-300 group-hover/plug:scale-110">
+        <div class="rotate-90 text-brand-primary">
+          <Plug size={20} strokeWidth={2.4} />
+        </div>
+        <!-- Live status ping -->
+        <span class="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 border border-white"></span>
+        </span>
+      </div>
+    </div>
+
+    <!-- ── RAMIFICACIONES DERECHA: RECEPTORAS ORMS ── -->
     <!-- Card Superior: Drizzle ORM -->
     <div class="absolute top-[29%] left-[78%] -translate-x-1/2 -translate-y-1/2 z-20 group/orm">
       <div class="relative w-16 h-16 rounded-2xl bg-white dark:bg-zinc-900/95 border border-border-subtle dark:border-border-subtle/80 shadow-sm dark:shadow-black/40 flex items-center justify-center transition-transform duration-300 group-hover/orm:scale-105 group-hover/orm:border-brand-primary/40 select-none backdrop-blur-md">
-        <DrizzleIcon class="w-8 h-8" />
+        <DrizzleIcon class="w-7 h-7" />
       </div>
     </div>
 
@@ -147,21 +152,7 @@ const { lang: _lang = 'es' } = Astro.props;
     </div>
 
   </div>
-
-  <!-- Card Copy -->
-  <div class="mt-auto relative z-15 select-none">
-    <div class="flex items-center gap-2 mb-2">
-      <div class="w-1 h-4 bg-brand-secondary rounded-full"></div>
-      <h3 class="text-base font-bold text-text-main">Koko DB</h3>
-    </div>
-    <p class="text-xs text-text-muted leading-relaxed lang-es">
-      Una sola interfaz estandarizada para Drizzle, Prisma, SQLx y Alembic. Migraciones, push a la nube y DB Studio en un solo comando.
-    </p>
-    <p class="text-xs text-text-muted leading-relaxed lang-en">
-      A single standardized interface for Drizzle, Prisma, SQLx, and Alembic. Migrations, cloud push, and DB Studio in one command.
-    </p>
-  </div>
-</div>
+</FeatureCardBase>
 
 <style>
   .circuit-trace {

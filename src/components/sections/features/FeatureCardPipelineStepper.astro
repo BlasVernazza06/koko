@@ -1,20 +1,18 @@
 ---
+import FeatureCardBase from './FeatureCardBase.astro';
+import { featuresData } from '@/data/featuresData';
+
 interface Props {
   lang?: string;
 }
 
 const { lang = 'es' } = Astro.props;
+const data = featuresData.doctor;
 ---
 
-<div class="md:col-span-3 group relative flex flex-col justify-between overflow-visible rounded-3xl border border-border-subtle bg-bg-surface/40 backdrop-blur-md p-6 sm:p-8 transition-[box-shadow,border-color] duration-300 hover:shadow-xl  hover:border-emerald-500/40">
-  <!-- Interactive backdrop glow -->
-  <div class="absolute inset-0 rounded-3xl bg-gradient-to-tr from-emerald-500/6 via-brand-primary/4 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none overflow-hidden"></div>
-
-  <!-- Subtle background grid -->
-  <div class="absolute inset-0 opacity-[0.025] dark:opacity-[0.04] pointer-events-none bg-[radial-gradient(var(--color-border-subtle)_1px,transparent_1px)] bg-[size:16px_16px]"></div>
-
+<FeatureCardBase data={data} lang={lang} overflow="overflow-visible">
   <!-- Koko Guardian Mascot with Protective Shield -->
-  <div class="absolute -top-10 sm:-top-14 right-6 sm:right-10 z-20 pointer-events-none select-none">
+  <div slot="top-badge" class="absolute -top-10 sm:-top-14 right-6 sm:right-10 z-20 pointer-events-none select-none">
     <img 
       src="/koko-shield.png" 
       alt="Koko guardián con escudo de protección" 
@@ -23,7 +21,7 @@ const { lang = 'es' } = Astro.props;
   </div>
 
   <!-- Card Visual: koko doctor Diagnostics Terminal -->
-  <div class="relative w-full mb-6 select-none overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface/90 dark:bg-bg-surface/90 p-4 sm:p-5 shadow-xs backdrop-blur-md">
+  <div slot="visual" class="relative w-full mb-6 select-none overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface/90 dark:bg-bg-surface/90 p-4 sm:p-5 shadow-xs backdrop-blur-md">
 
     <!-- Terminal bar / Window Header -->
     <div class="flex items-center justify-between mb-4 pb-2.5 border-b border-border-subtle/60">
@@ -73,10 +71,12 @@ const { lang = 'es' } = Astro.props;
         </div>
         <div class="flex flex-col justify-center min-w-0">
           <span class="step-label text-text-muted/60 font-semibold text-[13px] tracking-tight leading-none truncate">
-            {lang === 'es' ? 'Manifiesto koko.config.json' : 'koko.config.json Manifest'}
+            <span class="lang-es" lang="es">Manifiesto koko.config.json</span>
+            <span class="lang-en" lang="en">koko.config.json Manifest</span>
           </span>
           <span class="step-detail text-text-muted/70 text-[11px] font-mono mt-1 opacity-0 transition-opacity duration-300 truncate">
-            {lang === 'es' ? 'Esquema y arquitectura validados' : 'Schema & rules validated'}
+            <span class="lang-es" lang="es">Esquema y arquitectura validados</span>
+            <span class="lang-en" lang="en">Schema & rules validated</span>
           </span>
         </div>
         <span class="step-time ml-auto self-center text-[10px] opacity-0 transition-opacity duration-300 shrink-0 bg-border-subtle/50 border border-border-subtle px-2 py-0.5 rounded-md text-text-muted">0.2ms</span>
@@ -101,10 +101,12 @@ const { lang = 'es' } = Astro.props;
         </div>
         <div class="flex flex-col justify-center min-w-0">
           <span class="step-label text-text-muted/60 font-semibold text-[13px] tracking-tight leading-none truncate">
-            {lang === 'es' ? 'Escaneo de Desviación (Drift)' : 'Dependency Drift Scanner'}
+            <span class="lang-es" lang="es">Escaneo de Desviación (Drift)</span>
+            <span class="lang-en" lang="en">Dependency Drift Scanner</span>
           </span>
           <span class="step-detail text-text-muted/70 text-[11px] font-mono mt-1 opacity-0 transition-opacity duration-300 truncate">
-            {lang === 'es' ? 'Sincronizado con Catálogo Maestro' : 'Aligned with Master Catalog'}
+            <span class="lang-es" lang="es">Sincronizado con Catálogo Maestro</span>
+            <span class="lang-en" lang="en">Aligned with Master Catalog</span>
           </span>
         </div>
         <span class="step-time ml-auto self-center text-[10px] opacity-0 transition-opacity duration-300 shrink-0 bg-border-subtle/50 border border-border-subtle px-2 py-0.5 rounded-md text-text-muted">0.4ms</span>
@@ -129,10 +131,12 @@ const { lang = 'es' } = Astro.props;
         </div>
         <div class="flex flex-col justify-center min-w-0">
           <span class="step-label text-text-muted/60 font-semibold text-[13px] tracking-tight leading-none truncate">
-            {lang === 'es' ? 'Puertos Docker e Infraestructura' : 'Docker Ports & Infrastructure'}
+            <span class="lang-es" lang="es">Puertos Docker e Infraestructura</span>
+            <span class="lang-en" lang="en">Docker Ports & Infrastructure</span>
           </span>
           <span class="step-detail text-text-muted/70 text-[11px] font-mono mt-1 opacity-0 transition-opacity duration-300 truncate">
-            {lang === 'es' ? 'Postgres:5432 libre sin colisiones' : 'Postgres:5432 free & collisionless'}
+            <span class="lang-es" lang="es">Postgres:5432 libre sin colisiones</span>
+            <span class="lang-en" lang="en">Postgres:5432 free & collisionless</span>
           </span>
         </div>
         <span class="step-time ml-auto self-center text-[10px] opacity-0 transition-opacity duration-300 shrink-0 bg-border-subtle/50 border border-border-subtle px-2 py-0.5 rounded-md text-text-muted">0.3ms</span>
@@ -157,10 +161,12 @@ const { lang = 'es' } = Astro.props;
         </div>
         <div class="flex flex-col justify-center min-w-0">
           <span class="step-label text-text-muted/60 font-semibold text-[13px] tracking-tight leading-none truncate">
-            {lang === 'es' ? 'Arquitectura 100% Íntegra 🛡️' : '100% Healthy Architecture 🛡️'}
+            <span class="lang-es" lang="es">Arquitectura 100% Íntegra 🛡️</span>
+            <span class="lang-en" lang="en">100% Healthy Architecture 🛡️</span>
           </span>
           <span class="step-detail text-text-muted/70 text-[11px] font-mono mt-1 opacity-0 transition-opacity duration-300 truncate">
-            {lang === 'es' ? '¡Auto-reparación --fix completada!' : 'Auto-repair --fix completed!'}
+            <span class="lang-es" lang="es">¡Auto-reparación --fix completada!</span>
+            <span class="lang-en" lang="en">Auto-repair --fix completed!</span>
           </span>
         </div>
         <span class="step-time ml-auto self-center text-[10px] opacity-0 transition-opacity duration-300 shrink-0 text-emerald-500 font-bold bg-emerald-500/10 border border-emerald-500/35 px-2 py-0.5 rounded-md shadow-xs">1.2ms</span>
@@ -168,22 +174,7 @@ const { lang = 'es' } = Astro.props;
 
     </div>
   </div>
-
-  <!-- Card Copy -->
-  <div class="mt-auto relative z-15 select-none">
-    <div class="flex items-center gap-2 mb-2">
-      <div class="w-1 h-4 bg-emerald-500 rounded-full"></div>
-      <h3 class="text-base font-bold text-text-main lang-es">Koko Doctor</h3>
-      <h3 class="text-base font-bold text-text-main lang-en">Koko Doctor</h3>
-    </div>
-    <p class="text-xs text-text-muted leading-relaxed lang-es">
-      Auditoría proactiva que previene el drift arquitectónico. Detecta inconsistencias en dependencias y esquemas con auto-reparación <code class="text-emerald-500 font-mono text-[11px] bg-emerald-500/10 px-1 py-0.5 rounded border border-emerald-500/20">--fix</code>.
-    </p>
-    <p class="text-xs text-text-muted leading-relaxed lang-en">
-      Proactive audit preventing architecture drift. Detects dependency and schema mismatches with automated <code class="text-emerald-500 font-mono text-[11px] bg-emerald-500/10 px-1 py-0.5 rounded border border-emerald-500/20">--fix</code> repair.
-    </p>
-  </div>
-</div>
+</FeatureCardBase>
 
 <style>
   .step-icon {
@@ -232,60 +223,36 @@ const { lang = 'es' } = Astro.props;
   .pipeline-step.is-done .step-time {
     opacity: 1 !important;
   }
-  .pipeline-step.is-done .step-detail {
-    color: #10b981 !important;
-  }
-
   .pipeline-step.is-done .step-spinner {
-    display: none;
+    display: none !important;
   }
   .pipeline-step.is-done .step-check {
     opacity: 1 !important;
-    animation: check-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-  }
-
-  .pipeline-step.step-4.is-done .step-icon {
-    color: #ffffff;
-    border-color: #10b981;
-    background: #10b981;
-    box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
-  }
-  .pipeline-step.step-4.is-done .step-label {
-    color: var(--text-main) !important;
-    opacity: 1 !important;
-  }
-  .pipeline-step.step-4.is-done .step-time {
-    color: #10b981 !important;
-    opacity: 1 !important;
+    animation: popCheck 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
   }
 
   @keyframes spin {
     from { transform: rotate(0deg); }
-    to   { transform: rotate(360deg); }
+    to { transform: rotate(360deg); }
   }
 
-  @keyframes check-pop {
-    0%   { transform: scale(0.4); opacity: 0; }
-    60%  { transform: scale(1.15); opacity: 1; }
-    100% { transform: scale(1);   opacity: 1; }
+  @keyframes popCheck {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pipeline-step.is-active .step-spinner {
+    .pipeline-progress-bar {
+      transition: none !important;
+    }
+    .step-spinner {
       animation: none !important;
     }
   }
 </style>
 
 <script>
-  (function () {
-    const STEPS = [
-      { sel: '.step-1', activeAt: 0,    doneAt: 1200, progress: '25%' },
-      { sel: '.step-2', activeAt: 1300, doneAt: 2500, progress: '50%' },
-      { sel: '.step-3', activeAt: 2600, doneAt: 3800, progress: '75%' },
-      { sel: '.step-4', activeAt: 3900, doneAt: 5100, progress: '100%' },
-    ];
-    const CYCLE = 7000;
+  (() => {
     let activeIntervals: number[] = [];
     let activeTimeouts: number[] = [];
 
@@ -296,35 +263,45 @@ const { lang = 'es' } = Astro.props;
       activeTimeouts = [];
     }
 
+    const STEP_DURATION = 1400;
+    const CYCLE = STEP_DURATION * 4 + 2500;
+
     function runCycle(wrapper: Element) {
       const progressBar = wrapper.querySelector<HTMLElement>('.pipeline-progress-bar');
-      if (progressBar) {
-        progressBar.style.height = '0%';
-      }
+      const steps = wrapper.querySelectorAll<HTMLElement>('.pipeline-step');
+      if (steps.length === 0) return;
 
-      STEPS.forEach(({ sel }) => {
-        const el = wrapper.querySelector(sel);
-        if (el) {
-          el.classList.remove('is-active', 'is-done');
-        }
+      steps.forEach((s) => {
+        s.classList.remove('is-active', 'is-done');
       });
+      if (progressBar) progressBar.style.height = '0%';
 
-      STEPS.forEach(({ sel, activeAt, doneAt, progress }) => {
-        const t1 = window.setTimeout(() => {
-          const el = wrapper.querySelector(sel);
-          if (el) el.classList.add('is-active');
-          if (progressBar) progressBar.style.height = progress;
-        }, activeAt);
-        activeTimeouts.push(t1);
+      steps.forEach((step, idx) => {
+        const startTimeout = window.setTimeout(() => {
+          steps.forEach((s, i) => {
+            if (i < idx) {
+              s.classList.remove('is-active');
+              s.classList.add('is-done');
+            }
+          });
 
-        const t2 = window.setTimeout(() => {
-          const el = wrapper.querySelector(sel);
-          if (el) {
-            el.classList.remove('is-active');
-            el.classList.add('is-done');
+          step.classList.remove('is-done');
+          step.classList.add('is-active');
+
+          if (progressBar) {
+            const pct = ((idx + 1) / steps.length) * 100;
+            progressBar.style.height = `${pct}%`;
           }
-        }, doneAt);
-        activeTimeouts.push(t2);
+        }, idx * STEP_DURATION);
+
+        activeTimeouts.push(startTimeout);
+
+        const doneTimeout = window.setTimeout(() => {
+          step.classList.remove('is-active');
+          step.classList.add('is-done');
+        }, (idx + 1) * STEP_DURATION);
+
+        activeTimeouts.push(doneTimeout);
       });
     }
 
@@ -369,6 +346,3 @@ const { lang = 'es' } = Astro.props;
     document.addEventListener('astro:after-swap', init);
   })();
 </script>
-
-
-
