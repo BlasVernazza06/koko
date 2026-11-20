@@ -99,9 +99,10 @@ describe('Deployment & Production Integrity Gate (Cloudflare Edge & SEO)', () =>
     expect(fs.existsSync(showcasePath)).toBe(true);
 
     const videoAssets = [
-      'demo.mp4',
       'videos/koko-init-saas.mp4',
       'videos/koko-doctor-fix.mp4',
+      'videos/koko-db.mp4',
+      'videos/koko-ai-mcp.mp4',
       'videos/koko-add-stripe.mp4'
     ];
 
