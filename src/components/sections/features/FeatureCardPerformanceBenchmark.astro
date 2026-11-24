@@ -93,7 +93,7 @@ const techComparison = [
     </div>
 
     <!-- Y-Axis + Chart Container -->
-    <div class="flex items-stretch gap-3 w-full relative">
+    <div class="flex items-stretch gap-3 w-full mt-6 relative">
 
       <!-- Y-Axis Scale (Left: 150ms, 100ms, 050ms, 000ms) -->
       <div class="relative flex flex-col justify-between text-[10px] text-text-muted/65 h-[145px] pr-2 shrink-0 select-none pointer-events-none">
@@ -154,14 +154,6 @@ const techComparison = [
                   style={`height: ${tech.bluePercent}%;`}
                 ></div>
               </div>
-
-              <!-- Winner Indicator Sparkle Tag below Go -->
-              {tech.isWinner && (
-                <div class="absolute -bottom-5 flex items-center gap-0.5 text-[9px] font-bold text-[#00ADD8] dark:text-[#38bdf8] uppercase tracking-wider">
-                  <span>★</span>
-                  <span>100x</span>
-                </div>
-              )}
             </div>
           ))}
         </div>
@@ -170,7 +162,7 @@ const techComparison = [
     </div>
 
     <!-- Bottom Tech Identity Pills -->
-    <div class="flex items-center justify-between w-full mt-7 pt-2 border-t border-border-subtle/50 pl-10 pr-2">
+    <div class="flex items-center justify-between w-full pt-2 pl-12">
       <div class="flex items-center justify-between w-full px-2 sm:px-4">
         
         <!-- Node.js Badge -->
