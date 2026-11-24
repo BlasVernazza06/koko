@@ -7,7 +7,7 @@ Set FontSize 14
 Set FontFamily "JetBrains Mono, Fira Code, Cascadia Code, monospace"
 Set Width 1120
 Set Height 720
-Set Padding 18
+Set Padding 30
 Set Theme "Catppuccin Mocha"
 Set TypingSpeed 35ms
 

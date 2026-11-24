@@ -255,19 +255,7 @@
 
   <!-- 3. Prominent Centered Video Player -->
   <div class="w-full max-w-[1040px] mx-auto flex flex-col">
-    <div class="relative group/player rounded-2xl sm:rounded-3xl overflow-hidden bg-[#0c0d12] border border-border-subtle/80 dark:border-white/10 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] aspect-[16/10] sm:aspect-[1120/680] max-h-[580px] w-full">
-      
-      <!-- Terminal Header Titlebar Badge on top-left of video -->
-      <div class="absolute top-3 sm:top-4 left-3 sm:left-4 z-20 flex items-center gap-2 bg-neutral-950/80 backdrop-blur-md border border-white/10 rounded-full px-3 py-1.5 shadow-lg select-none">
-        <span class="flex items-center gap-1.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57] opacity-80"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-[#febc2e] opacity-80"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-[#28c840] opacity-80"></span>
-        </span>
-        <span class="w-[1px] h-3 bg-white/20 mx-0.5"></span>
-        <span class="text-[11px] font-mono font-medium text-emerald-400">›_</span>
-        <span class="text-[11px] font-mono font-semibold text-white tracking-wide">{commands[selectedIndex].cli}</span>
-      </div>
+    <div class="relative group/player rounded-2xl sm:rounded-3xl overflow-hidden bg-[#1e1e2e] border border-border-subtle/80 dark:border-white/10 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] aspect-[1120/720] w-full">
 
       <!-- Preloaded Stacked Videos (Zero Flash / Instant Switch) -->
       {#each commands as cmd, i}
@@ -279,7 +267,7 @@
           loop
           playsinline
           preload="auto"
-          class="absolute inset-0 w-full h-full object-cover cursor-pointer transition-opacity duration-300 pointer-events-auto bg-[#0c0d12]
+          class="absolute inset-0 w-full h-full object-contain cursor-pointer transition-opacity duration-300 pointer-events-auto bg-[#1e1e2e]
             {selectedIndex === i ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'}"
           onclick={togglePlay}
         ></video>

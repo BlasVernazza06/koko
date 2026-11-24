@@ -6,14 +6,14 @@ Set Shell "powershell"
 Set FontSize 14
 Set FontFamily "JetBrains Mono, Fira Code, Cascadia Code, monospace"
 Set Width 1120
-Set Height 680
-Set Padding 18
+Set Height 720
+Set Padding 30
 Set Theme "Catppuccin Mocha"
 Set TypingSpeed 35ms
 
 # Prepare clean environment: scaffold a clean monorepo without payments, then enter the project
 Hide
-Type "Remove-Item -Recurse -Force saas-app -ErrorAction SilentlyContinue; $env:PATH = '$PWD;' + $env:PATH; Set-Alias koko (Join-Path $PWD 'koko.exe'); koko init saas-app -f next -b express --database postgres --orm drizzle --auth better-auth -p pnpm --git no > $null; Set-Location saas-app; Clear-Host"
+Type "$kokoBin = (Get-Item .\koko.exe).FullName; Set-Alias koko $kokoBin; Remove-Item -Recurse -Force saas-app -ErrorAction SilentlyContinue; koko init saas-app -f next -b express --database postgres --orm drizzle --auth better-auth -p pnpm --git no > $null; Set-Location saas-app; Clear-Host"
 Enter
 Sleep 1200ms
 Show
@@ -38,3 +38,8 @@ Sleep 500ms
 Enter
 
 Sleep 3000ms
+
+# Cleanup
+Hide
+Type "Set-Location ..; Remove-Item -Recurse -Force saas-app -ErrorAction SilentlyContinue"
+Enter

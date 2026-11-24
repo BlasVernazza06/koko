@@ -6,8 +6,8 @@ Set Shell "powershell"
 Set FontSize 13
 Set FontFamily "JetBrains Mono, Fira Code, Cascadia Code, monospace"
 Set Width 1120
-Set Height 740
-Set Padding 16
+Set Height 720
+Set Padding 26
 Set Theme "Catppuccin Mocha"
 Set TypingSpeed 35ms
 
