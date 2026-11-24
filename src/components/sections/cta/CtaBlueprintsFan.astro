@@ -11,9 +11,121 @@ const { langPrefix = '', class: className = '' } = Astro.props;
 ---
 
 <div class={`relative w-full max-w-4xl mx-auto pt-2 pb-10 flex items-center justify-center ${className}`}>
-  <div class="flex items-center justify-center gap-2.5 sm:gap-4 md:gap-5 px-2 overflow-visible">
-    {ctaBlueprints.map((blueprint, index) => (
-      <CtaRecipeCard blueprint={blueprint} langPrefix={langPrefix} index={index} />
-    ))}
+  <!-- Fan Cards Track: starts grouped together ('juntas') and expands laterally on scroll -->
+  <div 
+    data-cta-fan
+    class="cta-fan-container flex items-center justify-center gap-2.5 sm:gap-4 md:gap-5 px-2 overflow-visible"
+  >
+    {ctaBlueprints.map((blueprint, index) => {
+      // Symmetrical z-index: center is 20, flanking is 15, outer is 10
+      const zIndex = 20 - Math.abs(index - 2) * 5;
+      // Stagger delay from center outward: center 0ms, flanking 65ms, outer 130ms
+      const delay = Math.abs(index - 2) * 65;
+      
+      return (
+        <div 
+          class={`cta-fan-slot relative ${blueprint.hiddenOnMobile ? 'hidden sm:block' : 'block'}`}
+          style={`--card-index: ${index}; --slot-z: ${zIndex}; --slot-delay: ${delay}ms; z-index: ${zIndex};`}
+        >
+          <CtaRecipeCard blueprint={blueprint} langPrefix={langPrefix} index={index} />
+        </div>
+      );
+    })}
   </div>
 </div>
+
+<style>
+  /* Base variables per breakpoint */
+  .cta-fan-container {
+    --fan-step: 125px;
+    --collapse-factor: 0.88;
+  }
+
+  @media (min-width: 640px) {
+    .cta-fan-container {
+      --fan-step: 154px;
+      --collapse-factor: 0.88;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .cta-fan-container {
+      --fan-step: 174px;
+      --collapse-factor: 0.88;
+    }
+  }
+
+  .cta-fan-slot {
+    /* Smooth, deliberate deceleration for a cinematic lateral expansion */
+    transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--slot-delay, 0ms);
+    will-change: transform;
+  }
+
+  /* Hover priority: lifts hovered card above all other cards in the stack */
+  .cta-fan-slot:hover,
+  .cta-fan-slot:focus-within {
+    z-index: 50 !important;
+  }
+
+  /* 1. INITIAL / COLLAPSED STATE: Cards are gathered together in the center ("juntas") */
+  .cta-fan-container:not(.is-expanded) .cta-fan-slot {
+    transform: translateX(calc((2 - var(--card-index)) * var(--fan-step) * var(--collapse-factor)));
+  }
+
+  /* 2. EXPANDED STATE: Cards spread laterally to their designed layout */
+  .cta-fan-container.is-expanded .cta-fan-slot {
+    transform: translateX(0px);
+  }
+
+  /* Accessibility: Prefers reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .cta-fan-slot {
+      transition: none !important;
+      transform: translateX(0px) !important;
+    }
+  }
+</style>
+
+<script>
+  function setupCtaFanScroll() {
+    const container = document.querySelector<HTMLElement>('[data-cta-fan]');
+    if (!container) return;
+
+    const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isReducedMotion) {
+      container.classList.add('is-expanded');
+      return;
+    }
+
+    // Bidirectional scroll trigger with 50% visibility threshold (halfway into component)
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.intersectionRatio >= 0.5) {
+            // Expand when arriving at the middle of the component
+            container.classList.add('is-expanded');
+          } else if (entry.intersectionRatio < 0.15) {
+            // Re-collapse when scrolling away (both up and down) to allow repeating the animation
+            container.classList.remove('is-expanded');
+          }
+        });
+      },
+      {
+        threshold: [0, 0.15, 0.5],
+        rootMargin: '0px 0px -50px 0px'
+      }
+    );
+
+    observer.observe(container);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupCtaFanScroll);
+  } else {
+    setupCtaFanScroll();
+  }
+
+  document.addEventListener('astro:page-load', setupCtaFanScroll);
+  document.addEventListener('astro:after-swap', setupCtaFanScroll);
+</script>

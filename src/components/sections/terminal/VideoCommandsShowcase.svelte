@@ -215,7 +215,7 @@
   <div class="flex items-center justify-center w-full mb-6 sm:mb-8 px-2">
     <nav 
       bind:this={containerRef}
-      class="relative inline-flex items-center p-1 sm:p-1.5 rounded-full border border-border-subtle/80 bg-badge-bg/90 dark:bg-[#121318]/90 backdrop-blur-md shadow-xs max-w-full overflow-x-auto no-scrollbar select-none"
+      class="relative inline-flex items-center p-1 rounded-full border border-border-subtle/80 bg-badge-bg/90 dark:bg-[#121318]/90 backdrop-blur-md shadow-xs max-w-full overflow-x-auto no-scrollbar select-none"
       id="terminal-commands-list"
       aria-label={lang === 'es' ? 'Comandos interactivos' : 'Interactive commands'}
     >
@@ -233,7 +233,7 @@
           type="button"
           bind:this={buttonRefs[item.id]}
           onclick={() => selectCommand(idx)}
-          class="group relative z-10 flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-1.5 sm:py-2 rounded-full cursor-pointer select-none active:scale-95 transition-colors duration-150 whitespace-nowrap
+          class="group relative z-10 flex items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 rounded-full cursor-pointer select-none active:scale-95 transition-colors duration-150 whitespace-nowrap
             {selectedIndex === idx 
               ? 'text-neutral-900 dark:text-white font-semibold' 
               : 'text-text-muted hover:text-text-main font-medium'}"
@@ -241,11 +241,11 @@
         >
           <!-- Icon -->
           <span class="shrink-0 transition-colors duration-150 {selectedIndex === idx ? 'text-brand-primary' : 'text-text-muted group-hover:text-text-main'}">
-            <Icon size={15} strokeWidth={2.2} />
+            <Icon size={18} strokeWidth={2.2} />
           </span>
 
           <!-- Label -->
-          <span class="tracking-tight text-xs sm:text-[13px]">
+          <span class="tracking-tight text-xs sm:text-[14px]">
             {lang === 'es' ? item.label.es : item.label.en}
           </span>
         </button>
