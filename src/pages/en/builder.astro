@@ -8,78 +8,13 @@ import FooterSection from '@/components/sections/footer/FooterSection.astro';
   lang="en" 
   title="Koko Stack Builder — Visual Boilerplate & Architecture Configurator" 
   description="Choose your frontend (Next.js, React), backend (Go Fiber, Express), database, and dev infrastructure options like Docker to generate the perfect Koko bootstrap recipe."
+  solidHeader={true}
 >
-  <div class="min-h-[calc(100vh-3.5rem)] bg-bg-base text-text-main relative overflow-x-clip pt-6 sm:pt-8 pb-12 sm:pb-16">
-    <!-- Ambient brand background glows -->
-    <div class="hero-bg-glow">
-      <div class="glow-primary"></div>
-      <div class="glow-secondary-left"></div>
-      <div class="glow-secondary-right"></div>
-      <div class="glow-wash"></div>
-    </div>
-
-    <!-- Main Builder Component -->
+  <main class="min-h-[calc(100vh-4rem)] bg-bg-base text-text-main relative pt-6 sm:pt-8 pb-12 sm:pb-16">
+    <!-- Main Builder Workbench -->
     <InteractiveBuilder lang="en" client:load />
 
     <!-- Footer -->
-    <FooterSection lang="en" class="mt-8 sm:mt-12" />
-  </div>
+    <FooterSection lang="en" class="mt-12 sm:mt-16" />
+  </main>
 </Layout>
-
-<style>
-  .hero-bg-glow {
-    position: absolute;
-    top: 100px;
-    left: 0;
-    right: 0;
-    height: 900px;
-    pointer-events: none;
-    overflow: hidden;
-    user-select: none;
-    z-index: 0;
-    mask-image: linear-gradient(to bottom, transparent, black 15%, black 40%, transparent 95%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, black 15%, black 40%, transparent 95%);
-  }
-  .glow-primary {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 50% 0%, var(--brand-primary) 0%, transparent 50%);
-    opacity: 0.28;
-    transition: opacity 0.3s ease;
-  }
-  .glow-secondary-left {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 5% 0%, var(--brand-secondary) 0%, transparent 40%);
-    opacity: 0.18;
-    transition: opacity 0.3s ease;
-  }
-  .glow-secondary-right {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 95% 0%, var(--brand-secondary) 0%, transparent 40%);
-    opacity: 0.18;
-    transition: opacity 0.3s ease;
-  }
-  .glow-wash {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 400px;
-    background: linear-gradient(to bottom, var(--brand-primary), transparent);
-    opacity: 0.04;
-  }
-
-  :global(.dark) .glow-primary,
-  :global([data-theme="dark"]) .glow-primary { opacity: 0.12; }
-  
-  :global(.dark) .glow-secondary-left,
-  :global([data-theme="dark"]) .glow-secondary-left { opacity: 0.08; }
-  
-  :global(.dark) .glow-secondary-right,
-  :global([data-theme="dark"]) .glow-secondary-right { opacity: 0.08; }
-  
-  :global(.dark) .glow-wash,
-  :global([data-theme="dark"]) .glow-wash { opacity: 0.02; }
-</style>

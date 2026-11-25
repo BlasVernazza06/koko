@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Check } from '@lucide/svelte';
+  import { Check, AlertCircle } from '@lucide/svelte';
 
   let {
     name = '',
@@ -10,8 +10,7 @@
     isDisabled = false,
     disabledReason = '',
     layerKey = '',
-    hoverColor = '',
-    activeColor = '',
+    lang = 'es',
     onclick = () => {}
   } = $props<{
     name: string;
@@ -24,82 +23,64 @@
     layerKey: string;
     hoverColor?: string;
     activeColor?: string;
+    lang?: string;
     onclick: () => void;
   }>();
 </script>
-
-<style>
-  .editorial-card {
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .editorial-card:hover:not(.disabled):not(.is-active) {
-    transform: translateY(-2px);
-    border-color: rgba(90, 79, 196, 0.45);
-    box-shadow: 0 4px 20px -4px rgba(90, 79, 196, 0.12);
-  }
-  .icon-wrapper {
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .editorial-card:hover:not(.disabled) .icon-wrapper {
-    transform: scale(1.08);
-  }
-</style>
 
 <button
   type="button"
   onclick={onclick}
   disabled={isDisabled && !isActive}
   aria-pressed={isActive}
-  class="editorial-card relative group/btn flex flex-col items-start justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border text-left w-full h-full select-none
-    {isDisabled 
-      ? 'bg-rose-50/50 dark:bg-rose-950/20 border-rose-300/80 dark:border-rose-800/60 text-text-muted cursor-not-allowed opacity-75' 
-      : isActive 
-        ? 'is-active bg-gradient-to-b from-brand-primary/[0.08] to-brand-primary/[0.02] border-brand-primary text-text-main shadow-[0_0_24px_-6px_rgba(90,79,196,0.25)] ring-1 ring-brand-primary/40 font-semibold cursor-pointer active:scale-[0.98]' 
-        : 'bg-bg-base/80 hover:bg-bg-base border-border-subtle/80 hover:border-brand-primary/40 text-text-main cursor-pointer active:scale-[0.98]'}"
-  class:disabled={isDisabled}
+  data-layer={layerKey}
+  class="option-card relative flex flex-col items-start justify-between gap-3 p-3.5 rounded-xl border text-left w-full h-full select-none
+    transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/60
+    {isDisabled
+      ? 'bg-bg-surface/40 border-border-subtle text-text-muted opacity-75 cursor-not-allowed'
+      : isActive
+        ? 'bg-brand-primary/[0.06] border-brand-primary text-text-main cursor-pointer active:scale-[0.985]'
+        : 'bg-bg-surface border-border-subtle hover:bg-bg-surface-muted hover:border-border-elevated text-text-main cursor-pointer active:scale-[0.985]'}"
 >
-  <!-- Top Block: Title, Icon & Description always grouped together at top -->
-  <div class="flex flex-col items-start gap-2.5 w-full">
+  <div class="flex flex-col items-start gap-2 w-full">
     <div class="flex items-start justify-between w-full gap-2">
       <div class="flex items-center gap-2.5 min-w-0 flex-1">
         {#if iconComponent}
-          <div class="icon-wrapper w-8 h-8 flex items-center justify-center rounded-xl bg-bg-surface/60 border border-border-subtle p-1.5 shrink-0 shadow-2xs group-hover/btn:border-brand-primary/30 transition-colors">
+          <div class="w-8 h-8 flex items-center justify-center rounded-lg bg-bg-base border border-border-subtle p-1.5 shrink-0 text-text-main">
             {#if typeof iconComponent === 'string'}
               <img src={iconComponent} class="w-full h-full object-contain" alt="" />
-            {:else}
+            {:else if typeof iconComponent === 'function'}
               {@const Icon = iconComponent}
               <Icon {isActive} width="100%" height="100%" />
             {/if}
           </div>
         {/if}
-        <span class="text-sm font-bold tracking-tight text-text-main break-words leading-snug">{name}</span>
+        <span class="text-sm font-medium text-text-main leading-snug break-words">{name}</span>
       </div>
 
-      <div class="shrink-0 flex items-center pt-0.5 ml-1">
+      <div class="shrink-0 flex items-center pt-0.5">
         {#if isActive}
-          <div class="w-5 h-5 rounded-full flex items-center justify-center text-white bg-brand-primary shadow-sm shadow-brand-primary/40 transition-transform duration-200 scale-100 ring-2 ring-brand-primary/20">
-            <Check size={11} strokeWidth={3.5} />
-          </div>
+          <span class="w-5 h-5 rounded-md flex items-center justify-center bg-brand-primary text-white">
+            <Check size={12} strokeWidth={2.75} aria-hidden="true" />
+          </span>
         {:else if isDefault}
-          <div class="px-2 py-0.5 rounded-md border border-border-subtle bg-bg-surface/50 text-text-muted text-[8px] font-extrabold tracking-widest uppercase select-none">
-            <span>Default</span>
-          </div>
+          <span class="px-1.5 py-0.5 rounded-[5px] border border-border-subtle bg-bg-base text-text-muted text-[11px] font-mono leading-none">
+            {lang === 'en' ? 'Default' : 'Base'}
+          </span>
         {/if}
       </div>
     </div>
-    
-    <span class="text-xs text-text-muted leading-relaxed font-medium line-clamp-2">
+
+    <p class="text-[13px] text-text-muted leading-snug font-normal m-0">
       {desc}
-    </span>
+    </p>
   </div>
-  
-  {#if isDisabled}
-    <div class="flex items-start gap-1.5 text-[11px] text-rose-600 dark:text-rose-400 font-medium leading-tight mt-auto border border-rose-300/60 dark:border-rose-800/60 bg-rose-100/60 dark:bg-rose-900/30 px-2.5 py-1.5 rounded-lg w-full">
-      <span class="shrink-0 text-xs">⚠️</span>
-      <span class="line-clamp-2">{disabledReason}</span>
+
+  {#if isDisabled && disabledReason}
+    <div class="flex items-start gap-1.5 text-xs text-rose-600 dark:text-rose-400 font-normal leading-snug mt-auto border border-rose-500/20 bg-rose-500/[0.06] px-2.5 py-1.5 rounded-lg w-full">
+      <AlertCircle size={13} strokeWidth={1.75} class="shrink-0 mt-0.5" aria-hidden="true" />
+      <span>{disabledReason}</span>
     </div>
   {/if}
 </button>
-
-
-

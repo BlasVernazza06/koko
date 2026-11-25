@@ -314,14 +314,14 @@ export function generateStructurePreview(options: StructureGeneratorOptions): St
       tree.push({ type: 'dir', depth: 3, name: 'src/' });
 
       if (selectedAuth === 'better-auth') {
-        tree.push({ type: 'file', depth: 4, name: 'auth.ts', highlight: 'text-emerald-500 font-bold' });
+        tree.push({ type: 'file', depth: 4, name: 'auth.ts', highlight: 'text-emerald-700 dark:text-emerald-400 font-bold' });
         tree.push({ type: 'file', depth: 4, name: 'client.ts' });
       } else if (selectedAuth === 'clerk') {
-        tree.push({ type: 'file', depth: 4, name: 'clerk.config.ts', highlight: 'text-emerald-500 font-bold' });
+        tree.push({ type: 'file', depth: 4, name: 'clerk.config.ts', highlight: 'text-emerald-700 dark:text-emerald-400 font-bold' });
       } else if (selectedAuth === 'authjs') {
-        tree.push({ type: 'file', depth: 4, name: 'auth.config.ts', highlight: 'text-emerald-500 font-bold' });
+        tree.push({ type: 'file', depth: 4, name: 'auth.config.ts', highlight: 'text-emerald-700 dark:text-emerald-400 font-bold' });
       } else if (selectedAuth === 'supabase') {
-        tree.push({ type: 'file', depth: 4, name: 'supabase.client.ts', highlight: 'text-emerald-500 font-bold' });
+        tree.push({ type: 'file', depth: 4, name: 'supabase.client.ts', highlight: 'text-emerald-700 dark:text-emerald-400 font-bold' });
       }
     }
 
@@ -428,7 +428,7 @@ export function generateStructurePreview(options: StructureGeneratorOptions): St
     }
 
     if (selectedAuth !== 'none') {
-      tree.push({ type: 'file', depth: 2, name: `lib/auth.${selectedAuth === 'supabase' ? 'js' : 'ts'}`, highlight: 'text-emerald-500 font-bold' });
+      tree.push({ type: 'file', depth: 2, name: `lib/auth.${selectedAuth === 'supabase' ? 'js' : 'ts'}`, highlight: 'text-emerald-700 dark:text-emerald-400 font-bold' });
     }
 
     if (selectedEmail !== 'none') {

@@ -1,14 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { templates } from '@/data/templates.data';
+  import { getLayers, getInfrastructureOptions } from '@/data/builder.data';
   import VisualControls from '@/components/builder/VisualControls.svelte';
   import VisualPreview from '@/components/builder/VisualPreview.svelte';
   import { generateCliCommand } from '@/lib/builderCommandGenerator';
   import { generateStructurePreview } from '@/lib/builderStructureGenerator';
+  import { FULLSTACK_FRONTENDS } from '@/lib/builderConstraints';
 
   let { lang = 'es' } = $props<{ lang?: string }>();
-
-  import { getLayers, getInfrastructureOptions } from '@/data/builder.data';
 
   const defaultLayers = getLayers('es');
   function getDefault(key: string, fallback: string): string {
@@ -24,7 +24,7 @@
     return opt && opt.default !== undefined ? opt.default : fallback;
   }
 
-  // State variables
+  // Workbench state
   let projectName = $state('my-koko-app');
   let selectedCommandType = $state('wrapper');
   let selectedFront = $state(getDefault('frontend', 'next'));
@@ -36,7 +36,6 @@
   let selectedAuth = $state(getDefault('auth', 'better-auth'));
   let selectedPackageManager = $state(getDefault('package_manager', 'pnpm'));
   let selectedTools = $state(getDefault('tools', 'zod'));
-  const hasValidator = $derived(selectedTools.split(',').includes('zod') || selectedTools.split(',').includes('valibot'));
   let selectedPayments = $state(getDefault('payments', 'none'));
   let selectedEmail = $state(getDefault('email', 'none'));
   let selectedTesting = $state(getDefault('testing', 'none'));
@@ -46,13 +45,13 @@
   let withTesting = $state(isInfraDefault('testing', false));
   let withTurborepo = $state(true);
   let activeTab = $state<'manual' | 'presets'>('manual');
+  let activePresetId = $state<string | null>(null);
 
   onMount(() => {
     const params = new URLSearchParams(window.location.search);
     const presetId = params.get('preset');
     const hash = window.location.hash;
 
-    // Si viene con parámetro preset o hash de recetas, activar la pestaña de recetas
     if (presetId || hash === '#recipes' || hash === '#recipes-section' || hash.startsWith('#recipe-')) {
       activeTab = 'presets';
     }
@@ -60,6 +59,7 @@
     if (presetId) {
       const template = templates.find(t => t.id === presetId);
       if (template) {
+        activePresetId = template.id;
         projectName = 'my-koko-app';
         selectedFront = template.config.selectedFront;
         selectedNativeFront = template.config.selectedNativeFront;
@@ -79,27 +79,18 @@
         withLinter = template.config.withLinter || false;
         withTesting = template.config.withTesting || false;
 
-        // Desplazamiento suave hasta la tarjeta de la receta seleccionada
         setTimeout(() => {
           const targetEl = document.getElementById(`recipe-${presetId}`) || document.getElementById('recipes-section');
-          if (targetEl) {
-            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
+          targetEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }, 150);
       }
     } else if (hash.startsWith('#recipe-')) {
       setTimeout(() => {
-        const targetEl = document.querySelector(hash);
-        if (targetEl) {
-          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
+        document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 150);
     } else if (hash === '#recipes' || hash === '#recipes-section') {
       setTimeout(() => {
-        const targetEl = document.getElementById('recipes-section');
-        if (targetEl) {
-          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        document.getElementById('recipes-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 150);
     } else {
       if (params.has('frontend')) selectedFront = params.get('frontend')!;
@@ -128,18 +119,14 @@
     }
   });
 
-  // Reactively auto-resolve selection conflicts (Cascading Rules)
+  // Reactively auto-resolve cascading stack constraints
   $effect(() => {
-    const FULLSTACK_FRONTENDS = ['next', 'tanstack-start', 'nuxt', 'svelte', 'astro'];
-    const isFullstack = selectedBack === 'self';
     const isNonJs = ['go', 'fastapi', 'spring'].includes(selectedBack);
 
-    // 1. Turborepo always active
     if (!withTurborepo) {
       withTurborepo = true;
     }
 
-    // 2. If no backend (frontend-only mode), clean up backend-related layers
     if (selectedBack === 'none') {
       if (selectedDb !== 'none') selectedDb = 'none';
       if (selectedOrm !== 'none') selectedOrm = 'none';
@@ -148,7 +135,6 @@
       if (selectedPayments !== 'none') selectedPayments = 'none';
     }
 
-    // 3. Backend 'self' (Monolithic) constraints
     if (selectedBack === 'self') {
       if (!FULLSTACK_FRONTENDS.includes(selectedFront)) {
         selectedFront = 'next';
@@ -158,47 +144,36 @@
       }
     }
 
-    // 4. Non-JS backends MUST have api 'none'
-    if (isNonJs) {
-      if (selectedApi !== 'none') selectedApi = 'none';
+    if (isNonJs && selectedApi !== 'none') {
+      selectedApi = 'none';
     }
 
-    // 5. Frontend restrictions for non-React against tRPC and Clerk
     if (['astro', 'nuxt', 'svelte', 'angular'].includes(selectedFront)) {
       if (selectedApi === 'trpc') selectedApi = 'orpc';
       if (selectedAuth === 'clerk') selectedAuth = 'better-auth';
     }
 
-    // 6. DB <-> ORM cross dependency
     if (selectedDb === 'none') {
       if (selectedOrm !== 'none') selectedOrm = 'none';
     } else if (selectedDb === 'mongodb') {
       if (selectedOrm !== 'mongoose' && selectedOrm !== 'prisma') {
         selectedOrm = 'mongoose';
       }
-    } else {
-      // SQL DBs
-      if (selectedOrm === 'mongoose') {
-        selectedOrm = 'drizzle';
-      } else if (selectedOrm === 'none') {
-        selectedOrm = 'drizzle';
-      }
+    } else if (selectedOrm === 'mongoose' || selectedOrm === 'none') {
+      selectedOrm = 'drizzle';
     }
 
-    // 7. Auth <-> Payments
     if (selectedAuth === 'none') {
       if (selectedPayments !== 'none') selectedPayments = 'none';
     } else if (selectedPayments === 'polar' && selectedAuth !== 'better-auth') {
       selectedPayments = 'none';
     }
 
-    // 8. Tools & shadcn
     if (selectedFront === 'none' && selectedTools.split(',').includes('shadcn')) {
       const remaining = selectedTools.split(',').filter(t => t !== 'shadcn');
       selectedTools = remaining.length > 0 ? remaining.join(',') : 'none';
     }
 
-    // 9. Testing constraints cascading resolution
     if (selectedTesting === 'pytest' && selectedBack !== 'fastapi') {
       selectedTesting = 'none';
     }
@@ -211,10 +186,17 @@
     }
   });
 
+  const infraShortLabels: Record<string, string> = {
+    docker: 'Docker',
+    ci: 'GitHub Actions',
+    linter: 'Biome',
+    turborepo: 'Turborepo'
+  };
+
   const selectedTechOptions = $derived.by(() => {
-    const list: Array<{ layerKey: string; id: string; name: string; iconComponent: any }> = [];
-    const layers = getLayers('es');
-    const infraOptions = getInfrastructureOptions('es');
+    const list: Array<{ layerKey: string; id: string; name: string; iconComponent: any; removable: boolean }> = [];
+    const layers = getLayers(lang);
+    const infraOptions = getInfrastructureOptions(lang);
 
     const singleLayers = [
       { key: 'frontend', id: selectedFront },
@@ -238,12 +220,12 @@
           layerKey: item.key,
           id: option.id,
           name: option.name,
-          iconComponent: option.iconComponent
+          iconComponent: option.iconComponent,
+          removable: true
         });
       }
     }
 
-    // Multi-selection tools
     const toolsLayer = layers.find(l => l.key === 'tools');
     if (toolsLayer && selectedTools && selectedTools !== 'none') {
       const toolIds = selectedTools.split(',').filter(Boolean);
@@ -254,18 +236,18 @@
             layerKey: 'tools',
             id: option.id,
             name: option.name,
-            iconComponent: option.iconComponent
+            iconComponent: option.iconComponent,
+            removable: true
           });
         }
       }
     }
 
-    // Infrastructure options mapped to their boolean state
     const infraList = [
-      { id: 'docker', active: withDocker },
-      { id: 'ci', active: withCi },
-      { id: 'linter', active: withLinter },
-      { id: 'turborepo', active: withTurborepo }
+      { id: 'docker', active: withDocker, removable: true },
+      { id: 'ci', active: withCi, removable: true },
+      { id: 'linter', active: withLinter, removable: true },
+      { id: 'turborepo', active: withTurborepo, removable: false }
     ];
 
     for (const item of infraList) {
@@ -275,8 +257,9 @@
           list.push({
             layerKey: item.id,
             id: opt.id,
-            name: opt.title,
-            iconComponent: opt.iconComponent
+            name: infraShortLabels[item.id] ?? opt.title,
+            iconComponent: opt.iconComponent,
+            removable: item.removable
           });
         }
       }
@@ -308,62 +291,11 @@
       selectedTesting = 'none';
       withTesting = false;
     }
-    // Infrastructure options
     else if (layerKey === 'docker') withDocker = false;
     else if (layerKey === 'ci') withCi = false;
     else if (layerKey === 'linter') withLinter = false;
-    // Turborepo is always true
   }
 
-  let isCopied = $state(false);
-
-  // Translations
-  const translations = {
-    es: {
-      title: 'Constructor Visual de Stack',
-      subtitle: 'Personaliza cada capa de tu aplicación y genera la receta exacta para inicializar tu repositorio con un solo comando de terminal.',
-      projectNameLabel: 'Nombre del Proyecto',
-      frontendLabel: 'Capa Frontend (Cliente)',
-      backendLabel: 'Motor Backend (Servidor)',
-      dbLabel: 'Base de Datos y ORM',
-      extrasLabel: 'Infraestructura y Calidad de Código',
-      commandLabel: 'Ejecuta este comando en tu terminal:',
-      copyBtn: 'Copiar comando',
-      copiedBtn: '¡Copiado!',
-      structureTitle: 'Estructura de Directorios Generada',
-      recipeTitle: 'Configuración de Receta',
-      dockerLabel: 'Configurar contenedor Docker Compose local',
-      ciLabel: 'Configurar GitHub Actions para CI/CD',
-      linterLabel: 'Añadir reglas de Biome / ESLint standard',
-      testingLabel: 'Configurar entorno de Testing unitario',
-      none: 'Ninguno',
-      selected: 'Seleccionado'
-    },
-    en: {
-      title: 'Visual Stack Builder',
-      subtitle: 'Customize every layer of your application and generate the exact recipe to bootstrap your repository with a single terminal command.',
-      projectNameLabel: 'Project Name',
-      frontendLabel: 'Frontend Layer (Client)',
-      backendLabel: 'Backend Engine (Server)',
-      dbLabel: 'Database & ORM',
-      extrasLabel: 'Infrastructure & Code Quality',
-      commandLabel: 'Run this command in your terminal:',
-      copyBtn: 'Copy command',
-      copiedBtn: 'Copied!',
-      structureTitle: 'Generated Directory Structure',
-      recipeTitle: 'Recipe Settings',
-      dockerLabel: 'Configure local Docker Compose container',
-      ciLabel: 'Configure GitHub Actions for CI/CD',
-      linterLabel: 'Add standard Biome / ESLint rules',
-      testingLabel: 'Set up unit testing environment',
-      none: 'None',
-      selected: 'Selected'
-    }
-  };
-
-  const t = $derived(lang === 'en' ? translations.en : translations.es);
-
-  // Computes the dynamic command based on state (Strictly aligned with Koko-CLI flags)
   const generatedCommand = $derived(
     generateCliCommand({
       projectName,
@@ -385,7 +317,6 @@
     })
   );
 
-  // Computes directory structure preview dynamically
   const structurePreview = $derived(
     generateStructurePreview({
       projectName,
@@ -408,28 +339,34 @@
     })
   );
 
-  function copyCommand() {
-    navigator.clipboard.writeText(generatedCommand);
-    isCopied = true;
-    setTimeout(() => {
-      isCopied = false;
-    }, 2000);
-  }
+  const pageHeading = $derived(
+    lang === 'en'
+      ? {
+          title: 'Visual Stack Builder',
+          subtitle: 'Assemble your monorepo architecture, inspect generated directories, and copy the exact Koko CLI command.'
+        }
+      : {
+          title: 'Constructor de Stack',
+          subtitle: 'Configura cada capa de tu monorepo, inspecciona la estructura generada y copia el comando exacto de Koko.'
+        }
+  );
 </script>
 
-<style>
-  .builder-container {
-    position: relative;
-    padding-top: 0.25rem;
-    padding-bottom: 2rem;
-  }
-</style>
+<div class="w-full max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8 py-2 font-sans builder-container relative z-10">
+  <!-- Compact Workbench Header -->
+  <div class="mb-6 pb-5 border-b border-border-subtle">
+    <h1 class="text-2xl sm:text-[28px] font-medium tracking-[-0.02em] text-text-main m-0 leading-tight">
+      {pageHeading.title}
+    </h1>
+    <p class="text-sm text-text-muted mt-1.5 mb-0 max-w-xl leading-relaxed">
+      {pageHeading.subtitle}
+    </p>
+  </div>
 
-<div class="w-full max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8 py-1 sm:py-2 font-sans builder-container relative z-10">
+  <!-- 65 / 35 Workbench Split -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-    
-    <!-- LEFT: CONFIGURATION CONTROLS (8 cols) -->
-    <div class="lg:col-span-8 space-y-6">
+    <!-- LEFT: ARCHITECTURE CONTROLS (8 cols) -->
+    <div class="lg:col-span-8 min-w-0">
       <VisualControls
         bind:projectName
         bind:selectedFront
@@ -450,12 +387,13 @@
         bind:withTesting
         bind:withTurborepo
         bind:activeTab
+        bind:activePresetId
         {lang}
       />
     </div>
 
-    <!-- RIGHT: PROJECT NAME, STACK & COMMAND DISPLAY (4 cols) -->
-    <div class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+    <!-- RIGHT: UNIFIED STICKY INSPECTOR & CLI DOCK (4 cols) -->
+    <aside class="lg:col-span-4 min-w-0 lg:sticky lg:top-[5.5rem] lg:self-start">
       <VisualPreview
         bind:projectName
         {generatedCommand}
@@ -466,7 +404,6 @@
         bind:selectedCommandType={selectedCommandType}
         {lang}
       />
-    </div>
-
+    </aside>
   </div>
 </div>

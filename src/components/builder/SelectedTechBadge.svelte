@@ -4,33 +4,37 @@
   let {
     name = '',
     iconComponent = null,
+    removable = true,
     onremove = () => {}
   } = $props<{
     name: string;
     iconComponent?: any;
+    removable?: boolean;
     onremove?: () => void;
   }>();
 </script>
 
-<div class="inline-flex items-center gap-1.5 py-0.5 px-2 rounded-lg border border-border-subtle bg-bg-surface/30 backdrop-blur-xs text-xs font-semibold text-text-main shadow-xs select-none hover:border-brand-secondary/35">
+<div class="inline-flex items-center gap-1.5 py-1 px-2 rounded-lg border border-border-subtle bg-bg-base text-xs font-medium text-text-main select-none">
   {#if iconComponent}
-    <div class="w-4.5 h-4.5 flex items-center justify-center shrink-0">
+    <div class="w-4 h-4 flex items-center justify-center shrink-0">
       {#if typeof iconComponent === 'string'}
-        <img src={iconComponent} class="w-4 h-4 object-contain" alt="" />
-      {:else}
+        <img src={iconComponent} class="w-3.5 h-3.5 object-contain" alt="" />
+      {:else if typeof iconComponent === 'function'}
         {@const Icon = iconComponent}
-        <Icon isActive={true} width="16" height="16" />
+        <Icon isActive={true} width="14" height="14" />
       {/if}
     </div>
   {/if}
-  <span class="text-[11px] sm:text-xs tracking-wide">{name}</span>
-  
-  <button
-    type="button"
-    onclick={onremove}
-    class="ml-1 p-0.5 rounded-md hover:bg-rose-500/10 text-text-muted hover:text-rose-400 cursor-pointer active:scale-90 transition-transform duration-100"
-    aria-label="Remove {name}"
-  >
-    <X size={10} strokeWidth={2.5} />
-  </button>
+  <span>{name}</span>
+
+  {#if removable}
+    <button
+      type="button"
+      onclick={onremove}
+      class="ml-0.5 p-0.5 rounded-[4px] hover:bg-rose-500/10 text-text-muted hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer active:scale-90 transition-colors"
+      aria-label="Remove {name}"
+    >
+      <X size={11} strokeWidth={2.25} aria-hidden="true" />
+    </button>
+  {/if}
 </div>

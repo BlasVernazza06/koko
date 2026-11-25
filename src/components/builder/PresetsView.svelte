@@ -1,136 +1,153 @@
 <script lang="ts">
-  import { ArrowRight } from '@lucide/svelte';
+  import { ArrowRight, Check } from '@lucide/svelte';
+  import { getLayers } from '@/data/builder.data';
   import type { KokoTemplate, KokoTemplateConfig } from '@/types/builder.types';
 
   let {
     templates,
+    activePresetId = null,
     lang = 'es',
     onapply
   } = $props<{
     templates: KokoTemplate[];
+    activePresetId?: string | null;
     lang: string;
     onapply: (config: KokoTemplateConfig, template?: KokoTemplate) => void;
   }>();
 
-  // Helper to extract technology labels for quick visual scan
-  function getTemplateBadges(config: KokoTemplateConfig): string[] {
-    const badges: string[] = [];
-    if (config.selectedFront !== 'none') {
-      if (config.selectedFront === 'nextjs') badges.push('Next.js');
-      else if (config.selectedFront === 'sveltekit') badges.push('SvelteKit');
-      else if (config.selectedFront === 'react') badges.push('React SPA');
-      else if (config.selectedFront === 'nuxt') badges.push('Nuxt');
-      else if (config.selectedFront === 'astro') badges.push('Astro');
+  const optionLabels = $derived.by(() => {
+    const map = new Map<string, string>();
+    for (const layer of getLayers(lang)) {
+      for (const opt of layer.options) {
+        if (!opt.isNone) {
+          map.set(`${layer.key}:${opt.id}`, opt.name);
+        }
+      }
     }
-    if (config.selectedNativeFront && config.selectedNativeFront !== 'none') {
-      if (config.selectedNativeFront.includes('expo')) badges.push('Expo');
-      else if (config.selectedNativeFront.includes('react-native')) badges.push('React Native');
-      else if (config.selectedNativeFront.includes('flutter')) badges.push('Flutter');
-    }
-    if (config.selectedBack !== 'none') {
-      if (config.selectedBack === 'go') badges.push('Go Fiber');
-      else if (config.selectedBack === 'nestjs') badges.push('NestJS');
-      else if (config.selectedBack === 'spring') badges.push('Spring Boot');
-      else if (config.selectedBack === 'node' || config.selectedBack === 'express') badges.push('Express');
-      else if (config.selectedBack === 'python' || config.selectedBack === 'fastapi') badges.push('FastAPI');
-      else if (config.selectedBack === 'hono') badges.push('Hono');
-    }
-    if (config.selectedDb !== 'none') {
-      if (config.selectedDb === 'prisma') badges.push('Prisma');
-      else if (config.selectedDb === 'drizzle') badges.push('Drizzle');
-      else if (config.selectedDb === 'mongo') badges.push('MongoDB');
-      else if (config.selectedDb === 'postgres') badges.push('PostgreSql');
-      else if (config.selectedDb === 'sqlx') badges.push('SQLx');
-    }
-    if (config.selectedAuth !== 'none') {
-      if (config.selectedAuth === 'better-auth') badges.push('Better Auth');
-      else if (config.selectedAuth === 'supabase') badges.push('Supabase');
-      else if (config.selectedAuth === 'clerk') badges.push('Clerk');
-    }
-    if (config.selectedPayments === 'stripe') badges.push('Stripe');
-    if (config.selectedEmail === 'resend') badges.push('Resend');
-    else if (config.selectedEmail === 'brevo') badges.push('Brevo');
-    return badges.slice(0, 5); // Max 5 badges to avoid overflow
+    return map;
+  });
+
+  function resolveLabel(layerKey: string, id?: string): string | null {
+    if (!id || id === 'none') return null;
+    return optionLabels.get(`${layerKey}:${id}`) ?? id;
   }
 
-  // Keep translations inline
-  const translations = {
-    es: {
-      templatesLabel: 'Recetas Recomendadas',
-      templatesSubtitle: 'Selecciona una configuración inicial y acelera tu flujo de desarrollo.',
-      useRecipe: 'Usar Receta'
-    },
-    en: {
-      templatesLabel: 'Recommended Recipes',
-      templatesSubtitle: 'Select a bootstrap configuration to accelerate your setup workflow.',
-      useRecipe: 'Use Recipe'
-    }
-  };
+  function getTemplateBadges(config: KokoTemplateConfig): string[] {
+    const badges: string[] = [];
+    const candidates: Array<[string, string | undefined]> = [
+      ['frontend', config.selectedFront],
+      ['native_frontend', config.selectedNativeFront],
+      ['backend', config.selectedBack === 'self' ? undefined : config.selectedBack],
+      ['db', config.selectedDb],
+      ['orm', config.selectedOrm],
+      ['auth', config.selectedAuth],
+      ['payments', config.selectedPayments],
+      ['email', config.selectedEmail]
+    ];
 
-  const t = $derived(lang === 'en' ? translations.en : translations.es);
+    for (const [layerKey, id] of candidates) {
+      const label = resolveLabel(layerKey, id);
+      if (label && !badges.includes(label)) {
+        badges.push(label);
+      }
+    }
+
+    if (config.withDocker) badges.push('Docker');
+    return badges;
+  }
+
+  const t = $derived(
+    lang === 'en'
+      ? {
+          title: 'Starter Recipes',
+          subtitle: 'Validated stack combinations ready to load into the workbench and customize.',
+          useRecipe: 'Apply recipe',
+          applied: 'Loaded'
+        }
+      : {
+          title: 'Recetas iniciales',
+          subtitle: 'Combinaciones validadas listas para cargar en el configurador y ajustar por capa.',
+          useRecipe: 'Cargar receta',
+          applied: 'Cargada'
+        }
+  );
 </script>
 
 <div id="recipes-section" class="space-y-6 scroll-mt-28">
-  <div class="border-l-3 border-brand-primary pl-3.5 mb-8 select-none">
-    <span class="block text-sm font-extrabold uppercase tracking-widest text-text-main">{t.templatesLabel}</span>
-    <span class="block text-xs text-text-muted mt-1.5 font-medium leading-relaxed">{t.templatesSubtitle}</span>
+  <div class="pb-4 border-b border-border-subtle">
+    <h2 class="text-base sm:text-lg font-medium text-text-main leading-tight">{t.title}</h2>
+    <p class="text-[13px] text-text-muted mt-1 leading-relaxed max-w-xl">{t.subtitle}</p>
   </div>
-  
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-    {#each templates as template}
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {#each templates as template, idx (template.id)}
+      {@const isSelected = activePresetId === template.id}
+      {@const isOrphanWide = templates.length % 2 === 1 && idx === templates.length - 1}
+      {@const badges = getTemplateBadges(template.config)}
       <button
         id={"recipe-" + template.id}
         type="button"
-        onclick={() => {
-          onapply(template.config, template);
-        }}
-        class="scroll-mt-28 flex flex-col justify-between items-start gap-5 p-6 rounded-2xl border border-border-subtle bg-bg-base text-left hover:border-brand-primary/45 hover:shadow-[0_12px_35px_-15px_rgba(90,79,196,0.12)] hover:-translate-y-0.5 transition-transform duration-200 active:scale-[0.99] cursor-pointer w-full group"
+        onclick={() => onapply(template.config, template)}
+        class="scroll-mt-28 flex flex-col justify-between items-start gap-4 p-5 rounded-xl border text-left w-full group select-none
+          transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]
+          active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/60 cursor-pointer
+          {isOrphanWide ? 'md:col-span-2' : ''}
+          {isSelected
+            ? 'bg-brand-primary/[0.06] border-brand-primary'
+            : 'bg-bg-surface border-border-subtle hover:bg-bg-surface-muted hover:border-border-elevated'}"
       >
-        <div class="space-y-4 w-full">
-          <!-- Recipe Header: Icon + Name -->
-          <div class="flex items-center gap-3.5">
-            {#if template.icon}
-              <div class="w-11 h-11 flex items-center justify-center rounded-xl bg-bg-surface/60 border border-border-subtle shrink-0 p-1.5 shadow-2xs group-hover:border-brand-primary/30 group-hover:scale-105 transition-all">
-                {#if typeof template.icon === 'string'}
-                  <img src={template.icon} class="w-full h-full object-contain" alt="" />
-                {:else}
-                  {@const Icon = template.icon}
-                  <Icon width="100%" height="100%" />
-                {/if}
+        <div class="space-y-3.5 w-full">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              {#if template.icon}
+                <div class="w-10 h-10 flex items-center justify-center rounded-lg bg-bg-base border border-border-subtle shrink-0 p-1.5">
+                  {#if typeof template.icon === 'string'}
+                    <img src={template.icon} class="w-full h-full object-contain" alt="" />
+                  {:else}
+                    {@const Icon = template.icon}
+                    <Icon width="100%" height="100%" />
+                  {/if}
+                </div>
+              {/if}
+              <div class="min-w-0">
+                <span class="block text-sm sm:text-[15px] font-medium text-text-main leading-snug">
+                  {lang === 'es' ? template.nameEs : template.nameEn}
+                </span>
+                <span class="block text-xs font-mono text-text-muted mt-0.5">
+                  --preset {template.id}
+                </span>
               </div>
-            {/if}
-            <div class="space-y-0.5 min-w-0">
-              <span class="block text-sm font-extrabold text-text-main group-hover:text-brand-primary font-sans tracking-tight truncate">
-                {lang === 'es' ? template.nameEs : template.nameEn}
-              </span>
-              <span class="inline-flex items-center text-[10px] font-bold text-brand-secondary font-mono tracking-wider uppercase bg-brand-secondary/10 px-2 py-0.5 rounded-md border border-brand-secondary/20">
-                Recipe: {template.id}
-              </span>
             </div>
+
+            {#if isSelected}
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-primary text-white text-xs font-medium shrink-0">
+                <Check size={12} strokeWidth={2.5} aria-hidden="true" />
+                {t.applied}
+              </span>
+            {/if}
           </div>
 
-          <!-- Recipe Description -->
-          <p class="text-xs sm:text-[13px] text-text-muted leading-relaxed font-sans font-medium line-clamp-2 h-10">
+          <p class="text-[13px] text-text-muted leading-relaxed m-0">
             {lang === 'es' ? template.descEs : template.descEn}
           </p>
+        </div>
 
-          <!-- Tech Pill Badges -->
-          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-border-subtle/40">
-            {#each getTemplateBadges(template.config) as badge}
-              <span class="text-[9.5px] sm:text-[10px] font-mono font-semibold text-text-main/80 bg-bg-surface/60 border border-border-subtle px-2 py-0.5 rounded-lg select-none group-hover:border-brand-primary/20">
+        <div class="flex flex-wrap items-center justify-between gap-3 w-full pt-3 border-t border-border-subtle">
+          <div class="flex flex-wrap gap-1.5">
+            {#each badges as badge}
+              <span class="text-xs font-mono text-text-muted bg-bg-base border border-border-subtle px-2 py-0.5 rounded-md">
                 {badge}
               </span>
             {/each}
           </div>
-        </div>
 
-        <!-- Action Button inside card -->
-        <div class="flex items-center justify-center gap-1.5 w-full mt-2 py-2 px-4 border border-brand-primary/20 bg-brand-primary/[0.08] text-brand-primary group-hover:bg-brand-primary group-hover:border-brand-primary group-hover:text-white rounded-xl text-xs font-bold transition-all select-none">
-          <span>{t.useRecipe}</span>
-          <ArrowRight size={13} class="transition-transform duration-200 group-hover:translate-x-1" />
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium shrink-0 transition-colors
+            {isSelected ? 'text-brand-primary' : 'text-text-muted group-hover:text-brand-primary'}">
+            <span>{t.useRecipe}</span>
+            <ArrowRight size={13} strokeWidth={1.75} class="transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+          </span>
         </div>
       </button>
     {/each}
   </div>
 </div>
-

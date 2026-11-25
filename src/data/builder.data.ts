@@ -1,11 +1,10 @@
 import { Monitor, Smartphone, Server, Database, Network, Package, KeyRound, Wrench, CreditCard, Mail, TestTubeDiagonal } from '@lucide/svelte';
-import { 
-  SvglPlaywrightLogo, 
-  SvglJestLogo, 
-  SvglVitestLogo, 
-  SvglCypressLogo 
-} from '@selemondev/svgl-svelte';
 import type { Layer, InfraOption } from '@/types/builder.types';
+
+const SvglPlaywrightLogo = '/logos/playwright.svg';
+const SvglJestLogo = '/logos/jest.svg';
+const SvglVitestLogo = '/logos/vitest.svg';
+const SvglCypressLogo = '/logos/cypress.svg';
 
 const SvglNextjsLogo = '/logos/nextjs.svg';
 const SvglReactLogo = '/logos/react.svg';
@@ -225,31 +224,31 @@ export const getInfrastructureOptions = (lang: string): InfraOption[] => {
   return [
     {
       id: 'docker',
-      title: isEs ? 'Configuración de Docker Compose' : 'Docker Compose Setup',
-      description: isEs ? 'Configurar contenedor Docker Compose local para la base de datos' : 'Configure local Docker Compose container for database',
+      title: isEs ? 'Docker Compose' : 'Docker Compose',
+      description: isEs ? 'Contenedor local preconfigurado para tu base de datos' : 'Preconfigured local container for your database',
       iconComponent: SvglDockerLogo,
       bindingKey: 'withDocker',
       default: true
     },
     {
       id: 'ci',
-      title: isEs ? 'Flujo de GitHub Actions' : 'GitHub Actions',
-      description: isEs ? 'Configurar workflows de GitHub Actions para CI/CD continuo' : 'Configure GitHub Actions workflows for continuous CI/CD',
+      title: 'GitHub Actions',
+      description: isEs ? 'Pipeline de CI/CD listo para build, lint y tests' : 'CI/CD workflow for automated build, lint and tests',
       iconComponent: SvglGithubLogo,
       bindingKey: 'withCi'
     },
     {
       id: 'linter',
-      title: isEs ? 'Linter y Formateador con Biome' : 'Biome Linter & Formatter',
-      description: isEs ? 'Reglas de formateo y linting ultrarrápidas con Biome' : 'Ultra-fast formatting and linting rules with Biome',
+      title: isEs ? 'Biome Linter & Formatter' : 'Biome Linter & Formatter',
+      description: isEs ? 'Formateo y linting rápido unificado con Biome' : 'Unified fast formatting and linting rules with Biome',
       iconComponent: '/logos/biome.svg',
       bindingKey: 'withLinter',
       default: true
     },
     {
       id: 'turborepo',
-      title: isEs ? 'Monorepo con Turborepo' : 'Turborepo Monorepo',
-      description: isEs ? 'Configurar Turborepo para escala óptima de múltiples paquetes (Siempre activo)' : 'Turborepo configuration for multi-package monorepo scale (Always active)',
+      title: 'Turborepo',
+      description: isEs ? 'Orquestación de tareas y caché para apps/ y packages/' : 'Task orchestration and caching across apps/ and packages/',
       iconComponent: SvglTurborepoLogo,
       bindingKey: 'withTurborepo',
       default: true,

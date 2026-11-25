@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { Check, X, Sparkles } from '@lucide/svelte';
-  import { onMount } from 'svelte';
+  import { Check, X, Layers } from '@lucide/svelte';
 
   let {
     visible = false,
@@ -35,88 +34,88 @@
   @keyframes slideUp {
     0% {
       opacity: 0;
-      transform: translateY(20px);
+      transform: translateY(10px);
     }
     100% {
       opacity: 1;
-      transform: none;
+      transform: translateY(0);
     }
   }
 
   @keyframes progressBar {
     0% {
-      width: 100%;
+      transform: scaleX(1);
     }
     100% {
-      width: 0%;
+      transform: scaleX(0);
     }
   }
 
   .toast-card {
-    animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
+    animation: slideUp 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
   .progress-line {
+    transform-origin: left center;
     animation: progressBar 4s linear forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast-card {
+      animation: none;
+    }
   }
 </style>
 
 {#if visible}
-  <div class="fixed bottom-6 right-6 z-50 pointer-events-auto max-w-[90vw] sm:max-w-[420px] font-sans">
+  <div class="fixed bottom-5 right-5 z-50 pointer-events-auto max-w-[calc(100vw-2.5rem)] sm:max-w-[380px] font-sans">
     <div
-      class="toast-card relative overflow-hidden flex items-start gap-3.5 p-4 sm:p-5 rounded-2xl border border-brand-primary/30 bg-bg-elevated shadow-[0_20px_50px_rgba(0,0,0,0.4)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.8)] border-l-4 border-l-brand-primary antialiased"
-      role="alert"
+      class="toast-card relative overflow-hidden flex items-start gap-3 p-4 rounded-xl border border-border-elevated bg-bg-elevated shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.5)]"
+      role="status"
     >
-      <!-- Icon Container -->
-      <div class="w-11 h-11 rounded-xl bg-bg-surface-muted border border-border-subtle flex items-center justify-center shrink-0 p-2 shadow-inner">
+      <div class="w-10 h-10 rounded-lg bg-bg-surface-muted border border-border-subtle flex items-center justify-center shrink-0 p-1.5">
         {#if recipeIcon}
           {#if typeof recipeIcon === 'string'}
             <img src={recipeIcon} class="w-full h-full object-contain" alt="" />
-          {:else}
+          {:else if typeof recipeIcon === 'function'}
             {@const Icon = recipeIcon}
             <Icon class="w-full h-full text-brand-primary" />
           {/if}
         {:else}
-          <Sparkles class="w-5 h-5 text-brand-primary" />
+          <Layers size={18} strokeWidth={1.75} class="text-brand-primary" aria-hidden="true" />
         {/if}
       </div>
 
-      <!-- Content -->
-      <div class="flex-1 min-w-0 pr-2">
+      <div class="flex-1 min-w-0 pr-1">
         <div class="flex items-center gap-2">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-text-main">
-            {lang === 'es' ? 'Receta Aplicada' : 'Recipe Applied'}
+          <span class="text-xs font-medium text-text-muted">
+            {lang === 'en' ? 'Recipe loaded' : 'Receta cargada'}
           </span>
-          <span class="inline-flex items-center gap-1 text-[9px] font-extrabold text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded-md border border-emerald-500/20 uppercase tracking-wider">
-            <span class="size-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            {lang === 'es' ? 'Activa' : 'Active'}
+          <span class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+            <Check size={11} strokeWidth={2.5} aria-hidden="true" />
+            {lang === 'en' ? 'Active' : 'Activa'}
           </span>
         </div>
 
-        <p class="text-xs sm:text-[13px] font-extrabold text-brand-primary mt-1 truncate">
+        <p class="text-sm font-medium text-text-main mt-0.5 mb-0 truncate">
           {recipeName}
         </p>
 
-        <p class="text-[11px] text-text-muted mt-0.5 line-clamp-1 font-medium leading-relaxed">
+        <p class="text-xs text-text-muted mt-0.5 mb-0 line-clamp-1 leading-snug">
           {recipeDesc}
         </p>
       </div>
 
-      <!-- Close Button -->
       <button
         type="button"
         onclick={onclose}
-        class="text-text-muted hover:text-text-main p-1.5 rounded-lg hover:bg-bg-base shrink-0 cursor-pointer"
-        aria-label="Cerrar notificación"
+        class="text-text-muted hover:text-text-main p-1 rounded-md hover:bg-bg-surface-muted shrink-0 cursor-pointer transition-colors"
+        aria-label={lang === 'en' ? 'Dismiss notification' : 'Cerrar notificación'}
       >
-        <X size={14} />
+        <X size={14} strokeWidth={1.75} aria-hidden="true" />
       </button>
 
-      <!-- Auto-dismiss Progress Bar -->
-      <div class="progress-line absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-brand-primary via-brand-secondary to-emerald-400"></div>
+      <div class="progress-line absolute bottom-0 inset-x-0 h-[2px] bg-brand-primary"></div>
     </div>
   </div>
 {/if}

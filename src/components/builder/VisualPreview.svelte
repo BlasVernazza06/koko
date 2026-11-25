@@ -1,34 +1,38 @@
 <script lang="ts">
-  import { Blocks, Folder, Settings } from '@lucide/svelte';
+  import { Layers, FolderTree, AlertCircle } from '@lucide/svelte';
   import PreviewCommand from '@/components/builder/PreviewCommand.svelte';
   import PreviewStructure from '@/components/builder/PreviewStructure.svelte';
   import SelectedTechBadge from '@/components/builder/SelectedTechBadge.svelte';
+  import { validateProjectName } from '@/lib/projectValidation';
 
   type Translation = {
     projectNameLabel: string;
     projectNamePlaceholder: string;
-    summaryTitle: string;
     emptySummary: string;
     tabStack: string;
     tabStructure: string;
+    hintRemove: string;
+    techUnit: string;
   };
 
   const translations: Record<'es' | 'en', Translation> = {
     es: {
-      projectNameLabel: 'Nombre del Proyecto',
-      projectNamePlaceholder: 'nombre-de-tu-app',
-      summaryTitle: 'STACK SELECCIONADO',
-      emptySummary: 'No hay tecnologías seleccionadas.',
-      tabStack: 'Mi Stack',
-      tabStructure: 'Estructura'
+      projectNameLabel: 'Nombre del proyecto',
+      projectNamePlaceholder: 'my-koko-app',
+      emptySummary: 'Selecciona opciones para armar tu stack.',
+      tabStack: 'Stack',
+      tabStructure: 'Estructura',
+      hintRemove: 'Clic en × para quitar',
+      techUnit: 'seleccionadas'
     },
     en: {
-      projectNameLabel: 'Project Name',
-      projectNamePlaceholder: 'your-app-name',
-      summaryTitle: 'SELECTED STACK',
-      emptySummary: 'No technologies selected.',
-      tabStack: 'My Stack',
-      tabStructure: 'Structure'
+      projectNameLabel: 'Project name',
+      projectNamePlaceholder: 'my-koko-app',
+      emptySummary: 'Choose layers on the left to assemble your stack.',
+      tabStack: 'Stack',
+      tabStructure: 'Structure',
+      hintRemove: 'Click × to remove',
+      techUnit: 'selected'
     }
   };
 
@@ -45,7 +49,7 @@
     projectName: string;
     generatedCommand: string;
     structurePreview: Array<any>;
-    selectedTechs: Array<{ layerKey: string; id: string; name: string; iconComponent: any }>;
+    selectedTechs: Array<{ layerKey: string; id: string; name: string; iconComponent: any; removable?: boolean }>;
     selectedPackageManager: string;
     selectedCommandType: string;
     onremove: (layerKey: string, id?: string) => void;
@@ -54,118 +58,124 @@
 
   let activeTab = $state<'stack' | 'structure'>('stack');
 
-  const t = $derived(
-    translations[(lang as 'es' | 'en')] ?? translations.es
-  );
-</script>   
+  const t = $derived(translations[(lang as 'es' | 'en')] ?? translations.es);
+  const nameValidation = $derived(validateProjectName(projectName, lang));
+</script>
 
-<style>
-  .tab-btn.active {
-    background: var(--brand-primary);
-    color: white;
-    box-shadow: 0 4px 15px -3px rgba(90, 79, 196, 0.25);
-  }
-</style>
-
-<div class="relative z-10 max-w-1xl space-y-4 font-sans">
-  
-  <!-- OUTER CARD: Contenedor unificado para Nombre + Stack/Estructura (tal como en la imagen) -->
-  <div class="rounded-3xl border border-border-subtle bg-bg-base/90 p-4 sm:p-5 shadow-xl space-y-4">
-    
-    <!-- CARD 1 INTERNA: NOMBRE DEL PROYECTO -->
-    <div class="rounded-2xl hover:border-brand-primary/30 transition-all">
-      <label for="sidebar-pname" class="block text-[11px] font-extrabold uppercase tracking-widest text-text-muted mb-2 select-none border-l-2 border-brand-primary pl-2.5">
+<div
+  class="w-full rounded-2xl border border-border-subtle bg-bg-surface overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.05)] dark:shadow-none font-sans
+    lg:max-h-[calc(100vh-6rem)] lg:flex lg:flex-col"
+>
+  <!-- ZONE 1: PROJECT NAME -->
+  <div class="px-4 py-3.5 border-b border-border-subtle shrink-0">
+    <div class="flex items-center justify-between gap-2 mb-1.5">
+      <label for="sidebar-pname" class="text-xs font-medium text-text-muted select-none">
         {t.projectNameLabel}
       </label>
-      <div class="relative flex items-center bg-bg-base border border-border-subtle rounded-xl px-3.5 py-2.5 hover:border-brand-primary/40 focus-within:border-brand-primary focus-within:ring-2 focus-within:ring-brand-primary/10 transition-all shadow-2xs">
-        <input
-          id="sidebar-pname"
-          type="text"
-          bind:value={projectName}
-          placeholder={t.projectNamePlaceholder}
-          class="w-full bg-transparent border-none outline-none text-sm text-text-main placeholder-text-muted/40 p-0 focus:ring-0 font-mono font-bold tracking-wide"
-        />
-      </div>
+      {#if nameValidation.valid}
+        <span class="text-[11px] font-mono text-text-muted">./{nameValidation.sanitized}</span>
+      {/if}
     </div>
 
-    <!-- CARD 2 INTERNA: STACK DEL PROYECTO / ESTRUCTURA DEL PROYECTO (Con toggle interno) -->
-    <div class="rounded-2xl border border-border-subtle/80 bg-bg-surface/30 p-4 shadow-sm space-y-3.5">
-      
-      <!-- Toggle de "Mi Stack" y "Estructura" (dentro de la card) -->
-      <div class="minimal-switcher flex items-center gap-1.5 p-1 rounded-xl w-full select-none border border-border-subtle bg-bg-base shadow-2xs">
+    <div
+      class="flex items-center bg-bg-base border rounded-lg px-3 py-1.5 transition-[border-color,box-shadow] duration-150
+        {nameValidation.valid
+          ? 'border-border-subtle focus-within:border-brand-primary focus-within:ring-2 focus-within:ring-brand-primary/15'
+          : 'border-rose-500/60 focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-rose-500/15'}"
+    >
+      <input
+        id="sidebar-pname"
+        type="text"
+        bind:value={projectName}
+        placeholder={t.projectNamePlaceholder}
+        aria-invalid={!nameValidation.valid}
+        class="w-full bg-transparent border-none outline-none text-sm text-text-main placeholder-text-muted/50 p-0 focus:ring-0 font-mono"
+      />
+    </div>
+
+    {#if !nameValidation.valid && nameValidation.error}
+      <p class="mt-1.5 mb-0 flex items-start gap-1.5 text-xs text-rose-600 dark:text-rose-400 leading-snug">
+        <AlertCircle size={13} strokeWidth={1.75} class="shrink-0 mt-0.5" aria-hidden="true" />
+        <span>{nameValidation.error}</span>
+      </p>
+    {/if}
+  </div>
+
+  <!-- ZONE 2: STACK & DIRECTORY INSPECTOR (flex-1 yields space cleanly when CLI flags expand) -->
+  <div class="flex flex-col lg:flex-1 lg:min-h-[140px] overflow-hidden">
+    <!-- Segmented Inspector Tabs -->
+    <div class="px-4 py-2 bg-bg-surface-muted/50 border-b border-border-subtle flex items-center justify-between gap-2 select-none shrink-0">
+      <div class="inline-flex items-center gap-1 p-0.5 rounded-lg bg-bg-base border border-border-subtle w-full">
         <button
           type="button"
           onclick={() => activeTab = 'stack'}
-          class="tab-btn flex-1 flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer active:scale-[0.97]
+          aria-pressed={activeTab === 'stack'}
+          class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer
+            transition-[background-color,color,transform] duration-150 active:scale-[0.98]
             {activeTab === 'stack'
-              ? 'active'
-              : 'text-text-muted hover:text-text-main hover:bg-bg-surface/50'}"
+              ? 'bg-bg-elevated text-text-main border border-border-elevated'
+              : 'border border-transparent text-text-muted hover:text-text-main'}"
         >
-          <Blocks size={14} class={activeTab === 'stack' ? 'opacity-100' : 'opacity-70'} />
+          <Layers size={13} strokeWidth={1.75} class={activeTab === 'stack' ? 'text-brand-primary' : 'text-text-muted'} aria-hidden="true" />
           <span>{t.tabStack}</span>
           {#if selectedTechs.length > 0}
-            <span class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold {activeTab === 'stack' ? 'bg-white/25 text-white' : 'bg-bg-surface text-brand-secondary'}">
+            <span class="px-1.5 py-0.5 rounded-[5px] text-[11px] font-mono tabular-nums leading-none bg-bg-surface-muted text-text-main border border-border-subtle">
               {selectedTechs.length}
             </span>
           {/if}
         </button>
+
         <button
           type="button"
           onclick={() => activeTab = 'structure'}
-          class="tab-btn flex-1 flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer active:scale-[0.97]
+          aria-pressed={activeTab === 'structure'}
+          class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer
+            transition-[background-color,color,transform] duration-150 active:scale-[0.98]
             {activeTab === 'structure'
-              ? 'active'
-              : 'text-text-muted hover:text-text-main hover:bg-bg-surface/50'}"
+              ? 'bg-bg-elevated text-text-main border border-border-elevated'
+              : 'border border-transparent text-text-muted hover:text-text-main'}"
         >
-          <Folder size={14} class={activeTab === 'structure' ? 'opacity-100' : 'opacity-70'} />
+          <FolderTree size={13} strokeWidth={1.75} class={activeTab === 'structure' ? 'text-brand-primary' : 'text-text-muted'} aria-hidden="true" />
           <span>{t.tabStructure}</span>
         </button>
       </div>
-
-      <!-- Contenido de Stack o Estructura con altura fija idéntica en ambas pestañas -->
-      <div class="h-[250px] max-h-[250px] overflow-hidden">
-        {#if activeTab === 'stack'}
-          <div class="pt-1 space-y-2.5 h-full flex flex-col">
-            {#if selectedTechs.length > 0}
-              <div class="flex items-center justify-between pb-2 border-b border-border-subtle/40 select-none shrink-0">
-                <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-text-muted">
-                  {selectedTechs.length} tecnologías
-                </span>
-                <span class="text-[10px] text-text-muted/60 font-medium">Click en × para quitar</span>
-              </div>
-              <div class="flex flex-wrap gap-1.5 overflow-y-auto pr-1 flex-1 content-start">
-                {#each selectedTechs as tech (tech.layerKey + '-' + tech.id)}
-                  <div class="inline-block">
-                    <SelectedTechBadge
-                      name={tech.name}
-                      iconComponent={tech.iconComponent}
-                      onremove={() => onremove(tech.layerKey, tech.id)}
-                    />
-                  </div>
-                {/each}
-              </div>
-            {:else}
-              <div class="py-10 text-center flex flex-col items-center justify-center flex-1">
-                <div class="w-14 h-14 mb-2 flex items-center justify-center opacity-85 transition-transform duration-300 hover:scale-110">
-                  <img src="/koko-pensando.png" alt="Koko Pensando" class="w-full h-full object-contain" />
-                </div>
-                <span class="text-xs text-text-muted leading-relaxed font-medium max-w-xs">{t.emptySummary}</span>
-              </div>
-            {/if}
-          </div>
-        {:else}
-          <div class="h-full">
-            <PreviewStructure {structurePreview} {lang} />
-          </div>
-        {/if}
-      </div>
-
     </div>
 
+    <!-- Inspector Content Viewport -->
+    <div class="p-4 flex flex-col lg:flex-1 lg:min-h-0 overflow-hidden">
+      {#if activeTab === 'stack'}
+        {#if selectedTechs.length > 0}
+          <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-border-subtle text-xs text-text-muted select-none shrink-0">
+            <span class="font-mono tabular-nums">{selectedTechs.length} {t.techUnit}</span>
+            <span>{t.hintRemove}</span>
+          </div>
+          <div
+            data-lenis-prevent
+            class="flex flex-wrap gap-1.5 max-h-[220px] lg:max-h-none lg:flex-1 lg:min-h-0 overflow-y-auto pr-1 inspector-scroll content-start"
+          >
+            {#each selectedTechs as tech (tech.layerKey + '-' + tech.id)}
+              <SelectedTechBadge
+                name={tech.name}
+                iconComponent={tech.iconComponent}
+                removable={tech.removable ?? true}
+                onremove={() => onremove(tech.layerKey, tech.id)}
+              />
+            {/each}
+          </div>
+        {:else}
+          <div class="py-6 text-center flex flex-col items-center justify-center gap-2 lg:flex-1">
+            <img src="/koko-pensando.png" alt="Koko" class="w-11 h-11 object-contain opacity-80" />
+            <p class="text-xs text-text-muted m-0 max-w-[220px] leading-relaxed">{t.emptySummary}</p>
+          </div>
+        {/if}
+      {:else}
+        <PreviewStructure {structurePreview} {lang} />
+      {/if}
+    </div>
   </div>
 
-  <!-- CARD 3: COPY DEL COMANDO (Abajo, card independiente tal como en la imagen) -->
-  <div class="rounded-3xl border border-border-subtle bg-bg-base/90 p-4 sm:p-5 shadow-xl">
+  <!-- ZONE 3: CLI COMMAND DOCK (Always fully visible inside sticky inspector) -->
+  <div class="px-4 py-3.5 bg-bg-surface-muted/45 border-t border-border-subtle shrink-0">
     <PreviewCommand
       {generatedCommand}
       bind:selectedPackageManager={selectedPackageManager}
@@ -173,5 +183,12 @@
       {lang}
     />
   </div>
-
 </div>
+
+<style>
+  .inspector-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-elevated) transparent;
+    overscroll-behavior: contain;
+  }
+</style>

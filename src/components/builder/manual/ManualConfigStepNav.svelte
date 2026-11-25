@@ -3,8 +3,9 @@
 
   export interface StepItem {
     id: string;
+    num: string;
     title: string;
-    desc: string;
+    summary: string;
     icon: Component<any>;
   }
 
@@ -18,38 +19,51 @@
   let { steps, activeStep, lang = 'es', onSelectStep }: Props = $props();
 </script>
 
-<div class="md:col-span-4 flex flex-row md:flex-col gap-3 overflow-x-auto pb-4 md:pb-0 md:pr-4 md:border-r border-border-subtle/30 select-none custom-scrollbar relative md:sticky md:top-24 md:self-start">
-  {#each steps as step, idx}
+<nav
+  aria-label={lang === 'en' ? 'Architecture steps' : 'Pasos de arquitectura'}
+  class="md:col-span-4 flex flex-row md:flex-col gap-1.5 overflow-x-auto pb-2 md:pb-0 md:pr-4 md:border-r border-border-subtle select-none step-nav-scroll md:sticky md:top-24 md:self-start"
+>
+  {#each steps as step, idx (step.id)}
     {@const StepIcon = step.icon}
     {@const isActive = activeStep === idx}
-    {@const isCompleted = idx < activeStep}
     <button
       type="button"
       onclick={() => onSelectStep(idx)}
-      class="flex items-center gap-3.5 p-3 rounded-2xl text-left hover:bg-bg-base/80 cursor-pointer shrink-0 group w-auto md:w-full relative select-none border transition-all duration-200
-        {isActive 
-          ? 'bg-gradient-to-r from-brand-primary/[0.12] to-brand-primary/[0.03] border-brand-primary/40 text-brand-primary font-bold shadow-xs' 
-          : isCompleted
-            ? 'border-transparent text-text-main/80 hover:border-border-subtle/50'
-            : 'border-transparent text-text-muted hover:text-text-main hover:border-border-subtle/40'}"
+      aria-current={isActive ? 'step' : undefined}
+      class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left cursor-pointer shrink-0 w-auto md:w-full border
+        transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]
+        {isActive
+          ? 'bg-brand-primary/[0.08] border-brand-primary/50 text-text-main'
+          : 'bg-transparent border-transparent text-text-muted hover:text-text-main hover:bg-bg-surface-muted'}"
     >
-      <div class="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 shrink-0 relative
-        {isActive 
-          ? 'bg-brand-primary text-white shadow-sm shadow-brand-primary/30 scale-105' 
-          : isCompleted
-            ? 'bg-brand-primary/10 text-brand-primary'
-            : 'bg-bg-surface/60 text-text-muted group-hover:text-text-main group-hover:bg-bg-surface'}"
+      <span
+        class="w-7 h-7 rounded-md flex items-center justify-center shrink-0 border transition-colors
+          {isActive
+            ? 'bg-brand-primary text-white border-brand-primary'
+            : 'bg-bg-base border-border-subtle text-text-muted'}"
       >
-        <StepIcon size={16} />
-      </div>
-      
-      <div class="hidden sm:flex flex-col gap-0.5 min-w-0">
-        <span class="text-[11px] md:text-xs uppercase tracking-wider font-extrabold leading-none truncate
-          {isActive ? 'text-brand-primary' : 'text-text-main'}">
-          {step.title}
+        <StepIcon size={15} strokeWidth={1.75} aria-hidden="true" />
+      </span>
+
+      <div class="flex flex-col min-w-0">
+        <span class="text-[13px] font-medium leading-tight whitespace-nowrap md:truncate
+          {isActive ? 'text-text-main' : 'text-text-main/90'}">
+          <span class="font-mono text-xs text-text-muted mr-1 md:hidden">{idx + 1}.</span>{step.title}
         </span>
-        <span class="text-[10px] opacity-75 font-medium leading-none mt-1 truncate">{step.desc}</span>
+        <span class="hidden md:block text-xs font-mono text-text-muted truncate mt-0.5">
+          {step.summary}
+        </span>
       </div>
     </button>
   {/each}
-</div>
+</nav>
+
+<style>
+  .step-nav-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .step-nav-scroll::-webkit-scrollbar {
+    display: none;
+  }
+</style>
