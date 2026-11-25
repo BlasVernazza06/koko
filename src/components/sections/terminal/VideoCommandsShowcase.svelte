@@ -17,9 +17,14 @@
 
   let { lang = 'es' }: Props = $props();
 
+  let rootRef = $state<HTMLElement | null>(null);
   let isPlaying = $state(true);
+  let isInView = $state(false);
+  let hasEnteredView = $state(false);
   let isUserInteracting = $state(false);
   let selectedIndex = $state<number>(0);
+  let videoProgress = $state<number>(0);
+  let loadedIndices = $state<Record<number, boolean>>({ 0: true });
 
   // References to each video element so all 5 stay preloaded in DOM (zero flash, zero reload bug)
   let videoRefs = $state<Record<string, HTMLVideoElement | null>>({});
@@ -83,6 +88,8 @@
 
   function selectCommand(index: number) {
     selectedIndex = index;
+    videoProgress = 0;
+    loadedIndices = { ...loadedIndices, [index]: true, [(index + 1) % commands.length]: true };
     const currentItem = commands[index];
     isUserInteracting = true;
 
@@ -90,7 +97,9 @@
     const targetVideo = videoRefs[currentItem.id];
     if (targetVideo) {
       targetVideo.currentTime = 0;
-      targetVideo.play().catch(() => {});
+      if (isInView) {
+        targetVideo.play().catch(() => {});
+      }
       isPlaying = true;
     }
   }
@@ -139,29 +148,88 @@
     };
   });
 
-  // Auto carousel rotation every 8.5 seconds if user hasn't explicitly clicked
+  // Viewport observer: pause videos & stop rAF completely when offscreen; lazy-activate on first entry
   $effect(() => {
-    if (isUserInteracting) return;
+    if (typeof window === 'undefined' || !rootRef) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      isInView = true;
+      hasEnteredView = true;
+      return;
+    }
 
-    const interval = setInterval(() => {
-      selectedIndex = (selectedIndex + 1) % commands.length;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            isInView = true;
+            hasEnteredView = true;
+            const nextIdx = (selectedIndex + 1) % commands.length;
+            if (!loadedIndices[selectedIndex] || !loadedIndices[nextIdx]) {
+              loadedIndices = { ...loadedIndices, [selectedIndex]: true, [nextIdx]: true };
+            }
+          } else {
+            isInView = false;
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: '120px 0px' }
+    );
+
+    observer.observe(rootRef);
+    return () => observer.disconnect();
+  });
+
+  // Smooth 60fps progress sync ONLY when component is visible AND playing
+  $effect(() => {
+    if (typeof window === 'undefined' || !isInView || !isPlaying) return;
+    let rafId: number;
+
+    const tick = () => {
+      const activeItem = commands[selectedIndex];
+      const v = activeItem ? videoRefs[activeItem.id] : null;
+      if (v && v.duration > 0) {
+        videoProgress = Math.min(100, (v.currentTime / v.duration) * 100);
+      }
+      if (isInView && isPlaying) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  });
+
+  function handleVideoEnded(index: number) {
+    if (index !== selectedIndex) return;
+    if (!isUserInteracting) {
+      const nextIdx = (selectedIndex + 1) % commands.length;
+      const preloadIdx = (nextIdx + 1) % commands.length;
+      selectedIndex = nextIdx;
+      videoProgress = 0;
+      loadedIndices = { ...loadedIndices, [nextIdx]: true, [preloadIdx]: true };
       const targetVideo = videoRefs[commands[selectedIndex].id];
-      if (targetVideo) {
+      if (targetVideo && isInView) {
         targetVideo.currentTime = 0;
         targetVideo.play().catch(() => {});
       }
-    }, 8500);
+    }
+  }
 
-    return () => clearInterval(interval);
-  });
-
-  // Ensure current active video is playing
+  // Strictly play ONLY the active video when visible; pause all inactive or offscreen videos
   $effect(() => {
-    const activeItem = commands[selectedIndex];
-    if (activeItem) {
-      const v = videoRefs[activeItem.id];
-      if (v && isPlaying) {
+    const activeId = commands[selectedIndex]?.id;
+    const shouldPlay = isInView && isPlaying && hasEnteredView;
+
+    for (const cmd of commands) {
+      const v = videoRefs[cmd.id];
+      if (!v) continue;
+      if (shouldPlay && cmd.id === activeId) {
         v.play().catch(() => {});
+      } else if (!v.paused) {
+        v.pause();
       }
     }
   });
@@ -185,12 +253,13 @@
     const currentVideo = videoRefs[activeItem.id];
     if (!currentVideo) return;
     currentVideo.currentTime = 0;
+    videoProgress = 0;
     currentVideo.play().catch(() => {});
     isPlaying = true;
   }
 </script>
 
-<div class="w-full font-sans flex flex-col items-center">
+<div bind:this={rootRef} class="w-full font-sans flex flex-col items-center">
   <!-- 1. Centered Section Header -->
   <div class="text-center max-w-3xl mx-auto mb-6 sm:mb-8 select-none">
     <h2 class="text-2xl sm:text-3xl lg:text-4xl leading-[1.15] tracking-[-0.03em] font-medium text-balance">
@@ -222,9 +291,14 @@
       <!-- Sliding Indicator Background (pill shape matching active tab in reference image) -->
       {#if indicatorStyle.ready}
         <div
-          class="sliding-indicator absolute rounded-full bg-white dark:bg-[#1f212a] shadow-sm shadow-black/10 dark:shadow-black/40 border border-black/5 dark:border-white/10 pointer-events-none"
+          class="sliding-indicator absolute overflow-hidden rounded-full bg-white dark:bg-[#1f212a] shadow-sm shadow-black/10 dark:shadow-black/40 border border-black/5 dark:border-white/10 pointer-events-none"
           style="left: {indicatorStyle.left}px; top: {indicatorStyle.top}px; width: {indicatorStyle.width}px; height: {indicatorStyle.height}px;"
-        ></div>
+        >
+          <div
+            class="h-full bg-black/[0.06] dark:bg-white/[0.09]"
+            style="width: {videoProgress}%;"
+          ></div>
+        </div>
       {/if}
 
       {#each commands as item, idx}
@@ -233,19 +307,19 @@
           type="button"
           bind:this={buttonRefs[item.id]}
           onclick={() => selectCommand(idx)}
-          class="group relative z-10 flex items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 rounded-full cursor-pointer select-none active:scale-95 transition-colors duration-150 whitespace-nowrap
+          class="group relative z-10 flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 rounded-full cursor-pointer select-none active:scale-95 transition-colors duration-150 whitespace-nowrap
             {selectedIndex === idx 
               ? 'text-neutral-900 dark:text-white font-semibold' 
               : 'text-text-muted hover:text-text-main font-medium'}"
           aria-pressed={selectedIndex === idx}
         >
           <!-- Icon -->
-          <span class="shrink-0 transition-colors duration-150 {selectedIndex === idx ? 'text-brand-primary' : 'text-text-muted group-hover:text-text-main'}">
+          <span class="inline-flex items-center justify-center shrink-0 transition-colors duration-150 {selectedIndex === idx ? 'text-brand-primary' : 'text-text-muted group-hover:text-text-main'}">
             <Icon size={18} strokeWidth={2.2} />
           </span>
 
           <!-- Label -->
-          <span class="tracking-tight text-xs sm:text-[14px]">
+          <span class="inline-flex items-center leading-none translate-y-[1px] tracking-tight text-xs sm:text-[14px]">
             {lang === 'es' ? item.label.es : item.label.en}
           </span>
         </button>
@@ -257,19 +331,20 @@
   <div class="w-full max-w-[1040px] mx-auto flex flex-col">
     <div class="relative group/player rounded-2xl sm:rounded-3xl overflow-hidden bg-[#1e1e2e] border border-border-subtle/80 dark:border-white/10 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] aspect-[1120/720] w-full">
 
-      <!-- Preloaded Stacked Videos (Zero Flash / Instant Switch) -->
+      <!-- Lazy-loaded Stacked Videos: only active/queued videos load once visible in viewport -->
       {#each commands as cmd, i}
+        {@const shouldLoad = hasEnteredView && (i === selectedIndex || loadedIndices[i])}
         <video
           bind:this={videoRefs[cmd.id]}
-          src={cmd.videoSrc}
-          autoplay
+          src={shouldLoad ? cmd.videoSrc : undefined}
           muted
-          loop
+          loop={isUserInteracting}
           playsinline
-          preload="auto"
+          preload={i === selectedIndex && hasEnteredView ? 'auto' : shouldLoad ? 'metadata' : 'none'}
           class="absolute inset-0 w-full h-full object-contain cursor-pointer transition-opacity duration-300 pointer-events-auto bg-[#1e1e2e]
             {selectedIndex === i ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'}"
           onclick={togglePlay}
+          onended={() => handleVideoEnded(i)}
         ></video>
       {/each}
 

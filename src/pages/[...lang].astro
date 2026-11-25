@@ -27,7 +27,7 @@ const description = currentLang === 'es'
 ---
 
 <Layout lang={currentLang} title={title} description={description} revealHeaderOnScroll={false}>
-  <div class="min-h-screen bg-bg-base text-text-main selection:bg-brand-primary/20 relative overflow-hidden">
+  <div class="min-h-screen bg-bg-base text-text-main selection:bg-brand-primary/20 relative overflow-x-clip">
     
     <!-- Hero Section -->
     <HeroSection lang={currentLang} />
@@ -153,8 +153,36 @@ const description = currentLang === 'es'
 
     allTargets.forEach((el) => observer.observe(el));
 
+    // Pause infinite SVG/CSS animations on below-the-fold cards whenever offscreen
+    const animatedContainers = document.querySelectorAll<HTMLElement>('[data-pause-offscreen]');
+    let animObserver: IntersectionObserver | null = null;
+    if (animatedContainers.length > 0 && typeof IntersectionObserver !== 'undefined') {
+      animObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const el = entry.target as HTMLElement;
+            const svgs = el.querySelectorAll('svg');
+            if (entry.isIntersecting) {
+              el.classList.remove('is-offscreen');
+              svgs.forEach((svg) => {
+                if (typeof svg.unpauseAnimations === 'function') svg.unpauseAnimations();
+              });
+            } else {
+              el.classList.add('is-offscreen');
+              svgs.forEach((svg) => {
+                if (typeof svg.pauseAnimations === 'function') svg.pauseAnimations();
+              });
+            }
+          });
+        },
+        { rootMargin: '100px 0px', threshold: 0.01 }
+      );
+      animatedContainers.forEach((el) => animObserver?.observe(el));
+    }
+
     scrollObserverCleanup = () => {
       observer.disconnect();
+      animObserver?.disconnect();
     };
   }
 

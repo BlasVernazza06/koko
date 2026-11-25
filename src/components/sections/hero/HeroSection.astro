@@ -125,6 +125,8 @@ const { lang = 'es', class: className = '' } = Astro.props;
       }
     );
 
+    observer.observe(hero);
+
     // Immediate hide/show for the scroll indicator as user scrolls
     const scrollIndicator = hero.querySelector('#hero-scroll-indicator') as HTMLElement | null;
     let isIndicatorDismissed = false;

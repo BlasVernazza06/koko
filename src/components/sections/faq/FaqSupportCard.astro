@@ -1,34 +1,114 @@
 ---
-import { ArrowUpRight } from '@lucide/svelte';
+import { BookOpen } from '@lucide/svelte';
+import { faqLabels } from '@/data/faq.data';
 
 interface Props {
   lang?: string;
   class?: string;
 }
 
-const { class: className = '' } = Astro.props;
+const { lang = 'es', class: className = '' } = Astro.props;
+const currentLang = (lang === 'en' ? 'en' : 'es') as 'es' | 'en';
+const labels = faqLabels[currentLang];
+const docsHref = currentLang === 'en' ? '/en/docs/faq' : '/docs/faq';
 ---
 
-<div class={`bg-badge-bg border border-border-subtle/60 shadow-2xs rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 relative overflow-hidden ${className}`}>
-  <div>
-    <h4 class="text-base font-extrabold text-text-main">
-      <span class="lang-es">¿Aún tienes preguntas?</span>
-      <span class="lang-en">Still have questions?</span>
-    </h4>
-    <p class="text-xs sm:text-sm text-text-muted mt-0.5">
-      <span class="lang-es">¡Explora el repositorio o únete a la discusión en GitHub!</span>
-      <span class="lang-en">Explore the official repository or join the discussion on GitHub!</span>
-    </p>
-  </div>
-  <div>
-    <a 
-      href="https://github.com/BlasVernazza06/koko-cli"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="flex items-center justify-center gap-1.5 px-5 py-2.5 border border-border-subtle bg-bg-surface hover:bg-bg-surface/80 text-text-main hover:text-brand-primary text-xs sm:text-sm font-bold rounded-xl shadow-xs cursor-pointer select-none"
-    >
-      <span>GitHub Repo</span>
-      <ArrowUpRight size={18} />
-    </a>
+<div
+  data-faq-end-card
+  class={`faq-end-card relative overflow-hidden rounded-2xl border border-border-subtle/80 bg-bg-surface/80 dark:bg-bg-surface/65 backdrop-blur-md p-5 sm:px-6 sm:py-5 shadow-xs ${className}`}
+>
+  <!-- Subtle corner radiance -->
+  <div
+    class="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-radial from-brand-primary/10 via-brand-secondary/5 to-transparent"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div class="min-w-0">
+      <h3 class="text-sm sm:text-base font-bold tracking-tight text-text-main">
+        {labels.stillHaveQuestions}
+      </h3>
+      <p class="text-xs text-text-muted mt-0.5 leading-relaxed">
+        {labels.stillHaveQuestionsSub}
+      </p>
+    </div>
+
+    <div class="shrink-0">
+      <a
+        href={docsHref}
+        class="inline-flex items-center justify-center gap-2 px-4.5 py-2.5 rounded-xl bg-text-main text-bg-base hover:opacity-90 active:scale-[0.96] text-xs sm:text-sm font-semibold shadow-xs transition-[opacity,transform] duration-150 cursor-pointer select-none"
+      >
+        <BookOpen size={15} />
+        <span>{labels.docsButton}</span>
+      </a>
+    </div>
   </div>
 </div>
+
+<style>
+  .faq-end-card {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition:
+      opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .faq-end-card.is-entered {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-end-card {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  function setupFaqEndCardReveal() {
+    const cards = document.querySelectorAll<HTMLElement>('[data-faq-end-card]');
+    if (cards.length === 0) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || typeof IntersectionObserver === 'undefined') {
+      cards.forEach((c) => c.classList.add('is-entered'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-entered');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.25, rootMargin: '0px 0px -20px 0px' }
+    );
+
+    cards.forEach((card) => {
+      const rect = card.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      if (rect.top < vh * 0.9 && rect.bottom > 0) {
+        card.classList.add('is-entered');
+      } else {
+        observer.observe(card);
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupFaqEndCardReveal);
+  } else {
+    setupFaqEndCardReveal();
+  }
+
+  document.addEventListener('astro:page-load', setupFaqEndCardReveal);
+  document.addEventListener('astro:after-swap', setupFaqEndCardReveal);
+</script>

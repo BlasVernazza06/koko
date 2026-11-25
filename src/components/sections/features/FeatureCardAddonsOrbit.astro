@@ -20,7 +20,7 @@ const data = featuresData.addons;
 
 <FeatureCardBase data={data} lang={lang}>
   <!-- Card Visual Mockup -->
-  <div slot="visual" class="addons-orbit-wrapper relative w-full aspect-[340/230] mb-6 flex items-center justify-center select-none overflow-visible">
+  <div slot="visual" data-pause-offscreen class="addons-orbit-wrapper relative w-full aspect-[340/230] mb-6 flex items-center justify-center select-none overflow-visible">
     
     <!-- Radiant Halos & SVG Circuit Connections -->
     <svg 
@@ -149,13 +149,14 @@ const data = featuresData.addons;
         alt="Koko mascot" 
         class="w-max h-max object-contain drop-shadow-md select-none pointer-events-none" 
         loading="lazy"
+        decoding="async"
       />
     </div>
 
     <!-- ── 6 SATELLITE ADDON PILLS ── -->
     <!-- 1. Docker (Left Top: X=16%, Y=20%) -->
     <div class="absolute left-[16%] top-[20%] -translate-x-1/2 -translate-y-1/2 z-20 group/addon">
-      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface/95 dark:bg-bg-surface/95 shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200 backdrop-blur-md">
+      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200">
         <DockerAstroComponent width={17} height={17} />
         <span class="text-[10px] font-bold text-text-main">Docker</span>
       </div>
@@ -163,7 +164,7 @@ const data = featuresData.addons;
 
     <!-- 2. Testing / Playwright (Left Mid: X=12%, Y=50%) -->
     <div class="absolute left-[12%] top-[50%] -translate-x-1/2 -translate-y-1/2 z-20 group/addon">
-      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface/95 dark:bg-bg-surface/95 shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200 backdrop-blur-md">
+      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200">
         <PlaywrightAstroComponent width={17} height={17} />
         <span class="text-[10px] font-bold text-text-main">Testing</span>
       </div>
@@ -171,7 +172,7 @@ const data = featuresData.addons;
 
     <!-- 3. CI/CD / GitHub Actions (Left Bottom: X=16%, Y=80%) -->
     <div class="absolute left-[16%] top-[80%] -translate-x-1/2 -translate-y-1/2 z-20 group/addon">
-      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface/95 dark:bg-bg-surface/95 shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200 backdrop-blur-md">
+      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200">
         <GitHubAstroComponent width={17} height={17} />
         <span class="text-[10px] font-bold text-text-main">CI/CD</span>
       </div>
@@ -179,7 +180,7 @@ const data = featuresData.addons;
 
     <!-- 4. Auth / BetterAuth (Right Top: X=84%, Y=20%) -->
     <div class="absolute right-[16%] top-[20%] translate-x-1/2 -translate-y-1/2 z-20 group/addon">
-      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface/95 dark:bg-bg-surface/95 shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200 backdrop-blur-md">
+      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200">
         <BetterAuthAstroComponent width={17} height={17}/>
         <span class="text-[10px] font-bold text-text-main">Auth</span>
       </div>
@@ -187,7 +188,7 @@ const data = featuresData.addons;
 
     <!-- 5. DB / PostgreSQL (Right Mid: X=88%, Y=50%) -->
     <div class="absolute right-[12%] top-[50%] translate-x-1/2 -translate-y-1/2 z-20 group/addon">
-      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface/95 dark:bg-bg-surface/95 shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200 backdrop-blur-md">
+      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200">
         <PostgreSQLAstroComponent width={17} height={17}/>
         <span class="text-[10px] font-bold text-text-main">DB</span>
       </div>
@@ -195,7 +196,7 @@ const data = featuresData.addons;
 
     <!-- 6. Linting / Prettier (Right Bottom: X=84%, Y=80%) -->
     <div class="absolute right-[16%] top-[80%] translate-x-1/2 -translate-y-1/2 z-20 group/addon">
-      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface/95 dark:bg-bg-surface/95 shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200 backdrop-blur-md">
+      <div class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-subtle bg-bg-surface shadow-xs group-hover/addon:border-brand-primary/60 group-hover/addon:scale-105 group-hover/addon:shadow-md transition-all duration-200">
         <PrettierAstroComponent width={17} height={17}/>
         <span class="text-[10px] font-bold text-text-main">Linting</span>
       </div>
@@ -220,17 +221,14 @@ const data = featuresData.addons;
   .orbit-ring-1 {
     animation: orbit-rotate 25s linear infinite;
     transform-origin: 170px 115px;
-    will-change: transform;
   }
   .orbit-ring-2 {
     animation: orbit-rotate-reverse 35s linear infinite;
     transform-origin: 170px 115px;
-    will-change: transform;
   }
   .orbit-ring-3 {
     animation: orbit-rotate 45s linear infinite;
     transform-origin: 170px 115px;
-    will-change: transform;
   }
 
   @keyframes orbit-rotate {

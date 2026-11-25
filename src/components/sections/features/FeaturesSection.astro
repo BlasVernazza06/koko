@@ -51,7 +51,7 @@ const { lang = 'es', class: className = '' } = Astro.props;
     >
       <span class="lang-es">Y muchas más opciones pensadas para desarrolladores...</span>
       <span class="lang-en">And much more developer-centric options...</span>
-      <span class="inline-flex items-center animate-arrow-pulse">
+      <span data-pause-offscreen class="inline-flex items-center animate-arrow-pulse">
         <ArrowRight size={12} />
       </span>
     </a>
@@ -70,7 +70,6 @@ const { lang = 'es', class: className = '' } = Astro.props;
 
   .animate-arrow-pulse {
     animation: arrowPulse 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-    will-change: transform;
   }
 
   @media (prefers-reduced-motion: reduce) {

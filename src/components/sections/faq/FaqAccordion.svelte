@@ -1,199 +1,128 @@
 <script lang="ts">
-  import { Plus, Minus } from '@lucide/svelte';
-  import { faqsEs, faqsEn, faqCategoriesEs, faqCategoriesEn } from '@/data/faq.data';
-  import type { FAQCategoryId } from '@/types/faq.types';
+  import { Plus } from '@lucide/svelte';
+  import { faqsEs, faqsEn } from '@/data/faq.data';
 
   let { lang = 'es' } = $props<{ lang?: string }>();
 
-  let activeCategory = $state<FAQCategoryId>('general');
-  let openFaqId = $state<string | null>(null);
-
-  // Sliding indicator state for categories
-  let containerRef = $state<HTMLElement | null>(null);
-  let buttonRefs = $state<Record<string, HTMLButtonElement | null>>({});
-  let indicatorStyle = $state({ left: 0, top: 0, width: 0, height: 0, ready: false });
-
   const faqs = $derived(lang === 'es' ? faqsEs : faqsEn);
-  const categories = $derived(lang === 'es' ? faqCategoriesEs : faqCategoriesEn);
-  const filteredFaqs = $derived(faqs.filter(f => f.category === activeCategory));
+  let openFaqId = $state<string | null>(faqsEs[0]?.id ?? null);
 
   function toggleFaq(id: string) {
     openFaqId = openFaqId === id ? null : id;
   }
-
-  function setCategory(catId: FAQCategoryId) {
-    activeCategory = catId;
-    openFaqId = null;
-  }
-
-  function updateIndicator() {
-    const activeBtn = buttonRefs[activeCategory];
-    if (activeBtn && containerRef) {
-      indicatorStyle = {
-        left: activeBtn.offsetLeft,
-        top: activeBtn.offsetTop,
-        width: activeBtn.offsetWidth,
-        height: activeBtn.offsetHeight,
-        ready: true
-      };
-    }
-  }
-
-  $effect(() => {
-    // React to category or language changes
-    const _ = activeCategory;
-    const __ = lang;
-    updateIndicator();
-  });
-
-  $effect(() => {
-    if (typeof window === 'undefined') return;
-
-    // Initial calculation after render
-    const frameId = requestAnimationFrame(updateIndicator);
-
-    const handleResize = () => updateIndicator();
-    window.addEventListener('resize', handleResize);
-
-    let resizeObserver: ResizeObserver | null = null;
-    if (containerRef && typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(() => updateIndicator());
-      resizeObserver.observe(containerRef);
-    }
-
-    return () => {
-      cancelAnimationFrame(frameId);
-      window.removeEventListener('resize', handleResize);
-      if (resizeObserver) resizeObserver.disconnect();
-    };
-  });
 </script>
 
-<div class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 md:items-center w-full">
-  <!-- Sidebar Navigation with Cute Sitting Mascot on top, centered with questions -->
-  <div class="md:col-span-3 flex flex-col items-center select-none md:self-center">
-    <!-- Cute Koala perched on top of the categories list (transparent, sitting snug) -->
-    <div class="mb-[-12px] z-20 pointer-events-none flex justify-center">
-      <img 
-        src="/koko-pensando-gif.gif?v=20261124b" 
-        alt="Koko pensando en las categorías" 
-        width="360"
-        height="596"
-        class="w-28 sm:w-32 md:w-36 h-auto object-contain filter drop-shadow-[0_8px_16px_rgba(0,0,0,0.1)] dark:drop-shadow-[0_10px_20px_rgba(0,0,0,0.4)] select-none" 
-      />
-    </div>
+<div class="w-full">
+  {#each faqs as faq (faq.id)}
+    {@const isOpen = openFaqId === faq.id}
+    <div class="border-t border-border-subtle/75 last:border-b">
+      <button
+        type="button"
+        id={`faq-button-${faq.id}`}
+        aria-controls={`faq-panel-${faq.id}`}
+        aria-expanded={isOpen}
+        onclick={() => toggleFaq(faq.id)}
+        class="group flex w-full items-center justify-between gap-6 py-5 sm:py-6 text-left cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base rounded-lg"
+      >
+        <span class="text-sm sm:text-[16px] font-semibold tracking-tight text-text-main transition-opacity duration-200 group-hover:opacity-70">
+          {faq.question}
+        </span>
 
-    <!-- Categories Container -->
-    <nav 
-      bind:this={containerRef}
-      class="w-full relative flex flex-col gap-1.5 p-1.5 rounded-2xl border border-border-subtle/40 bg-badge-bg backdrop-blur-xs z-10 shadow-2xs" 
-      id="faq-categories"
-    >
-      <!-- Sliding Indicator Background -->
-      {#if indicatorStyle.ready}
-        <div
-          class="sliding-indicator absolute rounded-xl bg-bg-base shadow-xs border border-border-subtle pointer-events-none"
-          style="left: {indicatorStyle.left}px; top: {indicatorStyle.top}px; width: {indicatorStyle.width}px; height: {indicatorStyle.height}px;"
-        ></div>
-      {/if}
-
-      {#each categories as cat}
-        <button 
-          type="button"
-          bind:this={buttonRefs[cat.id]}
-          onclick={() => setCategory(cat.id)}
-          class="relative z-10 flex items-center w-full px-4 py-2.5 rounded-xl text-left text-xs sm:text-sm cursor-pointer select-none active:scale-98 {activeCategory === cat.id ? 'text-text-main font-semibold' : 'text-text-muted hover:text-text-main font-normal'}"
+        <span
+          class="faq-plus-btn flex size-8 shrink-0 items-center justify-center rounded-full border border-border-subtle/80 bg-bg-surface/80 dark:bg-bg-surface/65 backdrop-blur-md text-text-muted shadow-2xs transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] {isOpen ? 'rotate-45 text-text-main' : 'rotate-0'}"
+          aria-hidden="true"
         >
-          {cat.label}
-        </button>
-      {/each}
-    </nav>
-  </div>
+          <Plus size={16} />
+        </span>
+      </button>
 
-  <!-- Accordion List Column -->
-  <div class="md:col-span-9 space-y-6">
-    <div class="border-t border-border-subtle/50 divide-y divide-border-subtle/50 select-text">
-      {#each filteredFaqs as faq (faq.id)}
-        <div class="py-4">
-          <button 
-            type="button"
-            onclick={() => toggleFaq(faq.id)}
-            class="flex items-center justify-between w-full text-left font-bold text-sm sm:text-base text-text-main hover:text-brand-primary cursor-pointer py-2 gap-4 select-none"
-            aria-expanded={openFaqId === faq.id}
-          >
-            <span>{faq.question}</span>
-            <span class="text-text-muted relative w-4.5 h-4.5 flex items-center justify-center shrink-0">
-              <span class="absolute rounded-full p-1.5 border border-muted shadow-md transition-[transform,opacity] duration-300 {openFaqId === faq.id ? 'opacity-0 scale-70 rotate-90' : 'opacity-100 scale-100 rotate-0'}">
-                <Plus size={16} />
-              </span>
-              <span class="absolute rounded-full p-1.5 border border-muted shadow-md transition-[transform,opacity] duration-300 {openFaqId === faq.id ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-70 -rotate-90'}">
-                <Minus size={16} />
-              </span>
-            </span>
-          </button>
-          
-          <div class="faq-content-grid {openFaqId === faq.id ? 'is-open' : ''}">
-            <div class="overflow-hidden min-h-0">
-              <div class="faq-answer-body pt-2 pb-1 text-xs sm:text-sm text-text-muted leading-relaxed max-w-3xl">
-                {@html faq.answer}
-              </div>
-            </div>
+      <div
+        id={`faq-panel-${faq.id}`}
+        role="region"
+        aria-labelledby={`faq-button-${faq.id}`}
+        class="faq-content-grid {isOpen ? 'is-open' : ''}"
+      >
+        <div class="overflow-hidden min-h-0">
+          <div class="faq-answer-body pb-6 pr-10 text-xs sm:text-sm text-text-muted leading-relaxed max-w-2xl">
+            {@html faq.answer}
           </div>
         </div>
-      {/each}
+      </div>
     </div>
-  </div>
+  {/each}
 </div>
 
 <style>
-  .sliding-indicator {
-    transition: top 300ms cubic-bezier(0.16, 1, 0.3, 1),
-                left 300ms cubic-bezier(0.16, 1, 0.3, 1),
-                width 300ms cubic-bezier(0.16, 1, 0.3, 1),
-                height 300ms cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: top, left, width, height;
-  }
-
   .faq-content-grid {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: 0;
+    transition:
+      grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease-out;
   }
 
   .faq-content-grid.is-open {
     grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-content-grid,
+    .faq-plus-btn {
+      transition: none !important;
+    }
   }
 
   :global(.faq-answer-body code) {
     font-family: var(--font-mono);
     font-size: 0.82em;
-    padding: 0.12rem 0.42rem;
-    border-radius: 0.375rem;
-    background-color: color-mix(in srgb, var(--bg-surface) 80%, var(--text-muted) 20%);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-main);
     font-weight: 600;
+    line-height: 1.35;
+    padding: 0.14rem 0.48rem;
+    margin: 0 0.08rem;
+    border-radius: 0.45rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    color: var(--text-main);
     display: inline-block;
     vertical-align: baseline;
     white-space: nowrap;
+  }
+
+  :global(.dark .faq-answer-body code) {
+    background-color: var(--bg-elevated);
+    border-color: var(--border-elevated);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   }
 
   :global(.faq-answer-body a) {
     color: var(--brand-primary);
     text-decoration: underline;
     text-decoration-color: color-mix(in srgb, var(--brand-primary) 40%, transparent);
-    text-underline-offset: 3px;
-    font-weight: 600;
+    text-underline-offset: 3.5px;
+    font-weight: 500;
+    transition: color 150ms ease, text-decoration-color 150ms ease;
   }
 
   :global(.faq-answer-body a:hover) {
     color: var(--brand-secondary);
-    text-decoration-color: var(--brand-secondary);
+    text-decoration-color: var(--brand-primary);
+  }
+
+  :global(.dark .faq-answer-body a) {
+    color: #9b8df7;
+    text-decoration-color: rgba(155, 141, 247, 0.5);
+  }
+
+  :global(.dark .faq-answer-body a:hover) {
+    color: #b4a7fc;
+    text-decoration-color: #9b8df7;
   }
 
   :global(.faq-answer-body a:hover code) {
     border-color: var(--brand-primary);
     color: var(--brand-primary);
-    background-color: color-mix(in srgb, var(--bg-surface) 60%, var(--brand-primary) 15%);
   }
 </style>

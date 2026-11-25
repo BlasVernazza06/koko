@@ -32,11 +32,15 @@ const link = `${langPrefix}/builder?recipe=${blueprint.recipeId || blueprint.id}
         <img 
           src={blueprint.logo} 
           alt={blueprint.title} 
+          loading="lazy"
+          decoding="async"
           class="dark:hidden w-10 h-10 sm:w-12 sm:h-12 md:w-13 md:h-13 object-contain mx-auto my-auto group-hover/card:scale-110 transition-transform duration-300 drop-shadow-sm select-none" 
         />
         <img 
           src={blueprint.logoDark} 
           alt={blueprint.title} 
+          loading="lazy"
+          decoding="async"
           class="hidden dark:block w-10 h-10 sm:w-12 sm:h-12 md:w-13 md:h-13 object-contain mx-auto my-auto group-hover/card:scale-110 transition-transform duration-300 drop-shadow-sm select-none" 
         />
       </>
@@ -44,6 +48,8 @@ const link = `${langPrefix}/builder?recipe=${blueprint.recipeId || blueprint.id}
       <img 
         src={blueprint.logo} 
         alt={blueprint.title} 
+        loading="lazy"
+        decoding="async"
         class="w-10 h-10 sm:w-12 sm:h-12 md:w-13 md:h-13 object-contain mx-auto my-auto group-hover/card:scale-110 transition-transform duration-300 drop-shadow-sm select-none" 
       />
     )}

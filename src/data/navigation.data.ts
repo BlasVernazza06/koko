@@ -26,20 +26,20 @@ export const docsDropdownItems: DocsDropdownItem[] = [
     hrefEn: '/en/docs/doctor'
   },
   {
-    titleEs: 'Limitaciones',
-    titleEn: 'Limitations',
-    descEs: 'Restricciones y límites conocidos',
-    descEn: 'Known limitations & boundaries',
-    href: '/docs/cli-limitations',
-    hrefEn: '/en/docs/cli-limitations'
+    titleEs: 'koko db',
+    titleEn: 'koko db',
+    descEs: 'Migraciones, push y estudio de BD',
+    descEn: 'Migrations, push & DB studio wrapper',
+    href: '/docs/database-cli',
+    hrefEn: '/en/docs/database-cli'
   },
   {
-    titleEs: 'Roadmap',
-    titleEn: 'Roadmap',
-    descEs: 'Planificación y desarrollo futuro',
-    descEn: 'Future development & plans',
-    href: '/docs/cli-roadmap',
-    hrefEn: '/en/docs/cli-roadmap'
+    titleEs: 'Servidor MCP',
+    titleEn: 'MCP Server',
+    descEs: 'Protocolo nativo para agentes IA',
+    descEn: 'Native protocol for AI agents',
+    href: '/docs/mcp-server',
+    hrefEn: '/en/docs/mcp-server'
   },
   {
     titleEs: 'Estructura',

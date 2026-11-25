@@ -8,9 +8,10 @@ interface Props {
   title?: string;
   description?: string;
   revealHeaderOnScroll?: boolean;
+  solidHeader?: boolean;
 }
 
-const { lang = 'es', title, description, revealHeaderOnScroll = false } = Astro.props;
+const { lang = 'es', title, description, revealHeaderOnScroll = false, solidHeader = false } = Astro.props;
 
 const defaultTitle = lang === 'es' ? 'Koko — CLI de inicialización de proyectos ultra rápido' : 'Koko — Ultra fast project scaffolding CLI';
 const defaultDesc = lang === 'es' 
@@ -66,10 +67,18 @@ const schemaData = {
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<!-- Preconnect and Load Google Sans Fonts (SpaceFS Typography) -->
+		<!-- Preconnect and Load Google Sans Fonts non-render-blocking (local woff2 preloaded below) -->
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Google+Sans+Code:wght@400;500;600&display=swap" />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Google+Sans+Code:wght@400;500;600&display=swap"
+			media="print"
+			onload="this.setAttribute('media','all')"
+		/>
+		<noscript>
+			<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Google+Sans+Code:wght@400;500;600&display=swap" />
+		</noscript>
 
 		<!-- Preload critical local fonts for zero-latency rendering (No FOUT / No layout shift) -->
 		<link rel="preload" href="/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -209,8 +218,8 @@ const schemaData = {
 			document.addEventListener('astro:after-swap', setupSmoothScroll);
 		</script>
 	</head>
-	<body class="antialiased scroll-smooth">
-		<Header revealOnScroll={revealHeaderOnScroll} />
+	<body class="antialiased">
+		<Header revealOnScroll={revealHeaderOnScroll} solid={solidHeader} />
 		<slot />
 	</body>
 </html>

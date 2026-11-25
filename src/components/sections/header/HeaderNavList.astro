@@ -56,17 +56,24 @@ const currentLang = lang || (Astro.url.pathname.startsWith('/en') ? 'en' : 'es')
 </nav>
 
 <style>
-  /* ─── Nav Pill: At top it mimetizes with the page; on scroll it materializes ─── */
+  /* ─── Nav Pill: At top it mimetizes with the page; on scroll it materializes (skipped when header is already solid, e.g. /builder) ─── */
   .header-nav-container {
     background-color: transparent;
     border-color: transparent;
     box-shadow: none;
   }
 
-  :global(#main-header.is-scrolled) .header-nav-container {
+  :global(#main-header.is-scrolled:not([data-solid="true"])) .header-nav-container {
     background-color: var(--badge-bg);
     border-color: var(--border-subtle);
     box-shadow: var(--shadow-xs, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+  }
+
+  :global(#main-header[data-solid="true"]) .header-nav-container {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    transition: none;
   }
 
   /* Nav dropdown animations with crisp font rasterization */

@@ -19,10 +19,10 @@ export const featuresData: Record<string, FeatureCardData> = {
   mcp: {
     id: 'mcp-skills',
     colSpan: 'md:col-span-2',
-    accentColor: 'brand-primary',
-    glowGradient: 'from-brand-primary/8 via-brand-secondary/4 to-transparent',
-    borderHoverColor: 'hover:border-brand-primary/40',
-    shadowHoverColor: 'hover:shadow-brand-primary/10',
+    accentColor: 'zinc-500',
+    glowGradient: 'from-zinc-500/6 via-transparent to-transparent',
+    borderHoverColor: 'hover:border-border-elevated',
+    shadowHoverColor: 'hover:shadow-black/5 dark:hover:shadow-white/5',
     title: {
       es: 'MCP + Ecosistema de Agentes',
       en: 'MCP + Agent Ecosystem',
@@ -35,10 +35,10 @@ export const featuresData: Record<string, FeatureCardData> = {
   addons: {
     id: 'addons-orbit',
     colSpan: 'md:col-span-2',
-    accentColor: 'brand-secondary',
-    glowGradient: 'from-brand-primary/8 via-transparent to-brand-secondary/6',
-    borderHoverColor: 'hover:border-brand-secondary/40',
-    shadowHoverColor: 'hover:shadow-brand-secondary/10',
+    accentColor: 'zinc-500',
+    glowGradient: 'from-zinc-500/6 via-transparent to-transparent',
+    borderHoverColor: 'hover:border-border-elevated',
+    shadowHoverColor: 'hover:shadow-black/5 dark:hover:shadow-white/5',
     title: {
       es: 'Add-Ons Modulares',
       en: 'Modular Add-Ons',
@@ -51,10 +51,10 @@ export const featuresData: Record<string, FeatureCardData> = {
   db: {
     id: 'koko-db',
     colSpan: 'md:col-span-2',
-    accentColor: 'brand-secondary',
-    glowGradient: 'from-brand-secondary/8 via-brand-primary/4 to-transparent',
-    borderHoverColor: 'hover:border-brand-secondary/40',
-    shadowHoverColor: 'hover:shadow-brand-secondary/10',
+    accentColor: 'zinc-500',
+    glowGradient: 'from-zinc-500/6 via-transparent to-transparent',
+    borderHoverColor: 'hover:border-border-elevated',
+    shadowHoverColor: 'hover:shadow-black/5 dark:hover:shadow-white/5',
     title: {
       es: 'Koko DB',
       en: 'Koko DB',
@@ -67,10 +67,10 @@ export const featuresData: Record<string, FeatureCardData> = {
   metrics: {
     id: 'performance-benchmark',
     colSpan: 'md:col-span-3',
-    accentColor: 'brand-secondary',
-    glowGradient: 'from-brand-secondary/6 via-brand-primary/4 to-transparent',
-    borderHoverColor: 'hover:border-brand-secondary/40',
-    shadowHoverColor: 'hover:shadow-brand-secondary/10',
+    accentColor: 'zinc-500',
+    glowGradient: 'from-zinc-500/6 via-transparent to-transparent',
+    borderHoverColor: 'hover:border-border-elevated',
+    shadowHoverColor: 'hover:shadow-black/5 dark:hover:shadow-white/5',
     title: {
       es: 'Koko Métricas',
       en: 'Koko Metrics',
@@ -83,10 +83,10 @@ export const featuresData: Record<string, FeatureCardData> = {
   doctor: {
     id: 'pipeline-stepper',
     colSpan: 'md:col-span-3',
-    accentColor: 'emerald-500',
-    glowGradient: 'from-emerald-500/6 via-brand-primary/4 to-transparent',
-    borderHoverColor: 'hover:border-emerald-500/40',
-    shadowHoverColor: 'hover:shadow-emerald-500/10',
+    accentColor: 'zinc-500',
+    glowGradient: 'from-zinc-500/6 via-transparent to-transparent',
+    borderHoverColor: 'hover:border-border-elevated',
+    shadowHoverColor: 'hover:shadow-black/5 dark:hover:shadow-white/5',
     title: {
       es: 'Koko Doctor',
       en: 'Koko Doctor',

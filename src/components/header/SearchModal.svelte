@@ -182,12 +182,13 @@
 <button 
   type="button"
   onclick={toggleModal}
-  class="flex items-center justify-between gap-2 sm:gap-2.5 px-3 sm:px-3.5 py-2 rounded-full border border-border-subtle bg-badge-bg hover:bg-bg-base/70 text-text-muted hover:text-text-main cursor-pointer select-none shadow-xs group shrink-0"
-  aria-label="Search"
+  class="flex items-center justify-center sm:justify-between gap-2 sm:gap-2.5 w-9 h-9 sm:w-auto sm:h-10 sm:px-3.5 rounded-full border border-border-subtle bg-badge-bg hover:bg-bg-base/70 text-text-muted hover:text-text-main cursor-pointer select-none shadow-xs group shrink-0"
+  aria-label={lang === 'es' ? 'Buscar documentación' : 'Search docs'}
+  title={lang === 'es' ? 'Buscar docs (Ctrl+K)' : 'Search docs (Ctrl+K)'}
 >
   <div class="flex items-center gap-1.5 sm:gap-2">
-    <Search size={13} class="text-text-muted group-hover:text-text-main shrink-0" />
-    <span class="font-semibold text-xs sm:text-sm text-text-main group-hover:text-text-main">{lang === 'es' ? 'Buscar docs' : 'Search docs'}</span>
+    <Search size={14} class="text-text-muted group-hover:text-text-main shrink-0" />
+    <span class="hidden sm:inline font-semibold text-xs sm:text-sm text-text-main whitespace-nowrap">{lang === 'es' ? 'Buscar docs' : 'Search docs'}</span>
   </div>
   <span class="hidden xl:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full font-semibold text-[11px] shadow-xs border border-border-subtle bg-badge-bg text-text-muted">
     Ctrl K
@@ -251,11 +252,11 @@
           <!-- Scrollable Categories Track -->
           <div class="relative flex-1 min-w-0 overflow-hidden flex items-center">
             {#if canScrollLeft}
-              <div class="absolute left-0 inset-y-0 flex items-center z-20 pr-3 pl-0.5 bg-gradient-to-r from-bg-surface via-bg-surface/90 to-transparent">
+              <div class="pointer-events-none absolute left-0 inset-y-0 flex items-center z-20 pl-0.5">
                 <button
                   type="button"
                   onclick={() => scrollCategories('left')}
-                  class="size-5 rounded-full flex items-center justify-center bg-bg-base border border-border-subtle text-text-muted hover:text-text-main hover:border-brand-primary/40 shadow-xs cursor-pointer transition-transform duration-150 active:scale-95"
+                  class="pointer-events-auto size-5 rounded-full flex items-center justify-center bg-bg-elevated border border-border-subtle text-text-muted hover:text-text-main hover:border-brand-primary/40 shadow-xs cursor-pointer transition-transform duration-150 active:scale-95"
                   aria-label="Scroll categories left"
                 >
                   <ChevronLeft size={11} />
@@ -266,7 +267,9 @@
             <div 
               bind:this={categoryContainer}
               onscroll={updateCategoryScrollButtons}
-              class="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5 px-0.5 scroll-smooth w-full"
+              class="category-track flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5 px-0.5 scroll-smooth w-full"
+              class:mask-left={canScrollLeft}
+              class:mask-right={canScrollRight}
             >
               {#each categories as cat}
                 <button
@@ -283,11 +286,11 @@
             </div>
 
             {#if canScrollRight}
-              <div class="absolute right-0 inset-y-0 flex items-center z-20 pl-3 pr-0.5 bg-gradient-to-l from-bg-surface via-bg-surface/90 to-transparent">
+              <div class="pointer-events-none absolute right-0 inset-y-0 flex items-center z-20 pr-0.5">
                 <button
                   type="button"
                   onclick={() => scrollCategories('right')}
-                  class="size-5 rounded-full flex items-center justify-center bg-bg-base border border-border-subtle text-text-muted hover:text-text-main hover:border-brand-primary/40 shadow-xs cursor-pointer transition-transform duration-150 active:scale-95"
+                  class="pointer-events-auto size-5 rounded-full flex items-center justify-center bg-bg-elevated border border-border-subtle text-text-muted hover:text-text-main hover:border-brand-primary/40 shadow-xs cursor-pointer transition-transform duration-150 active:scale-95"
                   aria-label="Scroll categories right"
                 >
                   <ChevronRight size={11} />
@@ -364,5 +367,32 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+  }
+
+  .category-track {
+    --fade-left: 0px;
+    --fade-right: 0px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0px,
+      #000 var(--fade-left),
+      #000 calc(100% - var(--fade-right)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0px,
+      #000 var(--fade-left),
+      #000 calc(100% - var(--fade-right)),
+      transparent 100%
+    );
+  }
+
+  .category-track.mask-left {
+    --fade-left: 32px;
+  }
+
+  .category-track.mask-right {
+    --fade-right: 32px;
   }
 </style>

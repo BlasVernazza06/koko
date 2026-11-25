@@ -15,7 +15,7 @@ const data = featuresData.db;
 
 <FeatureCardBase data={data} lang={lang}>
   <!-- Card Visual: Koko DB to ORMs via Plug Junction -->
-  <div slot="visual" class="koko-db-wrapper relative w-full aspect-[340/230] mb-6 flex items-center justify-center select-none overflow-visible">
+  <div slot="visual" data-pause-offscreen class="koko-db-wrapper relative w-full aspect-[340/230] mb-6 flex items-center justify-center select-none overflow-visible">
     
     <!-- Ambient Radiance Aura behind Connector Node -->
     <div class="absolute top-1/2 left-[50%] -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-brand-primary/10 dark:bg-brand-primary/15 blur-2xl rounded-full pointer-events-none"></div>
@@ -110,6 +110,7 @@ const data = featuresData.db;
           alt="Koko DB Logo" 
           class="w-max h-max object-contain drop-shadow-xs mb-0.5" 
           loading="lazy"
+          decoding="async"
         />
         <span class="text-[10px] font-bold tracking-tight text-zinc-900 leading-none">koko db</span>
       </div>

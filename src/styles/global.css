@@ -292,7 +292,8 @@ html[data-lang="en"] .lang-es {
 .dark img[src*="fastify"],
 .dark img[src*="prisma"],
 .dark img[src*="github"],
-.dark img[src*="shadcn"] {
+.dark img[src*="shadcn"],
+.dark img[src*="resend"] {
   filter: invert(1) brightness(1.25);
 }
 
@@ -402,6 +403,13 @@ html:not(.js) .hero-motion-item {
 .scroll-reveal-child.is-visible {
   opacity: 1;
   transform: translateY(0) scale(1);
+  will-change: auto;
+}
+
+/* Pause infinite CSS animations when container is outside the viewport */
+.is-offscreen,
+.is-offscreen * {
+  animation-play-state: paused !important;
 }
 
 /* Exit state when leaving viewport above (smooth fade & lift) */
