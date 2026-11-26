@@ -24,14 +24,4 @@ const langPrefix = currentLang === 'en' ? '/en' : '';
 
   <!-- Quickstart Command Chip (1-Click Copy with Svelte 5 Rune) -->
   <CtaCopyCommand client:visible />
-
-  <!-- Secondary Action: Documentation -->
-  <a
-    href={`${langPrefix}/docs`}
-    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-sm font-semibold bg-bg-surface hover:bg-bg-base border border-border-subtle text-text-main shadow-2xs active:scale-95 transition-colors transition-transform duration-150 cursor-pointer shrink-0"
-  >
-    <BookOpen class="size-4 text-text-muted" />
-    <span class="lang-es">Explorar Docs</span>
-    <span class="lang-en">Explore Docs</span>
-  </a>
 </div>

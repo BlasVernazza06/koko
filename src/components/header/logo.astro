@@ -1,61 +1,31 @@
 ---
 interface Props {
   lang?: string;
+  size?: 'sm' | 'md';
 }
 
-const { lang } = Astro.props;
+const { lang, size = 'sm' } = Astro.props;
 const currentLang = lang || (Astro.url.pathname.startsWith('/en') ? 'en' : 'es');
 const homeUrl = currentLang === 'en' ? '/en' : '/';
+const iconSizeClass = size === 'md' ? 'w-8 h-8' : 'w-7 h-7 sm:w-[30px] sm:h-[30px]';
+const pixelSize = size === 'md' ? 32 : 30;
+const textSizeClass = size === 'md' ? 'text-lg' : 'text-base sm:text-[17px]';
 ---
 
-<a href={homeUrl} class="flex items-center gap-1 group select-none shrink-0">
-  <!-- Rounded container for the icon -->
-  <div class="flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-xl overflow-hidden relative shrink-0">
-    <div class="absolute inset-0 rounded-xl transition-opacity duration-500"></div>
-    <img 
-      src="/koko-saludando.png" 
-      alt="Koko Koala Logo" 
-      class="w-10 h-10 sm:w-12 sm:h-12 object-contain logo-avatar transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]" 
-    />
-  </div>
-  
-  <!-- Brand text with aesthetic typography and subtle gradient shine -->
-  <span class="brand-text text-base sm:text-[17px] font-extrabold tracking-tight text-text-main pl-0.5 sm:pl-1.5 select-none">
+<a
+  href={homeUrl}
+  class="inline-flex items-center gap-2 group select-none shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/60"
+  aria-label="Koko Home"
+>
+  <img
+    src="/logo.png"
+    alt="Koko"
+    width={pixelSize}
+    height={pixelSize}
+    class={`${iconSizeClass} object-contain shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] group-active:scale-95`}
+  />
+
+  <span class={`${textSizeClass} font-semibold tracking-tight text-text-main group-hover:text-brand-primary transition-colors duration-150 leading-none`}>
     Koko
   </span>
 </a>
-
-<style>
-  .brand-text {
-    background: linear-gradient(
-      110deg,
-      var(--text-main) 30%,
-      var(--brand-primary) 50%,
-      var(--text-main) 70%
-    );
-    background-size: 200% 100%;
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    transition: background-position 0s;
-  }
-
-  :global(.group:hover) .brand-text {
-    background-position: -200% 0;
-    transition: background-position 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  /* Gentle breathing microinteraction for the avatar when loaded */
-  @keyframes breathe {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-1.5px); }
-  }
-  
-  .logo-avatar {
-    animation: breathe 3.5s ease-in-out infinite;
-  }
-  
-  :global(.group:hover) .logo-avatar {
-    animation-play-state: paused;
-  }
-</style>
